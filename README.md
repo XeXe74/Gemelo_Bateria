@@ -38,6 +38,31 @@ simulado desde el principio, borra los volúmenes con `docker compose -p gdb-pro
 el histórico). Los flujos del panel se generan con `herramientas/panel_flujos.py`, pero también se pueden
 editar en Node-RED: los cambios se guardan en `servicios/nodered/flujos/flows.json`.
 
+## Datos de calibración de los modelos
+
+Los modelos del gemelo se calibran con datos reales (documento de fichas de modelo, GDB-MOD):
+
+| Datos | Origen | Dónde se guardan |
+|---|---|---|
+| Ensayos de almacenamiento de WMG (39 ficheros `.mat`, unos 1000 MB) | Zenodo, registro 14577286 (licencia CC BY 4.0) | `data/ensayos/wmg/` (fuera de git) |
+| Ciclado de Sandia (figura S1e de Preger et al., 2020) | Artículo de acceso libre en OSTI | `referencias/Preger_2020_Degradation_commercial_Li-ion_cells.pdf` |
+| Vida de la batería del iPhone 15 | Apple, «Rendimiento y batería del iPhone» | En el código de calibración |
+| Salud, ciclos y fechas del iPhone real | Ajustes del móvil | Maqueta digital (`maqueta/maqueta.json`) |
+
+Para repetir la calibración en otro ordenador (hace falta 7-Zip para los ficheros de WMG):
+
+```powershell
+.venv\Scripts\python herramientas\descargar_datos.py
+# Analiza descargas_por_revisar\wmg con el antivirus y mueve los ficheros a data\ensayos\wmg
+.venv\Scripts\python -m calibracion.wmg_calendario
+.venv\Scripts\python -m calibracion.sandia_figura_s1e
+.venv\Scripts\python -m calibracion.mod002
+.venv\Scripts\python -m calibracion.validacion_iphone
+```
+
+Los parámetros resultantes se guardan en `gemelo/parametros/mod002.json`, y una copia congelada en
+`sim/parametros_bateria.json` es la batería «real» del simulador.
+
 ## Activo simulado en dos pasos
 
 1. **Paso 1. Generador de uso → Excel fijo** (`sim/generar_uso.py`). Inventa un año de vida del usuario
