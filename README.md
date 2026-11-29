@@ -1,7 +1,9 @@
 # Gemelo digital de la batería del móvil
 
-Proyecto de Gemelos Digitales (UIE). Ver la propuesta en
-`documentos/S01_Propuesta_Gemelo_Bateria_Tuset_Mario_v2.docx` y el contexto completo en `CONTEXTO.md`.
+Gemelo digital que decide cada noche hasta qué porcentaje se carga un iPhone 15 (80, 85, 90, 95 o 100 %) según el
+consumo previsto para el día siguiente, para que la batería se degrade lo menos posible sin que el usuario se quede
+sin batería. Los documentos del proyecto (concepto de operación, requisitos, diseño, interfaces, maqueta digital y
+fichas de modelo) están en `documentos/`, y las decisiones tomadas, en `Registro de decisiones.md`.
 
 ## Gemelo en contenedores
 

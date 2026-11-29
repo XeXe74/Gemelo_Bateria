@@ -9,7 +9,8 @@ calendario del día siguiente. No conoce los imprevistos ni el fichero de uso de
       se cuentan como días con imprevistos, cuya frecuencia y consumo también se aprenden. Del modo Dormir se
       aprenden las horas de levantarse y acostarse de cada día de la semana.
     - Previsión: simula 1000 veces el día siguiente con cada límite, con los hábitos de carga del usuario recogidos
-      en el concepto de operación, y cuenta los días en los que el nivel baja del 5 % fuera de casa.
+      en el concepto de operación, y cuenta los días en los que el nivel baja del 5 % fuera de casa. Se usan 4000
+      simulaciones para que el margen estadístico de la probabilidad (unos ±0,25 puntos) no genere dudas falsas.
 """
 from __future__ import annotations
 
@@ -124,9 +125,10 @@ class ModeloUso:
 
     # --- Previsión ------------------------------------------------------------------------------------
     def prevision(self, fecha: date, eventos: list[dict], nivel_enchufe: float, enchufe: datetime,
-                  n: int = 1000, semilla: int = 0) -> dict:
+                  n: int = 4000, semilla: int = 0, imprevisto: bool | None = None) -> dict:
         """Simula el día `fecha` n veces con cada límite. Devuelve el consumo previsto y, para cada límite, la
-        probabilidad de incidente con su intervalo del 90 %."""
+        probabilidad de incidente con su intervalo del 90 %. Con imprevisto=False se simula sin imprevistos y con
+        imprevisto=True, con uno seguro: es como se tiene en cuenta la respuesta del usuario a una pregunta."""
         rng = np.random.default_rng(semilla)
         base = datetime.combine(fecha, datetime.min.time())
         pasos = int(HORIZONTE_H / PASO_H)
@@ -152,7 +154,7 @@ class ModeloUso:
         tasa = {a: np.exp(rng.normal(self.mu[a], np.sqrt(self.var[a] + SIGMA_DIA ** 2), n)) for a in acts}
         # Imprevistos
         p_imp = rng.beta(self.imp_a, self.imp_b, n)
-        hay = rng.random(n) < p_imp
+        hay = rng.random(n) < p_imp if imprevisto is None else np.full(n, bool(imprevisto))
         extra_med = float(np.median(self.extras)) if len(self.extras) >= 3 else IMPREVISTO_EXTRA
         extra = extra_med * np.exp(rng.normal(0, 0.4, n))
         ini_imp = rng.uniform(16, 22, n)

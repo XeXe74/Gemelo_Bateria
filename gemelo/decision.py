@@ -1,60 +1,96 @@
-"""Regla de decisión provisional del gemelo mínimo.
+"""Modelo de decisión (MOD-003): límite de carga de cada noche a partir de los modelos de uso y de degradación.
 
-Sirve para cerrar el lazo de extremo a extremo mientras no existan los modelos de uso
-(MOD-001) y de decisión (MOD-003), que la sustituirán cuando tengan su ficha. La usan el
-servicio de decisión y la simulación por lotes, de forma que los dos deciden igual.
+Regla (REQ-0060): el límite más bajo cuya probabilidad de incidente al día siguiente no supera el riesgo aceptado,
+o el 100 % si ninguno lo cumple. El riesgo aceptado es un incidente cada 30, 90 (por defecto) o 365 días.
 
-La regla estima el consumo de mañana con un día base en casa y le suma lo que gastan de
-más los eventos del calendario, con los consumos que contó el usuario (GDB-CONOPS). Después
-elige el límite más bajo que deja una reserva al final del día, o el 100 % si ninguno la deja.
-No ve el fichero de uso ni los imprevistos: solo el calendario, como el gemelo real.
+Duda (REQ-0120): la decisión es dudosa cuando el límite más bajo cuyo intervalo del 90 % baja del riesgo aceptado
+es al menos 10 puntos inferior al límite más bajo que lo cumple con todo su intervalo (el límite seguro). Con una
+diferencia de 5 puntos no se pregunta, ya que la respuesta apenas cambiaría el desgaste (una mediana de 0,009 € en
+el año de prueba), y se aplica directamente el límite seguro (registro de decisiones, DEC-16). Entonces se pregunta al
+usuario si al día siguiente hará algo que no esté en el calendario, y el modelo de uso vuelve a simular el día con
+su respuesta: sin imprevistos si dice que no y con uno seguro si dice que sí. Si no responde antes de la conexión
+nocturna, se aplica el límite seguro, que es el más alto de los dudosos (REQ-0130).
+
+Lo usan el servicio de decisión y la simulación por lotes (REQ-0200).
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 
-VERSION = "regla-provisional 0.1"
+VERSION = "MOD-003 v1.0"
 LIMITES = (80, 85, 90, 95, 100)
-
-CONSUMO_BASE_DIA = 45.0  # % en un día entero en casa (unas 15,5 h despierto a ~2,8 %/h)
-CONSUMO_CASA_H = 2.8
-CONSUMO_H = {  # % por hora fuera de casa, según el usuario y las capturas de Ajustes
-    "clase": 2.5, "clase_datos": 11.25, "carplay": 18.75, "gimnasio": 4.0, "social": 10.0,
-    "cena": 7.0, "cine": 1.0, "noche_fuera": 9.0, "salida_corta": 6.0, "dia_fuera": 7.0, "casa": CONSUMO_CASA_H,
-}
-RESERVA = 20.0  # % que se quiere conservar al final del día
+RIESGO_DIAS = (30, 90, 365)
+RIESGO_POR_DEFECTO = 90
+DIFERENCIA_DUDA = 10  # puntos entre el límite más bajo posible y el seguro para preguntar
 CONSUMO_DORMIR_H = 1.2
+
+
+def _pct(x: float) -> str:
+    return f"{100 * x:.1f}".replace(".", ",") + " %"
 
 
 @dataclass
 class Decision:
-    limite: int
-    consumo_previsto: float
-    detalle: list[str]
+    limite: int  # límite con la regla (estimación puntual de la probabilidad)
+    seguro: int  # límite que cumple el riesgo con todo su intervalo: el que se aplica si no hay respuesta
+    dudosa: bool
+    candidatos: list[int]
+    probabilidades: dict
+    costes: dict | None
+    riesgo_dias: int
+    consumo: dict | None = None
+    respuesta: str | None = None  # «no» o «si», si el usuario respondió a la pregunta
+    versiones: list[str] = field(default_factory=list)
+
+    @property
+    def limite_aplicado(self) -> int:
+        """Límite que se envía al cargador: con duda y sin respuesta, el seguro."""
+        return self.seguro if self.dudosa and self.respuesta is None else self.limite
 
     def explicacion(self) -> str:
-        eventos = "; ".join(self.detalle) if self.detalle else "ningún evento en el calendario"
-        if self.limite == 100 and self.consumo_previsto + RESERVA > 100:
-            motivo = "ningún límite deja la reserva, por lo que se carga al 100 %"
+        L = self.limite_aplicado
+        p = self.probabilidades[L]["p"]
+        riesgo = 1 / self.riesgo_dias
+        partes = []
+        if self.consumo:
+            c = self.consumo
+            partes.append(f"Consumo previsto para mañana: {c['media']:.0f} % (entre {c['inferior']:.0f} y {c['superior']:.0f} %).")
+        if L == 100 and p > riesgo:
+            partes.append(f"Límite del 100 %: ningún límite deja la probabilidad de quedarse sin batería fuera de casa por "
+                          f"debajo del riesgo aceptado ({_pct(riesgo)}, un incidente cada {self.riesgo_dias} días); con el "
+                          f"100 % es del {_pct(p)}.")
         else:
-            motivo = f"es el límite más bajo que deja al menos un {RESERVA:.0f} % al final del día"
-        return (f"Consumo previsto de mañana: {self.consumo_previsto:.0f} % ({eventos}). "
-                f"Límite del {self.limite} %, ya que {motivo}.")
+            partes.append(f"Límite del {L} %: es el más bajo con una probabilidad de quedarse sin batería fuera de casa "
+                          f"({_pct(p)}) por debajo del riesgo aceptado ({_pct(riesgo)}, un incidente cada "
+                          f"{self.riesgo_dias} días).")
+        if self.dudosa and self.respuesta is None:
+            partes.append(f"La decisión era dudosa entre el {self.candidatos[0]} y el {self.candidatos[-1]} % y no hubo "
+                          f"respuesta, por lo que se aplica el límite seguro.")
+        elif self.respuesta:
+            partes.append("Se ha tenido en cuenta la respuesta del usuario sobre los planes de mañana.")
+        if self.costes and L < 100:
+            ahorro = self.costes[100]["puntos"] - self.costes[L]["puntos"]
+            euros = self.costes[100]["euros"] - self.costes[L]["euros"]
+            partes.append(f"Frente a cargar al 100 %, ahorra {ahorro:.3f}".replace(".", ",")
+                          + f" puntos de salud ({euros:.2f} €)".replace(".", ",") + ".")
+        return " ".join(partes)
 
 
-def decidir(eventos: list[dict]) -> Decision:
-    """eventos: lista con inicio y fin (datetime) y actividad, como el calendario de mañana."""
-    consumo, detalle = CONSUMO_BASE_DIA, []
-    for e in eventos:
-        horas = (e["fin"] - e["inicio"]) / timedelta(hours=1)
-        extra = (CONSUMO_H.get(e["actividad"], 8.0) - CONSUMO_CASA_H) * horas
-        consumo += extra
-        detalle.append(f"{e.get('titulo') or e['actividad']}, {horas:.1f} h, {extra:+.0f} %".replace(".", ","))
-    for limite in LIMITES:
-        if limite - consumo >= RESERVA:
-            return Decision(limite, consumo, detalle)
-    return Decision(100, consumo, detalle)
+def decidir(probabilidades: dict, costes: dict | None = None, riesgo_dias: int = RIESGO_POR_DEFECTO,
+            consumo: dict | None = None, respuesta: str | None = None, versiones: list[str] | None = None) -> Decision:
+    """probabilidades: {límite: {"p", "inferior", "superior"}} del modelo de uso (MOD-001)."""
+    riesgo = 1 / riesgo_dias
+    regla = next((L for L in LIMITES if probabilidades[L]["p"] <= riesgo), 100)
+    seguro = next((L for L in LIMITES if probabilidades[L]["superior"] <= riesgo), 100)
+    inferior = next((L for L in LIMITES if probabilidades[L]["inferior"] <= riesgo), 100)
+    dudosa = seguro - inferior >= DIFERENCIA_DUDA and respuesta is None
+    candidatos = [L for L in LIMITES if inferior <= L <= seguro] if dudosa else [regla]
+    # Sin respuesta ni pregunta (duda de solo 5 puntos o ninguna), se aplica el límite seguro, que coincide con la
+    # regla cuando no hay duda. Con pregunta pendiente, limite_aplicado también da el seguro.
+    limite = regla if respuesta is not None or dudosa else seguro
+    return Decision(limite, seguro, dudosa, candidatos, probabilidades, costes, riesgo_dias, consumo, respuesta,
+                    versiones or [VERSION])
 
 
 def velocidad_carga(nivel: float) -> float:

@@ -49,6 +49,17 @@ class Leyes:
         t = min(max(temp_c, self.temps[0]), self.temps[-1])
         return float(np.exp(np.interp(1 / (t + 273.15), inv[::-1], filas[::-1])))
 
+    def v_calendario_vec(self, temps_c: np.ndarray, niveles_pct: np.ndarray) -> np.ndarray:
+        """Igual que v_calendario, para muchos puntos a la vez."""
+        niveles_pct = np.asarray(niveles_pct, dtype=float)
+        filas = np.stack([np.interp(niveles_pct, self.niveles, fila) for fila in self.log_v])[::-1]
+        inv = np.array([1 / (t + 273.15) for t in self.temps])[::-1]  # creciente
+        x = 1 / (np.clip(temps_c, self.temps[0], self.temps[-1]) + 273.15)
+        i = np.clip(np.searchsorted(inv, x), 1, len(inv) - 1)
+        w = (x - inv[i - 1]) / (inv[i] - inv[i - 1])
+        col = np.arange(len(niveles_pct))
+        return np.exp(filas[i - 1, col] + w * (filas[i, col] - filas[i - 1, col]))
+
     # --- Ciclado -------------------------------------------------------------------------------
     def integral_pesos(self, a: float, b: float) -> float:
         """Integral del peso de ciclado entre dos niveles de carga (fracciones 0-1)."""
@@ -56,6 +67,15 @@ class Leyes:
         total = 0.0
         for (z0, z1), w in zip(zip(self.zonas[:-1], self.zonas[1:]), self.pesos):
             total += w * max(0.0, min(hi, z1) - max(lo, z0))
+        return total
+
+    def integral_pesos_vec(self, a: np.ndarray, b: np.ndarray) -> np.ndarray:
+        """Igual que integral_pesos, para muchos tramos a la vez."""
+        lo = np.clip(np.minimum(a, b), 0.0, 1.0)
+        hi = np.clip(np.maximum(a, b), 0.0, 1.0)
+        total = np.zeros_like(lo, dtype=float)
+        for (z0, z1), w in zip(zip(self.zonas[:-1], self.zonas[1:]), self.pesos):
+            total += w * np.clip(np.minimum(hi, z1) - np.maximum(lo, z0), 0.0, None)
         return total
 
 
@@ -185,9 +205,9 @@ class ModeloDegradacion:
         niveles, temps = self._perfil_con_limite(limite)
         z = self.leyes.z
         medios = (niveles[:-1] + niveles[1:]) / 2
-        v = np.array([self.leyes.v_calendario(t, n) for t, n in zip(temps[1:], medios)])
+        v = self.leyes.v_calendario_vec(temps[1:], medios)
         v_eq = float(np.mean(v ** (1 / z)) ** z)
-        cic = sum(self.leyes.integral_pesos(a / 100, b / 100) for a, b in zip(niveles[:-1], niveles[1:]))
+        cic = float(self.leyes.integral_pesos_vec(niveles[:-1] / 100, niveles[1:] / 100).sum())
         dias = (len(niveles) - 1) / 96
         return v_eq, self.leyes.escala_ciclado / 2 * cic / dias
 
