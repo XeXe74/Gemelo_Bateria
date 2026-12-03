@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gemelo digital · Batería del iPhone 15</title>
+  <link rel="icon" href="icono.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="estilo.css">
+  <!-- Three.js se sirve desde el propio panel (lib/), sin depender de internet. -->
+  <script type="importmap">
+    {"imports": {"three": "./lib/three.module.js", "three/addons/": "./lib/addons/"}}
+  </script>
+</head>
+<body>
+  <header class="barra">
+    <div class="marca">
+      <img src="icono.svg" alt="" width="30" height="30">
+      <div>
+        <div class="marca-titulo">Gemelo digital de la batería</div>
+        <div class="marca-sub">iPhone 15 · cargador inteligente</div>
+      </div>
+    </div>
+
+    <div class="reloj">
+      <button class="boton-icono" id="b-pausa" title="Pausar o reanudar la simulación" aria-label="Pausar o reanudar">
+        <svg viewBox="0 0 24 24" class="i-pausa"><path d="M7 5h3v14H7zM14 5h3v14h-3z"/></svg>
+        <svg viewBox="0 0 24 24" class="i-play"><path d="M8 5l11 7-11 7z"/></svg>
+      </button>
+      <div>
+        <div class="reloj-hora" id="reloj-hora">—</div>
+        <div class="reloj-fecha" id="reloj-fecha">Esperando al activo…</div>
+      </div>
+      <select id="s-velocidad" title="Velocidad de la simulación" aria-label="Velocidad de la simulación">
+        <option value="1">Tiempo real</option>
+        <option value="60">1 hora por minuto</option>
+        <option value="360">1 día cada 4 min</option>
+        <option value="1440">1 día por minuto</option>
+        <option value="2880">1 día cada 30 s</option>
+      </select>
+    </div>
+
+    <div class="barra-derecha">
+      <span class="pastilla" id="p-conexion"><i></i><span>Conectando…</span></span>
+      <span class="pastilla" id="p-activo"><i></i><span>Activo</span></span>
+      <button class="boton-icono" id="b-admin" title="Administración" aria-label="Administración">
+        <svg viewBox="0 0 24 24"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zm8.6-2.3l1.9 1.5-2 3.4-2.3-.9a7.6 7.6 0 0 1-2 1.2l-.3 2.4h-4l-.4-2.4a7.6 7.6 0 0 1-2-1.2l-2.2.9-2-3.4 1.9-1.5a7.7 7.7 0 0 1 0-2.4L1.3 9.3l2-3.4 2.3.9a7.6 7.6 0 0 1 2-1.2L8 3.2h4l.4 2.4a7.6 7.6 0 0 1 2 1.2l2.2-.9 2 3.4-1.9 1.5a7.7 7.7 0 0 1 0 2.4z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="rejilla">
+    <!-- Columna izquierda: estado y decisión -->
+    <section class="columna">
+      <article class="tarjeta">
+        <h2>Batería ahora</h2>
+        <div class="ahora">
+          <svg class="anillo" viewBox="0 0 120 120" aria-hidden="true">
+            <circle cx="60" cy="60" r="52" class="anillo-fondo"/>
+            <circle cx="60" cy="60" r="52" class="anillo-valor" id="anillo"/>
+          </svg>
+          <div class="ahora-cifra"><span id="v-nivel">—</span><small>%</small></div>
+        </div>
+        <div class="estado-flujo" id="v-flujo">Sin datos</div>
+        <dl class="datos">
+          <div><dt>Temperatura</dt><dd id="v-temp">—</dd></div>
+          <div><dt>Cargador</dt><dd id="v-enchufe">—</dd></div>
+          <div><dt>Modo Dormir</dt><dd id="v-dormir">—</dd></div>
+          <div><dt>Límite aplicado</dt><dd id="v-limite">—</dd></div>
+        </dl>
+      </article>
+
+      <article class="tarjeta tarjeta-decision">
+        <h2 id="d-titulo">Decisión de esta noche</h2>
+        <div class="decision-cabecera">
+          <div class="decision-limite"><span id="d-limite">—</span><small>%</small></div>
+          <div class="decision-meta">
+            <div id="d-dia">Esperando la primera previsión</div>
+            <div class="tenue" id="d-corte"></div>
+            <div class="tenue" id="d-consumo"></div>
+          </div>
+        </div>
+        <p class="explicacion" id="d-explicacion"></p>
+        <div class="limites" id="d-limites"></div>
+        <div class="leyenda-limites">
+          <span><i class="c-ok"></i>Cumple el riesgo</span>
+          <span><i class="c-duda"></i>Dudoso</span>
+          <span><i class="c-no"></i>No lo cumple</span>
+        </div>
+      </article>
+
+      <article class="tarjeta tarjeta-pregunta oculto" id="t-pregunta">
+        <h2>El gemelo te pregunta</h2>
+        <p id="q-texto"></p>
+        <div class="botones">
+          <button class="boton boton-principal" data-respuesta="si">Sí</button>
+          <button class="boton" data-respuesta="no">No</button>
+        </div>
+      </article>
+    </section>
+
+    <!-- Centro: escena 3D -->
+    <section class="centro">
+      <div id="escena"></div>
+      <div class="chip-estado" id="chip-estado"><i></i><span>Esperando datos</span></div>
+      <div class="ficha-elemento oculto" id="ficha-elemento"></div>
+      <div class="ayuda-escena">Arrastra para girar · rueda para acercar · pulsa una pieza para ver sus datos</div>
+      <article class="tarjeta historico">
+        <div class="historico-cabecera">
+          <h2>Nivel de carga</h2>
+          <div class="leyenda-historico">
+            <span><i class="l-nivel"></i>Nivel</span>
+            <span><i class="l-limite"></i>Límite</span>
+            <span><i class="l-enchufe"></i>Enchufado</span>
+          </div>
+        </div>
+        <svg id="grafica" preserveAspectRatio="none"></svg>
+      </article>
+    </section>
+
+    <!-- Columna derecha: salud, riesgo, calendario y avisos -->
+    <section class="columna">
+      <article class="tarjeta">
+        <h2>Salud de la batería</h2>
+        <div class="salud-cifra"><span id="h-salud">—</span><small>%</small></div>
+        <div class="tenue" id="h-intervalo">Intervalo del 90 %: —</div>
+        <div class="barra-salud">
+          <div class="barra-salud-relleno" id="h-barra"></div>
+          <div class="barra-salud-umbral" title="Umbral de sustitución"></div>
+        </div>
+        <div class="escala-salud"><span>80 %</span><span>Sustitución</span><span>100 %</span></div>
+        <div class="comparacion">
+          <div><span class="tenue">Llega al 80 % con el gemelo</span><strong id="h-gemelo">—</strong></div>
+          <div><span class="tenue">Cargando siempre al 100 %</span><strong id="h-maximo">—</strong></div>
+          <div class="ganancia"><span>Vida ganada</span><strong id="h-meses">—</strong></div>
+        </div>
+      </article>
+
+      <article class="tarjeta">
+        <h2>Riesgo aceptado</h2>
+        <div class="segmentos" id="riesgo">
+          <button data-valor="30">30 días</button>
+          <button data-valor="90">90 días</button>
+          <button data-valor="365">365 días</button>
+        </div>
+        <p class="tenue pequeno">Como máximo, un día sin batería fuera de casa cada ese número de días.</p>
+      </article>
+
+      <article class="tarjeta">
+        <div class="tarjeta-cabecera">
+          <h2>Mañana en el calendario</h2>
+          <button class="boton boton-pequeno" id="b-evento">+ Añadir</button>
+        </div>
+        <ul class="eventos" id="eventos"><li class="tenue">Sin eventos</li></ul>
+      </article>
+
+      <article class="tarjeta tarjeta-avisos">
+        <h2>Avisos</h2>
+        <ul class="avisos" id="avisos"><li class="tenue">Sin avisos</li></ul>
+      </article>
+    </section>
+  </main>
+
+  <!-- Administración: panel lateral -->
+  <aside class="cajon" id="cajon" aria-hidden="true">
+    <div class="cajon-cabecera">
+      <h2>Administración</h2>
+      <button class="boton-icono" id="b-cerrar" aria-label="Cerrar">
+        <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" fill="none"/></svg>
+      </button>
+    </div>
+    <h3>Servicios</h3>
+    <ul class="servicios" id="servicios"></ul>
+    <h3>Registro del sistema</h3>
+    <ul class="registro" id="registro"><li class="tenue">Sin entradas</li></ul>
+  </aside>
+
+  <!-- Añadir evento -->
+  <dialog id="d-evento">
+    <form method="dialog" id="f-evento">
+      <h2>Añadir un evento a mañana</h2>
+      <label>Título <input name="titulo" required maxlength="60" placeholder="Cena con amigos"></label>
+      <label>Actividad
+        <select name="actividad">
+          <option value="social">Quedada</option>
+          <option value="cena">Cena</option>
+          <option value="cine">Cine</option>
+          <option value="noche_fuera">Salida nocturna</option>
+          <option value="salida_corta">Salida corta</option>
+          <option value="dia_fuera">Día fuera</option>
+          <option value="gimnasio">Gimnasio</option>
+          <option value="clase">Clase</option>
+          <option value="clase_datos">Clase compartiendo datos</option>
+          <option value="carplay">Coche con CarPlay</option>
+        </select>
+      </label>
+      <div class="fila">
+        <label>Hora de inicio <input name="inicio" type="time" required value="20:00"></label>
+        <label>Duración (h) <input name="duracion" type="number" min="0.5" max="24" step="0.5" required value="2"></label>
+      </div>
+      <p class="tenue pequeno" id="evento-nota"></p>
+      <div class="botones">
+        <button class="boton" value="cancelar" formnovalidate>Cancelar</button>
+        <button class="boton boton-principal" value="enviar">Añadir</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

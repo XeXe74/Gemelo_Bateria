@@ -1834,5 +1834,126 @@
         "x": 700,
         "y": 1560,
         "wires": []
+    },
+    {
+        "id": "app-pestana",
+        "type": "tab",
+        "label": "Aplicación",
+        "disabled": false,
+        "info": "Une la aplicación web del panel (servicios/nodered/app) con el bus del gemelo mediante un WebSocket."
+    },
+    {
+        "id": "app-ws",
+        "type": "websocket-listener",
+        "path": "/ws/gemelo",
+        "wholemsg": "false"
+    },
+    {
+        "id": "app-in-bus",
+        "type": "mqtt in",
+        "z": "app-pestana",
+        "name": "gemelo/#",
+        "topic": "gemelo/#",
+        "qos": "1",
+        "datatype": "auto-detect",
+        "broker": "bus-gemelo",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 120,
+        "y": 80,
+        "wires": [
+            [
+                "app-f-hacia"
+            ]
+        ]
+    },
+    {
+        "id": "app-f-hacia",
+        "type": "function",
+        "z": "app-pestana",
+        "name": "Hacia la aplicación",
+        "func": "// Reenvía a la aplicación los mensajes del bus del gemelo y guarda el último de cada tema, los últimos\n// registros y avisos y las últimas 48 h del nivel, para la foto que recibe cada aplicación al conectarse.\nconst tema = msg.topic;\nif (tema.startsWith(\"gemelo/bruto/\")) return null;\nlet datos = msg.payload;\nif (Buffer.isBuffer(datos)) datos = datos.toString();\nif (typeof datos === \"string\") {\n    try { datos = JSON.parse(datos); } catch (e) { return null; }\n}\nconst foto = flow.get(\"foto\", \"disco\") || {temas: {}, registro: [], avisos: [], historial: [], enchufado: 0, limite: null};\nif (tema === \"gemelo/sistema/registro\") {\n    foto.registro.unshift(datos);\n    foto.registro = foto.registro.slice(0, 60);\n} else if (tema === \"gemelo/notificaciones/entrada\") {\n    foto.avisos.unshift(datos);\n    foto.avisos = foto.avisos.slice(0, 20);\n} else if (!tema.startsWith(\"gemelo/sistema/latido/\")) {\n    foto.temas[tema] = datos;\n}\nconst b = datos && datos.body;\nif (b && tema === \"gemelo/PHONE1/status/plugged\") foto.enchufado = b.v === 1 ? 1 : 0;\nif (b && tema === \"gemelo/CHARGER1/limit/command/feedback\") foto.limite = b.v;\nif (b && tema === \"gemelo/PHONE1/BAT1/level\" && b.v !== null) {\n    const h = foto.historial;\n    // Si la simulación vuelve atrás en el tiempo, el histórico empieza de nuevo.\n    if (h.length && Date.parse(b.ts) < Date.parse(h[h.length - 1][0])) h.length = 0;\n    h.push([b.ts, b.v, foto.enchufado, foto.limite]);\n    const corte = Date.parse(b.ts) - 48 * 3600e3;\n    while (h.length && Date.parse(h[0][0]) < corte) h.shift();\n}\nflow.set(\"foto\", foto, \"disco\");\nreturn {payload: JSON.stringify({tipo: \"msg\", tema: tema, datos: datos})};\n",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 340,
+        "y": 80,
+        "wires": [
+            [
+                "app-ws-out"
+            ]
+        ]
+    },
+    {
+        "id": "app-ws-out",
+        "type": "websocket out",
+        "z": "app-pestana",
+        "name": "Aplicación",
+        "server": "app-ws",
+        "client": "",
+        "x": 600,
+        "y": 80,
+        "wires": []
+    },
+    {
+        "id": "app-ws-in",
+        "type": "websocket in",
+        "z": "app-pestana",
+        "name": "Aplicación",
+        "server": "app-ws",
+        "client": "",
+        "x": 120,
+        "y": 180,
+        "wires": [
+            [
+                "app-f-desde"
+            ]
+        ]
+    },
+    {
+        "id": "app-f-desde",
+        "type": "function",
+        "z": "app-pestana",
+        "name": "Desde la aplicación",
+        "func": "// Órdenes de la aplicación. Cada una se comprueba y se publica en el tema que le corresponde, el mismo\n// que usaba el panel anterior (lista de escritura del usuario «panel» en el bus).\nlet m;\ntry { m = JSON.parse(msg.payload); } catch (e) { return null; }\nconst sesion = msg._session;\nconst foto = flow.get(\"foto\", \"disco\") || {temas: {}, registro: [], avisos: [], historial: []};\nconst reloj = foto.temas[\"gemelo/sistema/activo/latido\"] || {};\nconst instante = reloj.instante_simulado || new Date().toISOString();\nconst senal = (t, v) => JSON.stringify({type: \"tag\", body: {t: t, v: v, q: 0, k: 0, ts: instante}});\nconst n = (context.get(\"n\") || 0) + 1;\ncontext.set(\"n\", n);\nconst sufijo = String(n).padStart(4, \"0\");\nconst nota = (texto) => ({payload: JSON.stringify({tipo: \"nota\", texto: texto}), _session: sesion});\n\nswitch (m.tipo) {\n    case \"hola\":\n        return [{payload: JSON.stringify(Object.assign({tipo: \"foto\"}, foto)), _session: sesion}, null];\n    case \"riesgo\":\n        if (![30, 90, 365].includes(m.valor)) return null;\n        // Retenida para que el servicio de decisión la recupere al reiniciarse.\n        return [null, {topic: \"gemelo/GD/USER1/risk\", payload: senal(\"GD.USER1.risk\", m.valor), retain: true}];\n    case \"respuesta\":\n        if (!m.id || ![\"si\", \"no\"].includes(m.valor)) return null;\n        return [null, {topic: \"gemelo/notificaciones/respuesta\", retain: false,\n                       payload: JSON.stringify({id: m.id, respuesta: m.valor, instante: new Date().toISOString()})}];\n    case \"simulacion\": {\n        const control = {id: \"SIM-APP-\" + sufijo};\n        if (m.campo === \"velocidad\" && [1, 60, 360, 1440, 2880].includes(m.valor)) control.velocidad = m.valor;\n        else if (m.campo === \"pausa\" && typeof m.valor === \"boolean\") control.pausa = m.valor;\n        else return null;\n        return [null, {topic: \"gemelo/sistema/simulacion\", payload: JSON.stringify(control), retain: false}];\n    }\n    case \"evento\": {\n        // Evento del día siguiente en hora peninsular (GDB-IDS-CAL, tabla 6). Las horas antes de las 7:00\n        // son de la madrugada posterior.\n        const cal = foto.temas[\"gemelo/USER1/CAL1/events/tomorrow\"];\n        const actividades = [\"social\", \"cena\", \"cine\", \"noche_fuera\", \"salida_corta\", \"dia_fuera\", \"gimnasio\",\n                             \"clase\", \"clase_datos\", \"carplay\"];\n        const titulo = String(m.titulo || \"\").trim().slice(0, 60);\n        if (!cal || !cal.body) return [nota(\"Todavía no hay calendario.\"), null];\n        if (!titulo || !actividades.includes(m.actividad) || !/^\\d{2}:\\d{2}$/.test(m.inicio || \"\") ||\n            !(m.duracion > 0 && m.duracion <= 24)) return [nota(\"Revisa los datos del evento.\"), null];\n        const madrid = (d) => new Date(d.toLocaleString(\"en-US\", {timeZone: \"Europe/Madrid\"}));\n        const t = madrid(new Date(cal.body.ts));\n        const dia = new Date(Date.UTC(t.getFullYear(), t.getMonth(), t.getDate() + (t.getHours() < 7 ? 0 : 1)));\n        const [h, mi] = m.inicio.split(\":\").map(Number);\n        let inicio = new Date(Date.UTC(dia.getUTCFullYear(), dia.getUTCMonth(), dia.getUTCDate() + (h < 7 ? 1 : 0), h, mi));\n        const desfase = madrid(inicio).getTime() - new Date(inicio.toLocaleString(\"en-US\", {timeZone: \"UTC\"})).getTime();\n        inicio = new Date(inicio.getTime() - desfase);\n        const fin = new Date(inicio.getTime() + m.duracion * 3600 * 1000);\n        const v = {id: \"EVT-APP-\" + sufijo, inicio: inicio.toISOString(), fin: fin.toISOString(), titulo: titulo,\n                   actividad: m.actividad};\n        return [nota(\"Evento «\" + titulo + \"» enviado al calendario.\"),\n                {topic: \"gemelo/USER1/CAL1/event/command\", payload: senal(\"USER1.CAL1.event.command\", v), retain: false}];\n    }\n    default:\n        return null;\n}\n",
+        "outputs": 2,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 340,
+        "y": 180,
+        "wires": [
+            [
+                "app-ws-out"
+            ],
+            [
+                "app-out-bus"
+            ]
+        ]
+    },
+    {
+        "id": "app-out-bus",
+        "type": "mqtt out",
+        "z": "app-pestana",
+        "name": "Órdenes de la aplicación",
+        "topic": "",
+        "qos": "1",
+        "retain": "",
+        "respTopic": "",
+        "contentType": "",
+        "userProps": "",
+        "correl": "",
+        "expiry": "",
+        "broker": "bus-gemelo",
+        "x": 620,
+        "y": 200,
+        "wires": []
     }
 ]

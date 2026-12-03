@@ -264,6 +264,30 @@ Cada decisión tiene un identificador DEC-nn, que se cita en el código y en los
 - **Afecta a.** GDB-MOD (rangos y revalidación de MOD-001 y MOD-002), GDB-DIS (servicio de modelos) y la matriz de
   verificación.
 
+## DEC-24 · 03/12/2026 · Aplicación propia para el panel, con escena 3D animada
+
+- **Decisión.** La interfaz del panel pasa a ser una aplicación web propia (HTML, CSS y JavaScript, con Three.js
+  para el 3D) en una única ventana: la escena 3D del activo en el centro y los datos y las opciones a los lados. La
+  escena muestra el nivel de carga, el límite, la capacidad perdida, la temperatura y el flujo de energía (por el
+  cable al cargar y saliendo del móvil al gastar). Cada pieza cuelga del nodo de la maqueta con su identificador, y
+  al pulsarla muestra sus señales y modelos según la maqueta. La administración es un panel lateral de la misma
+  ventana. Node-RED sigue siendo el componente del panel: sirve la aplicación en /gemelo/, le reenvía los
+  mensajes del bus por un WebSocket y publica sus órdenes en los mismos temas que antes. Three.js se incluye en el
+  repositorio, después de analizarlo con el antivirus, para que el panel no dependa de internet.
+  El cable del cargador inteligente solo se conecta en la carga nocturna, con el modo Dormir activado, que es la
+  única en la que se aplica el límite del gemelo. Las cargas de día del usuario (coche, clase o una emergencia) se
+  dibujan con otro cable, rotulado «sin límite». La gráfica de las últimas 48 h la guarda Node-RED en un almacén
+  de contexto en disco, para que no se vacíe al reiniciarlo.
+- **Motivo.** Node-RED Dashboard coloca piezas prediseñadas en una cuadrícula, por lo que no permite una escena 3D
+  como elemento central ni una presentación cuidada. La escena hace visible lo que decide el gemelo (el corte de la
+  carga en el límite) y usa la maqueta de forma efectiva, no solo como figura. Una sola ventana facilita además la
+  demostración, en la que un fallo provocado se ve a la vez en la escena y en la administración.
+- **Alternativas descartadas.** Mantener Node-RED Dashboard con un tema oscuro y el 3D dentro de una plantilla, y
+  un contenedor nuevo para la aplicación, que añadiría otro componente sin aportar nada.
+- **Afecta a.** GDB-DIS (DD-13 y descripción del panel), GDB-MAQ (uso del modelo 3D en el panel) y
+  `servicios/nodered`. El panel anterior se mantiene en /dashboard hasta que la aplicación cubra todas sus
+  funciones.
+
 ## Referencias
 
 Preger, Y., Barkholtz, H. M., Fresquez, A., Campbell, D. L., Juba, B. W., Romàn-Kustas, J., Ferreira, S. R. y

@@ -13,6 +13,10 @@ services:
     ports: ["127.0.0.1:8086:8086"]
   modelos:
     ports: ["127.0.0.1:8000:8000"]
+  # En desarrollo, la aplicación del panel se monta desde el repositorio para ver los cambios sin reconstruir.
+  nodered:
+    volumes:
+      - ./servicios/nodered/app:/usr/src/node-red/app:ro
 
 # Para publicar el puerto del bus del activo, su red no puede ser interna en desarrollo.
 networks:

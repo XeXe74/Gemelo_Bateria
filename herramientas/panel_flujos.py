@@ -516,6 +516,11 @@ funcion("f-latido-panel", "Latido del panel",
         [["out-latido"]], 1, 30)
 mqtt_out("out-latido", "gemelo/sistema/latido/panel", "gemelo/sistema/latido/panel", 2, 30)
 
+# Pestaña «Aplicación»: une la aplicación web del panel con el bus (DEC-24)
+from panel_aplicacion import nodos_aplicacion  # noqa: E402
+
+nodos += nodos_aplicacion()
+
 SALIDA.mkdir(parents=True, exist_ok=True)
 (SALIDA / "flows.json").write_text(json.dumps(nodos, ensure_ascii=False, indent=4) + "\n", encoding="utf-8")
 # Credenciales del bus: solo los nombres de las variables de entorno, que Node-RED sustituye al cargar.

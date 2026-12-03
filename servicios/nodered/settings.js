@@ -36,6 +36,21 @@ module.exports = {
     // panel completo (DD-07); en el gemelo mínimo hay un único usuario de consulta.
     httpNodeAuth: claveLector ? { user: "lector", pass: bcrypt.hashSync(claveLector, 8) } : undefined,
 
+    // La foto de la aplicación (últimos valores, avisos y 48 h del nivel) se guarda en /data, en el
+    // almacén «disco», para que la gráfica no se vacíe al reiniciar Node-RED. Se escribe cada 30 s.
+    contextStorage: {
+        default: {module: "memory"},
+        disco: {module: "localfilesystem", config: {flushInterval: 30}},
+    },
+
+    // Aplicación del panel (DD-13) en /gemelo/, con la maqueta digital en /gemelo/maqueta/ para que la
+    // escena 3D use su estructura. Pide el mismo usuario que el panel.
+    httpStatic: [
+        { path: "/usr/src/node-red/app", root: "/gemelo/" },
+        { path: "/maqueta", root: "/gemelo/maqueta/" },
+    ],
+    httpStaticAuth: claveLector ? { user: "lector", pass: bcrypt.hashSync(claveLector, 8) } : undefined,
+
     functionGlobalContext: {},
     exportGlobalContextKeys: false,
     logging: {

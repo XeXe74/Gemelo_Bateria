@@ -1,0 +1,383 @@
+// Aplicación del panel (PAN, DD-13 y DEC-24). Recibe del panel (Node-RED) los mensajes del bus del gemelo por un
+// WebSocket y le envía las órdenes del usuario. No se conecta al bus directamente.
+
+const $ = (id) => document.getElementById(id);
+const ZONA = "Europe/Madrid";
+const coma = (x, d = 0) => Number(x).toFixed(d).replace(".", ",");
+const hora = (ts) => ts ? new Date(ts).toLocaleTimeString("es-ES", {timeZone: ZONA, hour: "2-digit", minute: "2-digit"}) : "—";
+const fechaLarga = (s) => new Date(s + "T12:00:00Z").toLocaleDateString("es-ES", {day: "numeric", month: "long", year: "numeric"});
+const HORAS_GRAFICA = 48;
+
+const estado = {
+  nivel: null, enchufado: null, dormir: null, temperatura: null, soh: null, limite: null,
+  salud: null, recomendacion: null, riesgo: null, eventos: [], instante: null, pausa: false,
+  historial: [], servicios: {}, registro: [], avisos: [], valores: {}, tasa: 0, flujo: "sin-datos",
+};
+
+// --- Escena 3D (se carga aparte para que el panel funcione aunque falle el 3D) -------------------------
+let escena = null;
+import("./escena.js")
+  .then((m) => m.crearEscena($("escena"), {alSeleccionar: mostrarFicha}))
+  .then((e) => { escena = e; escena.actualizar(estado); })
+  .catch((err) => console.error("No se pudo cargar la escena 3D", err));
+
+// --- Conexión con el panel ---------------------------------------------------------------------------
+let ws = null;
+function conectar() {
+  ws = new WebSocket(`${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/ws/gemelo`);
+  ws.onopen = () => { pastilla("p-conexion", true, "Conectado"); enviar({tipo: "hola"}); };
+  ws.onclose = () => { pastilla("p-conexion", false, "Sin conexión"); setTimeout(conectar, 2000); };
+  ws.onmessage = (e) => {
+    const m = JSON.parse(e.data);
+    if (m.tipo === "foto") {
+      estado.historial = m.historial || [];
+      estado.registro = m.registro || [];
+      estado.avisos = m.avisos || [];
+      for (const [tema, datos] of Object.entries(m.temas || {})) procesar(tema, datos, false);
+      pintarTodo();
+    } else if (m.tipo === "msg") {
+      procesar(m.tema, m.datos, true);
+    } else if (m.tipo === "nota") {
+      $("evento-nota").textContent = m.texto;
+    }
+  };
+}
+const enviar = (m) => ws && ws.readyState === 1 && ws.send(JSON.stringify(m));
+
+function pastilla(id, ok, texto) {
+  const p = $(id);
+  p.classList.toggle("ok", ok);
+  p.classList.toggle("mal", !ok);
+  p.querySelector("span").textContent = texto;
+}
+
+// --- Mensajes del bus -----------------------------------------------------------------------------------
+function procesar(tema, d, enVivo) {
+  if (tema === "gemelo/sistema/activo") { estado.estadoActivo = d && d.estado; return; }
+  if (tema === "gemelo/sistema/activo/latido") {
+    estado.latidoActivo = Date.now();
+    estado.instante = d.instante_simulado;
+    estado.pausa = !!d.pausa;
+    estado.velocidad = d.velocidad;
+    pintarReloj();
+    return;
+  }
+  if (tema.startsWith("gemelo/sistema/estado/") || tema.startsWith("gemelo/sistema/latido/")) {
+    const [, , tipo, nombre] = tema.split("/");
+    const s = estado.servicios[nombre] = estado.servicios[nombre] || {};
+    if (tipo === "estado") s.estado = d && d.estado;
+    else s.latido = Date.now();
+    if (enVivo) pintarServicios();
+    return;
+  }
+  if (tema === "gemelo/sistema/registro") {
+    estado.registro.unshift(d);
+    estado.registro.length = Math.min(estado.registro.length, 60);
+    if (enVivo) pintarRegistro();
+    return;
+  }
+  if (tema === "gemelo/notificaciones/entrada") {
+    estado.avisos.unshift(d);
+    estado.avisos.length = Math.min(estado.avisos.length, 20);
+    if (enVivo) pintarAvisos();
+    return;
+  }
+  const b = d && d.body;
+  if (!d || d.type !== "tag" || !b) return;
+  estado.valores[b.t] = b;
+  switch (tema) {
+    case "gemelo/PHONE1/BAT1/level":
+      if (b.v === null) break;
+      estado.nivel = b.v;
+      estado.instanteNivel = b.ts;
+      if (enVivo) {
+        estado.historial.push([b.ts, b.v, estado.enchufado ? 1 : 0, estado.limite]);
+        const corte = Date.parse(b.ts) - HORAS_GRAFICA * 3600e3;
+        while (estado.historial.length && Date.parse(estado.historial[0][0]) < corte) estado.historial.shift();
+      }
+      break;
+    case "gemelo/PHONE1/status/plugged": estado.enchufado = b.v === null ? null : b.v === 1; break;
+    case "gemelo/PHONE1/status/sleep": estado.dormir = b.v === null ? null : b.v === 1; break;
+    case "gemelo/PHONE1/BAT1/temperature": estado.temperatura = b.v; break;
+    case "gemelo/PHONE1/BAT1/soh": estado.soh = b.v; break;
+    case "gemelo/CHARGER1/limit/command/feedback": estado.limite = b.v; break;
+    case "gemelo/GD/PHONE1/recommendation": estado.recomendacion = b.v; break;
+    case "gemelo/GD/PHONE1/BAT1/soh_estimate": estado.salud = b.v; break;
+    case "gemelo/GD/USER1/risk": estado.riesgo = b.v; break;
+    case "gemelo/USER1/CAL1/events/tomorrow": estado.eventos = Array.isArray(b.v) ? b.v : []; break;
+    default: return;
+  }
+  if (enVivo) pintarTodo();
+}
+
+// --- Estado del flujo de energía --------------------------------------------------------------------
+function calcularFlujo() {
+  const h = estado.historial;
+  estado.tasa = 0;
+  if (h.length >= 2) {
+    // Pendiente del nivel en la última hora simulada (%/h): positiva si carga y negativa si gasta.
+    const fin = h[h.length - 1];
+    let ini = h[h.length - 2];
+    for (let i = h.length - 2; i >= 0; i--) {
+      ini = h[i];
+      if (Date.parse(fin[0]) - Date.parse(h[i][0]) >= 3600e3) break;
+    }
+    const dt = (Date.parse(fin[0]) - Date.parse(ini[0])) / 3600e3;
+    if (dt > 0) estado.tasa = (fin[1] - ini[1]) / dt;
+  }
+  const lim = estado.limite;
+  if (estado.nivel === null) estado.flujo = "sin-datos";
+  else if (estado.enchufado && estado.tasa > 0.3) estado.flujo = "carga";
+  else if (estado.enchufado && estado.dormir && lim !== null && estado.nivel >= lim - 1) estado.flujo = "corte";
+  else if (!estado.enchufado && estado.tasa < -0.05) estado.flujo = "gasto";
+  else estado.flujo = "reposo";
+}
+
+// --- Pintado -------------------------------------------------------------------------------------------
+function pintarTodo() {
+  calcularFlujo();
+  pintarAhora();
+  pintarDecision();
+  pintarSalud();
+  pintarRiesgo();
+  pintarEventos();
+  pintarAvisos();
+  pintarServicios();
+  pintarRegistro();
+  pintarGrafica();
+  if (escena) escena.actualizar(estado);
+}
+
+function colorNivel(n) {
+  return n < 20 ? "var(--rojo)" : n < 40 ? "var(--ambar)" : "var(--cian)";
+}
+
+function pintarAhora() {
+  const n = estado.nivel;
+  $("v-nivel").textContent = n === null ? "—" : Math.round(n);
+  const a = $("anillo");
+  a.style.strokeDashoffset = 326.7 * (1 - (n || 0) / 100);
+  a.style.stroke = colorNivel(n || 0);
+  a.style.color = colorNivel(n || 0);
+  $("v-temp").textContent = estado.temperatura === null ? "—" : coma(estado.temperatura, 1) + " °C";
+  $("v-enchufe").textContent = estado.enchufado === null ? "—" : estado.enchufado ? "Enchufado" : "Desenchufado";
+  $("v-dormir").textContent = estado.dormir === null ? "—" : estado.dormir ? "Activado" : "Desactivado";
+  $("v-limite").textContent = estado.limite === null ? "—" : estado.limite + " %";
+  const t = Math.abs(estado.tasa);
+  const textos = {
+    "sin-datos": ["Sin datos", ""],
+    // El límite del gemelo solo se aplica en la carga nocturna; las cargas de día son de otro cargador.
+    carga: estado.dormir ? [`Cargando hasta el ${estado.limite} % · +${coma(t, 0)} %/h`, "carga"]
+      : [`Carga de día sin límite · +${coma(t, 0)} %/h`, "carga"],
+    corte: [`Carga detenida en el límite del ${estado.limite} %`, "corte"],
+    gasto: [`Gastando ${coma(t, 1)} %/h`, "gasto"],
+    reposo: ["En reposo", ""],
+  };
+  const [texto, clase] = textos[estado.flujo];
+  $("v-flujo").textContent = texto;
+  $("v-flujo").style.color = clase === "gasto" ? "var(--ambar)" : clase === "corte" ? "var(--verde)" : "var(--cian)";
+  const chip = $("chip-estado");
+  chip.className = "chip-estado " + clase;
+  chip.querySelector("span").textContent = texto;
+}
+
+function pintarDecision() {
+  const v = estado.recomendacion;
+  if (!v) return;
+  $("d-titulo").textContent = v.tipo === "decision" ? "Decisión de esta noche" : "Previsión para esta noche";
+  $("d-limite").textContent = v.limite;
+  $("d-dia").textContent = "Para el " + new Date(v.para_dia + "T12:00:00Z").toLocaleDateString("es-ES", {weekday: "long", day: "numeric", month: "long"});
+  $("d-corte").textContent = v.hora_corte_estimada ? "Corte hacia las " + hora(v.hora_corte_estimada) : "";
+  $("d-consumo").textContent = v.consumo_previsto != null ? `Consumo previsto: ${Math.round(v.consumo_previsto)} %` : "";
+  $("d-explicacion").textContent = v.explicacion || "";
+  $("d-explicacion").title = "Pulsa para ver la explicación completa";
+  const riesgo = 1 / (v.riesgo_dias || 90);
+  const filas = Object.keys(v.probabilidades || {}).map(Number).sort((a, b) => a - b).map((L) => {
+    const p = v.probabilidades[L];
+    const c = v.costes ? v.costes[L] : null;
+    // Verde: cumple el riesgo con todo su intervalo; ámbar: solo la estimación; rojo: no lo cumple.
+    const color = p.superior <= riesgo ? "var(--verde)" : p.p <= riesgo ? "var(--ambar)" : "var(--rojo)";
+    const escala = (x) => Math.min(100, 100 * x / (3 * riesgo));
+    return `<div class="limite-fila${L === v.limite ? " aplicado" : ""}" title="Probabilidad de incidente: ${coma(100 * p.p, 2)} % (intervalo ${coma(100 * p.inferior, 2)} – ${coma(100 * p.superior, 2)} %)">
+      <b>${L} %</b>
+      <div class="limite-barra"><span style="width:${escala(p.p)}%;background:${color}"></span><em style="left:${escala(riesgo)}%"></em></div>
+      <span class="limite-coste">${c ? coma(c.euros * 100, 1) + " cts/día" : "—"}</span></div>`;
+  });
+  $("d-limites").innerHTML = filas.join("");
+  const q = v.pregunta;
+  const pendiente = q && q.estado === "pendiente";
+  $("t-pregunta").classList.toggle("oculto", !pendiente);
+  if (pendiente) {
+    $("q-texto").textContent = q.texto;
+    $("t-pregunta").dataset.id = q.id;
+  }
+}
+
+function pintarSalud() {
+  const v = estado.salud;
+  if (!v) {
+    if (estado.soh !== null) $("h-salud").textContent = estado.soh;
+    return;
+  }
+  $("h-salud").textContent = coma(v.salud, 1);
+  $("h-intervalo").textContent = `Intervalo del 90 %: ${coma(v.inferior, 1)} – ${coma(v.superior, 1)} %`;
+  $("h-barra").style.width = Math.max(0, Math.min(100, (v.salud - 80) / 20 * 100)) + "%";
+  const f = (l) => l ? fechaLarga(l.fecha) : "calculando…";
+  $("h-gemelo").textContent = f(v.llegada_umbral);
+  $("h-maximo").textContent = f(v.llegada_umbral_maximo);
+  $("h-meses").textContent = v.llegada_umbral && v.llegada_umbral_maximo
+    ? "+" + coma((v.llegada_umbral.dias.mediana - v.llegada_umbral_maximo.dias.mediana) / 30.4, 1) + " meses" : "—";
+}
+
+function pintarRiesgo() {
+  // Sin valor guardado, el servicio de decisión usa el riesgo por defecto, el que indica la recomendación
+  const r = estado.riesgo ?? (estado.recomendacion && estado.recomendacion.riesgo_dias) ?? 90;
+  for (const b of $("riesgo").querySelectorAll("button")) b.classList.toggle("activo", Number(b.dataset.valor) === r);
+}
+
+const ICONOS = {
+  carplay: '<path d="M5 16l1.5-5h11l1.5 5M4 16h16v3H4zM7 19v1M17 19v1"/>',
+  clase: '<path d="M4 6l8-3 8 3-8 3zM7 8v5c0 1.5 2.5 3 5 3s5-1.5 5-3V8"/>',
+  clase_datos: '<path d="M3 9a13 13 0 0 1 18 0M6 12.5a8.5 8.5 0 0 1 12 0M9 16a4 4 0 0 1 6 0M12 19.5h0"/>',
+  gimnasio: '<path d="M3 10v4M6 8v8M18 8v8M21 10v4M6 12h12"/>',
+  noche_fuera: '<path d="M18 15a7 7 0 0 1-9-9 7 7 0 1 0 9 9z"/>',
+  cena: '<path d="M7 3v8M5 3v4a2 2 0 0 0 4 0V3M7 11v10M16 3c-2 2-2 6 0 8v10"/>',
+  cine: '<path d="M4 6h16v12H4zM8 6v12M16 6v12M4 10h4M4 14h4M16 10h4M16 14h4"/>',
+  social: '<path d="M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 20c0-3 3-5 6-5s6 2 6 5M16 11a3 3 0 1 0 0-6M18 15c2 .5 3 2.5 3 5"/>',
+  salida_corta: '<path d="M13 4a1.5 1.5 0 1 0 0 3M10 21l2-6 3 3v3M8 11l3-3 3 2 3 1M12 15l-1-4"/>',
+  dia_fuera: '<path d="M4 8h16v11H4zM9 8V5h6v3"/>',
+  casa: '<path d="M4 11l8-7 8 7v9H4z"/>',
+};
+const icono = (a) => `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${ICONOS[a] || ICONOS.casa}</svg>`;
+
+function pintarEventos() {
+  const ev = estado.eventos;
+  $("eventos").innerHTML = ev.length ? ev.map((e) =>
+    `<li><span class="icono-act">${icono(e.actividad)}</span><div>${e.titulo}<small>${hora(e.inicio)} – ${hora(e.fin)}</small></div></li>`).join("")
+    : '<li class="tenue">Sin eventos: el gemelo supone un día en casa</li>';
+}
+
+function pintarAvisos() {
+  const a = estado.avisos.filter((x) => !(x.datos && x.datos.tipo === "pregunta")).slice(0, 6);
+  $("avisos").innerHTML = a.length ? a.map((x) =>
+    `<li class="${x.nivel || x.gravedad || ""}"><small>${hora(x.instante)} · ${x.origen || x.servicio || "gemelo"}</small>${x.mensaje}</li>`).join("")
+    : '<li class="tenue">Sin avisos</li>';
+}
+
+function pintarServicios() {
+  const filas = Object.keys(estado.servicios).sort().map((n) => {
+    const s = estado.servicios[n];
+    const vivo = s.estado === "activo" && s.latido && Date.now() - s.latido < 30000;
+    return `<li class="${vivo ? "ok" : "mal"}"><i></i><div>${n}<small>${vivo ? "activo" : (s.estado || "sin latido")}</small></div></li>`;
+  });
+  $("servicios").innerHTML = filas.join("") || '<li class="tenue">Sin datos</li>';
+  const activo = estado.latidoActivo && Date.now() - estado.latidoActivo < 30000;
+  pastilla("p-activo", !!activo, activo ? "Activo conectado" : "Activo sin datos");
+}
+
+function pintarRegistro() {
+  $("registro").innerHTML = estado.registro.length ? estado.registro.map((r) =>
+    `<li class="${r.gravedad || r.nivel || ""}"><small>${hora(r.instante)} · ${r.servicio || r.origen || ""}</small>${r.mensaje}</li>`).join("")
+    : '<li class="tenue">Sin entradas</li>';
+}
+
+function pintarReloj() {
+  if (!estado.instante) return;
+  const d = new Date(estado.instante);
+  $("reloj-hora").textContent = d.toLocaleTimeString("es-ES", {timeZone: ZONA, hour: "2-digit", minute: "2-digit"});
+  $("reloj-fecha").textContent = d.toLocaleDateString("es-ES", {timeZone: ZONA, weekday: "long", day: "numeric", month: "long"});
+  $("b-pausa").classList.toggle("en-pausa", estado.pausa);
+  const s = $("s-velocidad");
+  if (estado.velocidad && document.activeElement !== s) s.value = String(estado.velocidad);
+}
+
+function pintarGrafica() {
+  const svg = $("grafica");
+  const W = svg.clientWidth || 600, H = svg.clientHeight || 120;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  const h = estado.historial;
+  if (h.length < 2) { svg.innerHTML = ""; return; }
+  const izq = 30, abajo = 16;
+  const t1 = Date.parse(h[h.length - 1][0]), t0 = t1 - HORAS_GRAFICA * 3600e3;
+  const x = (t) => izq + (W - izq) * (t - t0) / (t1 - t0);
+  const arriba = 8;
+  const y = (v) => arriba + (H - abajo - arriba) * (1 - v / 100);
+  let s = `<defs><linearGradient id="gr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#38e1ff" stop-opacity="0.35"/><stop offset="1" stop-color="#38e1ff" stop-opacity="0"/></linearGradient></defs>`;
+  for (const v of [0, 50, 100]) s += `<line x1="${izq}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="rgba(148,178,230,0.1)"/><text x="0" y="${y(v) + 4}" fill="#8a97ad" font-size="10">${v}%</text>`;
+  // Tramos enchufado
+  let inicio = null;
+  h.forEach((p, i) => {
+    const t = Date.parse(p[0]);
+    if (p[2] && inicio === null) inicio = t;
+    if ((!p[2] || i === h.length - 1) && inicio !== null) {
+      s += `<rect x="${x(inicio)}" y="${arriba}" width="${Math.max(1, x(t) - x(inicio))}" height="${H - abajo - arriba}" fill="rgba(56,225,255,0.08)"/>`;
+      inicio = null;
+    }
+  });
+  const pts = h.filter((p) => Date.parse(p[0]) >= t0).map((p) => [x(Date.parse(p[0])), y(p[1])]);
+  if (pts.length > 1) {
+    const linea = pts.map((p, i) => (i ? "L" : "M") + p[0].toFixed(1) + "," + p[1].toFixed(1)).join("");
+    s += `<path d="${linea}L${pts[pts.length - 1][0]},${H - abajo}L${pts[0][0]},${H - abajo}Z" fill="url(#gr)"/>`;
+    s += `<path d="${linea}" fill="none" stroke="#38e1ff" stroke-width="2" style="filter:drop-shadow(0 0 4px #38e1ff)"/>`;
+  }
+  const lims = h.filter((p) => p[3] != null && Date.parse(p[0]) >= t0);
+  if (lims.length > 1) {
+    s += `<path d="${lims.map((p, i) => (i ? "L" : "M") + x(Date.parse(p[0])).toFixed(1) + "," + y(p[3]).toFixed(1)).join("")}" fill="none" stroke="#3ddc97" stroke-width="1.5" stroke-dasharray="4 4"/>`;
+  }
+  for (let k = 0; k <= HORAS_GRAFICA; k += 12) {
+    const t = t0 + k * 3600e3;
+    s += `<text x="${x(t)}" y="${H - 2}" fill="#8a97ad" font-size="10" text-anchor="${k === 0 ? "start" : k === HORAS_GRAFICA ? "end" : "middle"}">${new Date(t).toLocaleString("es-ES", {timeZone: ZONA, weekday: "short", hour: "2-digit", minute: "2-digit"})}</text>`;
+  }
+  svg.innerHTML = s;
+}
+
+// --- Ficha de un elemento de la maqueta -----------------------------------------------------------
+let maqueta = null;
+// La dirección se calcula sin las credenciales que pueda llevar la de la página
+fetch(new URL("maqueta/maqueta.json", location.origin + location.pathname)).then((r) => r.json()).then((m) => { maqueta = m; }).catch(() => {});
+
+function valorSenal(t) {
+  const b = estado.valores[t];
+  if (!b || b.v === null || b.v === undefined) return "—";
+  if (typeof b.v === "number") return coma(b.v, Number.isInteger(b.v) ? 0 : 1) + (b.q === 1 ? " (sin com.)" : "");
+  return "dato";
+}
+
+function mostrarFicha(id) {
+  const f = $("ficha-elemento");
+  const e = maqueta && maqueta.elementos.find((x) => x.id === id);
+  if (!id || !e) { f.classList.add("oculto"); return; }
+  const modelos = (e.modelos || []).map((m) => {
+    const mod = maqueta.modelos.find((x) => x.id === m);
+    return mod ? `${mod.nombre} (${mod.version})` : m;
+  });
+  f.innerHTML = `<h3>${e.nombre}</h3><div class="id">${e.id} · ${e.tipo.replace(/_/g, " ")}</div>
+    <ul>${(e.senales || []).map((s) => `<li><span>${s}</span><b>${valorSenal(s)}</b></li>`).join("")}</ul>
+    ${modelos.length ? `<p class="tenue pequeno">Modelos: ${modelos.join(" · ")}</p>` : ""}`;
+  f.classList.remove("oculto");
+}
+
+// --- Órdenes del usuario ----------------------------------------------------------------------------
+$("riesgo").addEventListener("click", (e) => {
+  const v = Number(e.target.dataset.valor);
+  if (v) { enviar({tipo: "riesgo", valor: v}); estado.riesgo = v; pintarRiesgo(); }
+});
+$("t-pregunta").addEventListener("click", (e) => {
+  const r = e.target.dataset.respuesta;
+  if (r) { enviar({tipo: "respuesta", id: $("t-pregunta").dataset.id, valor: r}); $("t-pregunta").classList.add("oculto"); }
+});
+$("b-pausa").addEventListener("click", () => enviar({tipo: "simulacion", campo: "pausa", valor: !estado.pausa}));
+$("s-velocidad").addEventListener("change", (e) => enviar({tipo: "simulacion", campo: "velocidad", valor: Number(e.target.value)}));
+$("d-explicacion").addEventListener("click", (e) => e.currentTarget.classList.toggle("abierta"));
+$("b-admin").addEventListener("click", () => $("cajon").classList.add("abierto"));
+$("b-cerrar").addEventListener("click", () => $("cajon").classList.remove("abierto"));
+$("b-evento").addEventListener("click", () => { $("evento-nota").textContent = ""; $("d-evento").showModal(); });
+$("f-evento").addEventListener("submit", (e) => {
+  if (e.submitter && e.submitter.value !== "enviar") return;
+  const datos = Object.fromEntries(new FormData(e.target));
+  enviar({tipo: "evento", titulo: datos.titulo, actividad: datos.actividad, inicio: datos.inicio, duracion: Number(datos.duracion)});
+});
+
+window.addEventListener("resize", pintarGrafica);
+setInterval(pintarServicios, 5000);
+conectar();
