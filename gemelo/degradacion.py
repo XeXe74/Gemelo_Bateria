@@ -127,8 +127,12 @@ class ModeloDegradacion:
 
     SIGMA_AJUSTES = 0.4  # error supuesto de la salud de Ajustes antes del redondeo (puntos)
 
-    def __init__(self, leyes: Leyes | None = None, salud_inicial: int = 86, dias_perfil: int = 28):
+    def __init__(self, leyes: Leyes | None = None, salud_inicial: int = 86, dias_perfil: int = 28,
+                 umbral: float = 100 - PUNTOS_VIDA, euros_por_punto: float = PRECIO_SUSTITUCION / PUNTOS_VIDA):
+        """salud_inicial, umbral y euros_por_punto salen de la maqueta digital (gemelo/maqueta.py)."""
         self.leyes = leyes or Leyes.cargar()
+        self.umbral = umbral
+        self.euros_por_punto = euros_por_punto
         h = self.leyes.historia_inicial
         self.q_cal0 = h["perdida_cal"]  # pérdida nominal de calendario al empezar
         self.q_cal = self.q_cal0
@@ -212,7 +216,7 @@ class ModeloDegradacion:
         return v_eq, self.leyes.escala_ciclado / 2 * cic / dias
 
     def dias_hasta_80(self, limite: int | None = None, muestras: int = 400, max_dias: int = 3650) -> dict:
-        """Días hasta que la salud real llegue al 80 % repitiendo el uso reciente: con la estrategia observada
+        """Días hasta que la salud real llegue al umbral de sustitución (80 %) repitiendo el uso reciente: con la estrategia observada
         (limite=None) o cargando siempre hasta un límite. Mediana e intervalo del 90 %."""
         v_eq, c = self._tasas(limite)
         z = self.leyes.z
@@ -223,18 +227,19 @@ class ModeloDegradacion:
         dias = np.arange(0, max_dias + 1)
         perdida = (self.q_cal ** (1 / z) + v_eq ** (1 / z) * dias) ** z - self.q_cal + c * dias  # nominal
         salud = s_hoy[:, None] - 100 * k[:, None] * perdida[None, :]
-        llegada = np.where((salud <= 80).any(axis=1), (salud <= 80).argmax(axis=1), max_dias)
+        llega = salud <= self.umbral
+        llegada = np.where(llega.any(axis=1), llega.argmax(axis=1), max_dias)
         return {"mediana": float(np.median(llegada)), "inferior": float(np.percentile(llegada, 5)),
                 "superior": float(np.percentile(llegada, 95))}
 
-    def coste_limites(self) -> dict[int, dict]:
+    def coste_limites(self, limites: tuple[int, ...] = LIMITES) -> dict[int, dict]:
         """Pérdida de salud de un día típico con cada límite, en puntos y en euros."""
         k = float(self._pesos().ravel() @ self.K.ravel())
         z = self.leyes.z
         coste = {}
-        for limite in LIMITES:
+        for limite in limites:
             v_eq, c = self._tasas(limite)
             cal = (self.q_cal ** (1 / z) + v_eq ** (1 / z)) ** z - self.q_cal
             puntos = 100 * k * (cal + c)
-            coste[limite] = {"puntos": puntos, "euros": puntos * PRECIO_SUSTITUCION / PUNTOS_VIDA}
+            coste[limite] = {"puntos": puntos, "euros": puntos * self.euros_por_punto}
         return coste

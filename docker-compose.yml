@@ -4,7 +4,7 @@
 # fichero .env, que no se versiona (ver .env.ejemplo).
 #
 # Orden de arranque (apartado 5.4 del diseño): buses e histórico -> conector y Telegraf ->
-# decisión -> simulador y panel. Cada contenedor espera a que sus dependencias estén preparadas.
+# modelos -> decisión -> simulador y panel. Cada contenedor espera a que sus dependencias estén preparadas.
 
 x-servicio-python: &servicio-python
   restart: on-failure
@@ -72,6 +72,7 @@ services:
       ACTIVO_CLAVE: ${CLAVE_ACTIVO_CONECTOR}
     volumes:
       - conector-datos:/datos
+      - ./maqueta:/app/maqueta:ro
     networks: [red-activo, red-gemelo]
     depends_on:
       bus-activo: {condition: service_healthy}
@@ -83,7 +84,7 @@ services:
     <<: *bus
     environment:
       USUARIOS: >-
-        conector:${CLAVE_GEMELO_CONECTOR} decision:${CLAVE_GEMELO_DECISION}
+        conector:${CLAVE_GEMELO_CONECTOR} modelos:${CLAVE_GEMELO_MODELOS} decision:${CLAVE_GEMELO_DECISION}
         telegraf:${CLAVE_GEMELO_TELEGRAF} panel:${CLAVE_GEMELO_PANEL}
     volumes:
       - ./despliegue/bus-gemelo:/mosquitto/config:ro
@@ -129,17 +130,41 @@ services:
       mosquitto: {condition: service_healthy}
       influxdb: {condition: service_healthy}
 
-  decision:
+  # Modelos de uso y de degradación con su API REST, solo accesible desde la red del gemelo.
+  modelos:
     <<: *servicio-python
-    build: {context: ., dockerfile: servicios/decision/Dockerfile}
-    image: gdb/decision:0.1
+    build: {context: ., dockerfile: servicios/modelos/Dockerfile}
+    image: gdb/modelos:0.2
     environment:
-      BUS_USUARIO: decision
-      BUS_CLAVE: ${CLAVE_GEMELO_DECISION}
+      BUS_USUARIO: modelos
+      BUS_CLAVE: ${CLAVE_GEMELO_MODELOS}
+      MODELOS_CLAVE: ${CLAVE_API_MODELOS}
+    # La maqueta se monta de solo lectura: un cambio en su historial (por ejemplo, una sustitución de la
+    # batería) se aplica sin reconstruir la imagen.
+    volumes:
+      - ./maqueta:/app/maqueta:ro
+      - modelos-datos:/datos
     networks: [red-gemelo]
     depends_on:
       mosquitto: {condition: service_healthy}
       conector: {condition: service_healthy}
+
+  decision:
+    <<: *servicio-python
+    build: {context: ., dockerfile: servicios/decision/Dockerfile}
+    image: gdb/decision:0.2
+    environment:
+      BUS_USUARIO: decision
+      BUS_CLAVE: ${CLAVE_GEMELO_DECISION}
+      MODELOS_URL: http://modelos:8000/api/v1
+      MODELOS_CLAVE: ${CLAVE_API_MODELOS}
+    volumes:
+      - ./maqueta:/app/maqueta:ro
+    networks: [red-gemelo]
+    depends_on:
+      mosquitto: {condition: service_healthy}
+      conector: {condition: service_healthy}
+      modelos: {condition: service_healthy}
 
   nodered:
     build: {context: ., dockerfile: servicios/nodered/Dockerfile}
@@ -189,4 +214,5 @@ volumes:
   influxdb-datos:
   influxdb-config:
   conector-datos:
+  modelos-datos:
   nodered-datos:

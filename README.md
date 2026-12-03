@@ -13,7 +13,7 @@ El gemelo completo se levanta con Docker Compose (diseño GDB-DIS). Hace falta D
 ```powershell
 # Producción
 .\herramientas\gemelo.ps1 arrancar
-# Desarrollo: publica además los buses y el histórico en 1883, 1884 y 8086
+# Desarrollo: publica además los buses, el histórico y la API de modelos en 1883, 1884, 8086 y 8000
 .\herramientas\gemelo.ps1 arrancar -Entorno desarrollo
 .\herramientas\gemelo.ps1 estado
 .\herramientas\gemelo.ps1 parar
@@ -32,13 +32,46 @@ http://127.0.0.1:1880 (usuario `administrador`). Las contraseñas son las del `.
 | conector | Único punto de paso entre las dos redes: valida y publica las señales con V/Q/K | `servicios/conector/` |
 | mosquitto | Bus MQTT del gemelo | `despliegue/bus-gemelo/` |
 | influxdb, telegraf | Histórico con los cubos «bruto», «gemelo» y «registro» | `despliegue/influxdb/`, `despliegue/telegraf/` |
-| decision | Decide el límite de cada noche (regla provisional hasta tener los modelos) | `servicios/decision/`, `gemelo/` |
+| modelos | Modelo de uso (MOD-001) y de degradación (MOD-002), con su API REST | `servicios/modelos/`, `gemelo/` |
+| decision | Decide el límite de cada noche con el modelo de decisión (MOD-003) y pregunta al usuario si duda | `servicios/decision/`, `gemelo/` |
 | nodered | Panel con las páginas Estado, Operación y Administración | `servicios/nodered/` |
 
 Si el simulador se detiene, al volver continúa desde el último punto de guardado. Para empezar el año
 simulado desde el principio, borra los volúmenes con `docker compose -p gdb-produccion down -v` (se pierde
 el histórico). Los flujos del panel se generan con `herramientas/panel_flujos.py`, pero también se pueden
 editar en Node-RED: los cambios se guardan en `servicios/nodered/flujos/flows.json`.
+
+Los servicios leen de la maqueta digital (`maqueta/maqueta.json`, montada de solo lectura) la salud as-built de la
+batería, el umbral y el coste de su sustitución, la antelación del aviso de mantenimiento, los límites que admite el
+cargador y la versión de cada modelo. Si se sustituye la batería, se añade al historial de la maqueta una entrada
+con `"tipo": "sustitucion"`, `"elemento": "BAT1"`, la fecha y la salud de la batería nueva (`"salud_pct"`), y el
+servicio de modelos reinicia el modelo de degradación al detectar que la salud sube.
+
+### API del servicio de modelos
+
+Solo es accesible desde la red del gemelo (y en `http://127.0.0.1:8000` en desarrollo). Todas las peticiones,
+salvo la de salud, llevan la cabecera `Authorization: Bearer <CLAVE_API_MODELOS>`, y todas las respuestas tienen
+la forma `{"estado", "mensaje", "datos", "errores"}`. La API solo consulta: no permite cambiar los modelos.
+
+| Petición | Respuesta |
+|---|---|
+| `GET /api/v1/salud` | Estado del servicio, última medida recibida y versión de la maqueta |
+| `GET /api/v1/modelos` | Lista de modelos con su versión |
+| `GET /api/v1/modelos/MOD-001` o `MOD-002` | Ficha: versión, entradas, salidas, parámetros actuales y rangos |
+| `POST /api/v1/modelos/MOD-001/prevision` | Previsión del día siguiente: consumo y probabilidad de incidente con cada límite. Cuerpo: `instante` (UTC), `nivel` y, opcionalmente, `enchufe` (UTC) e `imprevisto` (`true`, `false` o `null`) |
+| `GET /api/v1/modelos/MOD-002/estimacion` | Última estimación de la salud real, con su intervalo y la fecha de llegada al 80 % |
+| `GET /api/v1/modelos/MOD-002/coste` | Pérdida de salud de un día típico con cada límite, en puntos y en euros |
+
+## Pruebas automáticas
+
+```powershell
+.venv\Scripts\python -m pytest pruebas
+```
+
+Comprueban el formato de las señales, la lectura de la maqueta, los tres modelos y la lógica de los servicios con
+un bus falso (validación del conector, API de modelos, punto de guardado, decisión nocturna, preguntas y respuestas,
+y el límite por defecto si el servicio de modelos no responde). La simulación por lotes del gemelo completo se
+prueba con `.venv\Scripts\python -m calibracion.prueba_mod003`.
 
 ## Datos de calibración de los modelos
 

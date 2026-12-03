@@ -21,12 +21,21 @@ topic read gemelo/CHARGER1/limit/command
 topic read gemelo/USER1/CAL1/event/command
 topic read gemelo/sistema/simulacion
 
+# Servicio de modelos: aprende de las señales del activo y publica la salud estimada.
+user modelos
+topic read gemelo/PHONE1/#
+topic read gemelo/USER1/CAL1/events/tomorrow
+topic read gemelo/CHARGER1/limit/command/feedback
+topic write gemelo/GD/PHONE1/BAT1/soh_estimate
+
 # Servicio de decisión: único que publica la orden de límite de carga.
 user decision
 topic read gemelo/PHONE1/#
 topic read gemelo/USER1/CAL1/events/tomorrow
 topic read gemelo/CHARGER1/limit/command/feedback
 topic read gemelo/GD/USER1/risk
+topic read gemelo/GD/PHONE1/BAT1/soh_estimate
+topic read gemelo/notificaciones/respuesta
 topic write gemelo/CHARGER1/limit/command
 topic write gemelo/GD/PHONE1/recommendation
 
@@ -34,10 +43,12 @@ topic write gemelo/GD/PHONE1/recommendation
 user telegraf
 topic read gemelo/#
 
-# Panel: lee todo y solo escribe los eventos nuevos, el riesgo aceptado y el control del sistema.
+# Panel: lee todo y solo escribe los eventos nuevos, el riesgo aceptado, las respuestas a las preguntas
+# del gemelo y el control del sistema.
 user panel
 topic read gemelo/#
 topic write gemelo/USER1/CAL1/event/command
 topic write gemelo/GD/USER1/risk
+topic write gemelo/notificaciones/respuesta
 topic write gemelo/sistema/simulacion
 topic write gemelo/sistema/parada

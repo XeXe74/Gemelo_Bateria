@@ -1,7 +1,7 @@
 {
   "id": "GDB-MAQ",
-  "version": "1.2",
-  "fecha": "2026-11-27",
+  "version": "1.4",
+  "fecha": "2026-12-03",
   "descripcion": "Maqueta digital del gemelo de la batería de un smartphone: estructura jerárquica del activo y de su entorno, con atributos, señales, modelos, documentación y configuración.",
   "modelo_3d": "modelo_3d.glb",
   "unidades_3d": "metros",
@@ -115,7 +115,8 @@
           "tarea": "Sustitución de la batería en el servicio técnico oficial",
           "condicion": "Salud estimada por debajo del 80 %",
           "aviso_previo": "60 días antes de la fecha estimada (REQ-0180, capacidad SOS-02)",
-          "coste_eur": 109
+          "coste_eur": 109,
+          "aviso_previo_dias": 60
         }
       ],
       "documentacion": [
@@ -215,7 +216,8 @@
         "USER1",
         "CAL1"
       ],
-      "version": "pendiente (ficha de modelo)"
+      "version": "MOD-001 v1.1",
+      "servicio": "modelos (API REST)"
     },
     {
       "id": "MOD-002",
@@ -223,7 +225,8 @@
       "elementos": [
         "BAT1"
       ],
-      "version": "pendiente (ficha de modelo)"
+      "version": "MOD-002 v1.1",
+      "servicio": "modelos (API REST)"
     },
     {
       "id": "MOD-003",
@@ -231,7 +234,8 @@
       "elementos": [
         "CHARGER1"
       ],
-      "version": "pendiente (ficha de modelo)"
+      "version": "MOD-003 v1.1",
+      "servicio": "decision"
     }
   ],
   "configuracion": {
@@ -241,15 +245,18 @@
         "fecha": "2026-11-16",
         "elemento": "BAT1",
         "evento": "Alta de la configuración as-built",
-        "detalle": "Salud del 86 % según Ajustes → Batería y antigüedad aproximada de 790 días."
+        "detalle": "Salud del 86 % según Ajustes → Batería y antigüedad aproximada de 790 días.",
+        "tipo": "alta"
       },
       {
         "fecha": "2026-11-26",
         "elemento": "PHONE1, BAT1",
         "evento": "Actualización de la configuración as-built",
-        "detalle": "Versión de iOS 27.2.1, 610 ciclos, batería fabricada en febrero de 2024 y en uso desde mayo de 2024. La antigüedad pasa a contarse desde la fabricación (unos 1005 días el 16/11/2026)."
+        "detalle": "Versión de iOS 27.2.1, 610 ciclos, batería fabricada en febrero de 2024 y en uso desde mayo de 2024. La antigüedad pasa a contarse desde la fabricación (unos 1005 días el 16/11/2026).",
+        "tipo": "actualizacion"
       }
     ],
-    "deteccion_de_discrepancias": "Si la salud de BAT1 sube más de 1 punto (código de coherencia K = 80) y el historial no recoge una sustitución de la batería, el gemelo notifica una discrepancia al administrador. Si la sustitución está registrada, se acepta el nuevo valor y el modelo de degradación se reinicia con la nueva batería."
+    "deteccion_de_discrepancias": "Si la salud de BAT1 sube más de 1 punto (código de coherencia K = 80), el servicio de modelos consulta el historial. Si no recoge una sustitución de la batería posterior a la última aplicada, notifica una discrepancia al administrador y mantiene la estimación. Si la sustitución está registrada, acepta el nuevo valor y reinicia el modelo de degradación con la nueva batería.",
+    "registro_de_sustituciones": "Cada sustitución de BAT1 se registra en el historial con «tipo»: «sustitucion», la fecha (aaaa-mm-dd) y la salud de la batería nueva («salud_pct»). El servicio de modelos lee el historial al detectar que la salud sube."
   }
 }

@@ -165,6 +165,62 @@ Cada decisión tiene un identificador DEC-nn, que se cita en el código y en los
 - **Afecta a.** GDB-CONOPS 1.5, GDB-REQ 1.3, GDB-DIS 1.3, GDB-IDS-ACT 1.2, GDB-IDS-CAL 1.2, GDB-MAQ 1.3, GDB-MOD 1.2,
   README y este registro.
 
+## DEC-18 · 03/12/2026 · Cifrado TLS en los dos buses MQTT
+
+- **Decisión.** Las conexiones con los dos buses MQTT se cifran con TLS, con una autoridad de certificación propia
+  del proyecto que se genera con un script en cada instalación. Se mantienen el usuario, la contraseña y las listas
+  de control de acceso de cada servicio.
+- **Motivo.** Con credenciales sin cifrar, cualquiera que pudiera leer el tráfico obtendría las contraseñas y podría
+  publicar órdenes. Aunque todo funcione en un único ordenador, el cifrado deja la interfaz preparada para un
+  despliegue con el activo en otra máquina.
+- **Alternativas descartadas.** Mantener el tráfico sin cifrar y documentarlo como limitación (DD-05), y usar
+  certificados de una autoridad pública, que exige un dominio y no aporta nada en una red local.
+- **Afecta a.** GDB-DIS (DD-05), GDB-IDS-ACT, GDB-IDS-CAL, la configuración de Mosquitto y la conexión de todos los
+  servicios.
+
+## DEC-19 · 03/12/2026 · Servicio de modelos con API REST
+
+- **Decisión.** Los modelos de uso (MOD-001) y de degradación (MOD-002) se ejecutan en un contenedor propio, que
+  aprende de las señales del bus, guarda su estado una vez por día simulado y ofrece una API REST de solo consulta
+  con la versión, las entradas, las salidas y los parámetros de cada modelo, la previsión del día siguiente, la
+  salud estimada y el coste de cada límite. Las respuestas tienen la forma {estado, mensaje, datos, errores} y las
+  peticiones llevan una clave. El modelo de decisión (MOD-003) sigue como biblioteca dentro del servicio de
+  decisión, que consulta la API. Las versiones pasan a MOD-001 v1.1 (DEC-12 y DEC-14) y MOD-003 v1.1 (DEC-15 y
+  DEC-16).
+- **Motivo.** Encapsular los modelos permite usarlos desde cualquier servicio sin conocer su implementación y
+  cambiar su versión sin tocar el resto. La API se programa con la biblioteca estándar de Python para no añadir
+  dependencias a la imagen.
+- **Alternativas descartadas.** Un marco web como FastAPI, que añade dependencias sin aportar nada a cuatro
+  consultas, y llevar también MOD-003 a la API, que obligaría al servicio de decisión a delegar la regla que
+  justifica cada orden.
+- **Afecta a.** GDB-DIS, GDB-MOD, GDB-MAQ, `docker-compose.yml` y la lista de control de acceso del bus.
+
+## DEC-20 · 03/12/2026 · La maqueta digital como fuente de datos de los servicios
+
+- **Decisión.** Los servicios y la simulación por lotes leen de la maqueta la salud as-built de la batería, el
+  umbral y el coste de su sustitución, la antelación del aviso de mantenimiento, los límites que admite el cargador,
+  su límite por defecto y la versión de cada modelo. Las sustituciones de la batería se registran en su historial,
+  y el servicio de modelos lo consulta cuando la salud sube: si la sustitución está registrada, reinicia el modelo
+  de degradación, y si no, avisa al administrador. Esta comprobación pasa del conector al servicio de modelos.
+- **Motivo.** Así la maqueta se usa de forma efectiva en los servicios y no solo como visualización, y un cambio en
+  el activo (otra batería u otro cargador) se hace en un único sitio.
+- **Alternativas descartadas.** Mantener esos valores como constantes en el código.
+- **Afecta a.** GDB-MAQ, GDB-DIS, `maqueta/maqueta.json` y los servicios de conector, modelos y decisión.
+
+## DEC-21 · 03/12/2026 · Comportamiento si el servicio de modelos no responde
+
+- **Decisión.** Cada consulta a la API tiene un tiempo máximo total de 3 s. Si de noche no hay respuesta, el servicio
+  de decisión aplica el límite por defecto del cargador (100 %) y avisa al administrador, y las previsiones de la
+  tarde no se reintentan durante 30 s tras un fallo. Los servicios de modelos y de decisión procesan los mensajes
+  en un hilo propio, separado del hilo de red de MQTT.
+- **Motivo.** En la prueba de fallo, con el contenedor de modelos detenido, la resolución del nombre del servicio
+  tardaba más de 5 s y no estaba cubierta por el tiempo de espera de la consulta. Además, las previsiones se
+  reintentaban con cada medida y bloqueaban el hilo de red, por lo que el bus desconectaba al servicio y la orden
+  llegaba tarde. El cargador aplicaba el 100 % igualmente, pero sin aviso.
+- **Alternativas descartadas.** Guardar en el servicio de decisión una copia de los modelos para estos casos, que
+  duplicaría el estado aprendido.
+- **Afecta a.** GDB-DIS (flujo de la decisión nocturna) y la matriz de verificación (REQ-0300).
+
 ## Referencias
 
 Preger, Y., Barkholtz, H. M., Fresquez, A., Campbell, D. L., Juba, B. W., Romàn-Kustas, J., Ferreira, S. R. y

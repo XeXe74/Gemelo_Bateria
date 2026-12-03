@@ -1,0 +1,194 @@
+"""Lógica de los servicios con un bus falso: conector, servicio de modelos con su API y servicio de decisión."""
+import json
+import threading
+import urllib.error
+import urllib.request
+from datetime import timedelta
+from http.server import ThreadingHTTPServer
+
+import pytest
+
+from conftest import cargar_servicio
+from gemelo import senales as S
+
+
+# --- Conector: calidad del dato y lista blanca ------------------------------------------------
+@pytest.fixture
+def conector(entorno, monkeypatch):
+    return cargar_servicio("conector", monkeypatch).Conector()
+
+
+def medida(sec, nivel=50.0, enchufado=0, salud=86, ts="2026-11-20T10:00:00.000Z"):
+    return {"secuencia": sec, "instante": ts, "nivel": nivel, "temperatura": 25.0, "salud": salud,
+            "enchufado": enchufado, "modo_dormir": 0}
+
+
+def ultimos_k(c):
+    return {n: c.ultimos[n]["k"] for n in (S.LEVEL, S.SOH, S.TEMPERATURE)}
+
+
+def test_conector_valida_las_medidas(conector):
+    conector.medidas(medida(1))
+    assert ultimos_k(conector) == {S.LEVEL: 0, S.SOH: 0, S.TEMPERATURE: 0}
+    conector.medidas(medida(2, nivel=140.0))
+    assert conector.ultimos[S.LEVEL]["k"] == S.K_RANGO_SUP
+    conector.medidas(medida(3, nivel=60.0))  # sube 10 puntos sin cargador: incoherente
+    assert conector.ultimos[S.LEVEL]["k"] == S.K_INCOMPATIBLE
+    conector.medidas(medida(4, nivel=59.0, salud=90))  # la salud no puede subir sin cambiar la batería
+    assert conector.ultimos[S.SOH]["k"] == S.K_INCOMPATIBLE
+
+
+def test_conector_solo_reenvia_limites_admitidos(conector):
+    conector.orden("", S.senal(S.COMMAND, 87, ts="2026-11-20T00:30:00.000Z").encode())
+    assert conector.a.temas("activo/CHARGER1/orden") == []
+    assert conector.g.avisos[-1]["nivel"] == "alarma"
+    conector.orden("", S.senal(S.COMMAND, 85, ts="2026-11-20T00:30:00.000Z").encode())
+    assert conector.a.temas("activo/CHARGER1/orden")[-1]["limite"] == 85
+
+
+# --- Servicio de modelos -------------------------------------------------------------------------
+@pytest.fixture
+def modelos(entorno, monkeypatch):
+    monkeypatch.setenv("MODELOS_CLAVE", "clave-de-prueba")
+    srv = cargar_servicio("modelos", monkeypatch)
+    m = srv.Modelos()
+    servidor = ThreadingHTTPServer(("127.0.0.1", 0), srv.crear_manejador(m))
+    threading.Thread(target=servidor.serve_forever, daemon=True).start()
+    m.url = f"http://127.0.0.1:{servidor.server_address[1]}/api/v1"
+    m.srv = srv
+    yield m
+    servidor.shutdown()
+
+
+def llamar(m, metodo, ruta, cuerpo=None, clave="clave-de-prueba"):
+    pet = urllib.request.Request(m.url + ruta, method=metodo,
+                                 data=None if cuerpo is None else json.dumps(cuerpo).encode(),
+                                 headers={"Authorization": f"Bearer {clave}"})
+    try:
+        with urllib.request.urlopen(pet) as r:
+            return r.status, json.loads(r.read())
+    except urllib.error.HTTPError as e:
+        return e.code, json.loads(e.read())
+
+
+def enviar_dia(m, inicio, nivel_ini=100.0):
+    """Un día de medidas: duerme enchufado hasta las 9:00 y gasta 3 puntos por hora el resto del día."""
+    t, nivel = inicio, nivel_ini
+    for i in range(96):
+        dormir = int(t.hour < 9)
+        nivel = nivel if dormir else max(5.0, nivel - 0.75)
+        ts = S.iso(t.replace(tzinfo=m.srv.ZONA))
+        for n, v in ((S.LEVEL, nivel), (S.TEMPERATURE, 25.0), (S.PLUGGED, dormir), (S.SLEEP, dormir), (S.SOH, 86)):
+            m.recibir("", S.senal(n, v, ts=ts).encode())
+        t += timedelta(minutes=15)
+    return t
+
+
+def test_api_envoltura_y_seguridad(modelos):
+    codigo, r = llamar(modelos, "GET", "/modelos", clave="otra")
+    assert codigo == 401 and r["estado"] == "error"
+    codigo, r = llamar(modelos, "GET", "/modelos")
+    assert codigo == 200 and set(r) == {"estado", "mensaje", "datos", "errores"}
+    assert [x["id"] for x in r["datos"]] == ["MOD-001", "MOD-002"]
+    codigo, r = llamar(modelos, "GET", "/modelos/MOD-002")
+    assert {"version", "entradas", "salidas", "parametros", "rango_validado"} <= set(r["datos"])
+    assert llamar(modelos, "GET", "/modelos/MOD-009")[0] == 404
+    assert llamar(modelos, "POST", "/modelos/MOD-001/prevision", {"nivel": 50})[0] == 400
+
+
+def test_modelos_aprenden_y_publican_la_salud(modelos):
+    from datetime import datetime
+    t = enviar_dia(modelos, datetime(2026, 11, 20, 0, 0))
+    enviar_dia(modelos, t, 100.0)
+    estimaciones = modelos.s.temas(S.tema(S.SOH_ESTIMATE))
+    assert len(estimaciones) == 2
+    v = estimaciones[-1]["body"]["v"]
+    assert v["inferior"] <= v["salud"] <= v["superior"] and "llegada_umbral" in v
+    codigo, r = llamar(modelos, "GET", "/modelos/MOD-002/coste")
+    assert codigo == 200 and r["datos"]["80"]["puntos"] < r["datos"]["100"]["puntos"]
+    codigo, r = llamar(modelos, "POST", "/modelos/MOD-001/prevision",
+                       {"instante": "2026-11-21T17:00:00.000Z", "nivel": 60})
+    assert codigo == 200 and set(r["datos"]["probabilidad"]) == {"80", "85", "90", "95", "100"}
+    assert r["datos"]["fecha"] == "2026-11-22"
+
+
+def test_salud_que_sube_sin_sustitucion_avisa_al_administrador(modelos):
+    from datetime import datetime
+    modelos.salud_sube(95, datetime(2026, 11, 20, 12))
+    assert modelos.s.avisos[-1]["destino"] == "administrador" and modelos.discrepancia == 95
+
+
+def test_estado_guardado_y_recuperado(modelos, monkeypatch):
+    from datetime import datetime
+    enviar_dia(modelos, datetime(2026, 11, 20, 0, 0))
+    modelos.guardar_estado()
+    otro = modelos.srv.Modelos()
+    assert otro.ultimo_ts == modelos.ultimo_ts and len(otro.degradacion.perfil) == 96
+
+
+# --- Servicio de decisión -----------------------------------------------------------------------------
+@pytest.fixture
+def decision(entorno, monkeypatch):
+    return cargar_servicio("decision", monkeypatch)
+
+
+def prob(p80):
+    return {str(L): {"p": p, "inferior": p * 0.7, "superior": p * 1.4}
+            for L, p in zip((80, 85, 90, 95, 100), (p80, p80 / 2, p80 / 4, 0.0, 0.0))}
+
+
+def test_decision_nocturna_con_los_modelos(decision, monkeypatch):
+    def api(metodo, ruta, cuerpo=None):
+        if ruta.endswith("prevision"):
+            return {"probabilidad": prob(0.001), "consumo": {"media": 60, "inferior": 40, "superior": 90},
+                    "version": "MOD-001", "enchufe": cuerpo["enchufe"] or "2026-11-21T00:15:00.000Z",
+                    "nivel_al_enchufar": cuerpo["nivel"], "eventos": []}
+        return None
+    monkeypatch.setattr(decision, "consultar", api)
+    d = decision.Decisor()
+    for i, (dormir, ts) in enumerate(((0, "2026-11-20T23:00:00.000Z"), (1, "2026-11-20T23:15:00.000Z"))):
+        for n, v in ((S.LEVEL, 40.0), (S.PLUGGED, 1), (S.SLEEP, dormir)):
+            d.recibir("", S.senal(n, v, ts=ts).encode())
+    ordenes = d.s.temas(S.tema(S.COMMAND))
+    assert [o["body"]["v"] for o in ordenes] == [80]
+    rec = d.s.temas(S.tema(S.RECOMMENDATION))[-1]["body"]["v"]
+    assert rec["tipo"] == "decision" and rec["limite"] == 80 and set(rec["probabilidades"]) == {"80", "85", "90", "95", "100"}
+
+
+def test_sin_servicio_de_modelos_se_aplica_el_limite_por_defecto(decision, monkeypatch):
+    def caida(*a, **k):
+        raise decision.ErrorModelos("sin respuesta")
+    monkeypatch.setattr(decision, "consultar", caida)
+    d = decision.Decisor()
+    for dormir, ts in ((0, "2026-11-20T23:00:00.000Z"), (1, "2026-11-20T23:15:00.000Z")):
+        for n, v in ((S.LEVEL, 40.0), (S.PLUGGED, 1), (S.SLEEP, dormir)):
+            d.recibir("", S.senal(n, v, ts=ts).encode())
+    assert [o["body"]["v"] for o in d.s.temas(S.tema(S.COMMAND))] == [100]
+    assert d.s.avisos[-1]["nivel"] == "alarma"
+
+
+def test_pregunta_y_respuesta(decision, monkeypatch):
+    llamadas = []
+
+    def api(metodo, ruta, cuerpo=None):
+        if ruta.endswith("prevision"):
+            llamadas.append(cuerpo)
+            # Sin respuesta, la decisión duda entre el 80 y el 90 %; con «no», el 80 % cumple con margen.
+            p = prob(0.004) if cuerpo["imprevisto"] is False else {
+                "80": {"p": 0.012, "inferior": 0.009, "superior": 0.016},
+                "85": {"p": 0.010, "inferior": 0.007, "superior": 0.013},
+                "90": {"p": 0.005, "inferior": 0.003, "superior": 0.008},
+                "95": {"p": 0.0, "inferior": 0.0, "superior": 0.001}, "100": {"p": 0.0, "inferior": 0.0, "superior": 0.001}}
+            return {"probabilidad": p, "consumo": {"media": 60, "inferior": 40, "superior": 90}, "version": "MOD-001",
+                    "enchufe": "2026-11-21T00:15:00.000Z", "nivel_al_enchufar": 50.0, "eventos": []}
+        return None
+    monkeypatch.setattr(decision, "consultar", api)
+    d = decision.Decisor()
+    for n, v in ((S.LEVEL, 70.0), (S.PLUGGED, 0), (S.SLEEP, 0)):
+        d.recibir("", S.senal(n, v, ts="2026-11-20T18:00:00.000Z").encode())
+    pregunta = d.s.avisos[-1]
+    assert pregunta["tipo"] == "pregunta" and pregunta["id"] == "PRE-20261121"
+    d.respuesta("", json.dumps({"id": "PRE-20261121", "respuesta": "no"}).encode())
+    assert llamadas[-1]["imprevisto"] is False
+    rec = d.s.temas(S.tema(S.RECOMMENDATION))[-1]["body"]["v"]
+    assert rec["pregunta"]["estado"] == "respondida" and rec["limite"] == 80 and not rec["dudosa"]

@@ -30,6 +30,7 @@ COMMAND = "CHARGER1.limit.command"
 EVENT_COMMAND = "USER1.CAL1.event.command"
 # Señales generadas por el gemelo (prefijo GD)
 RECOMMENDATION = "GD.PHONE1.recommendation"
+SOH_ESTIMATE = "GD.PHONE1.BAT1.soh_estimate"
 RISK = "GD.USER1.risk"
 
 

@@ -8,7 +8,8 @@ Es el único contenedor conectado a las dos redes. Del activo al gemelo:
        de cada señal con Q = 1;
     4. pide el histórico al activo si la sesión no existía o si falta alguna medida.
 Del gemelo al activo traslada solo la lista blanca: la orden de límite, el evento nuevo del
-calendario y el control de la simulación, después de comprobar su rango.
+calendario y el control de la simulación, después de comprobar su rango. Los límites de carga
+admitidos son los del cargador en la maqueta digital (CHARGER1).
 """
 from __future__ import annotations
 
@@ -22,6 +23,7 @@ from zoneinfo import ZoneInfo
 
 from paho.mqtt.subscribeoptions import SubscribeOptions
 
+from gemelo import maqueta
 from gemelo import senales as S
 from gemelo.bus import QOS, Servicio, conectar
 
@@ -57,6 +59,7 @@ CAMPOS = {
 class Conector:
     def __init__(self):
         self.lock = threading.RLock()
+        self.limites = maqueta.cargar().limites
         self.ruta_estado = Path(os.environ.get("ESTADO", "/datos/conector.json"))
         self.estado = self._leer_estado()
         self.ultimos: dict[str, dict] = {}  # último cuerpo publicado de cada señal
@@ -242,9 +245,9 @@ class Conector:
             valores["nivel"] = (nivel, S.K_INCOMPATIBLE)
         salud, k_salud = valores["salud"]
         if k_salud == S.K_OK and self.anterior.get("salud") is not None and salud - self.anterior["salud"] > 1:
+            # El servicio de modelos comprueba en la maqueta si hay una sustitución registrada y, si no la hay,
+            # avisa al administrador.
             valores["salud"] = (salud, S.K_INCOMPATIBLE)
-            self.g.notificar("aviso", f"La salud de la batería ha subido de {self.anterior['salud']:.0f} % a "
-                                      f"{salud} % sin una sustitución registrada en la maqueta.", "administrador")
         for campo, (nombre, _t, _r) in CAMPOS.items():
             v, k = valores[campo]
             self.publicar_senal(nombre, v, S.Q_OK, k, ts)
@@ -258,10 +261,11 @@ class Conector:
     def orden(self, _tema: str, carga: bytes) -> None:
         with self.lock:
             b = S.leer_senal(carga)
-            if b is None or b["v"] not in S.LIMITES or isinstance(b["v"], bool):
+            if b is None or b["v"] not in self.limites or isinstance(b["v"], bool):
+                permitidos = ", ".join(str(x) for x in self.limites)
                 self.g.registro("aviso", f"Orden de límite descartada: {carga[:200]!r}")
-                self.g.notificar("alarma", "Se ha descartado una orden de límite de carga fuera del conjunto "
-                                           "permitido (80, 85, 90, 95 o 100 %).", "administrador")
+                self.g.notificar("alarma", f"Se ha descartado una orden de límite de carga fuera del conjunto "
+                                           f"permitido ({permitidos} %).", "administrador")
                 return
             t = S.leer_iso(b["ts"]).astimezone(ZONA)
             orden = {"id": f"ORD-{t:%Y%m%d-%H%M}", "limite": int(b["v"]), "instante": b["ts"]}
@@ -272,7 +276,7 @@ class Conector:
     def confirmacion(self, m: dict) -> None:
         v, ts = m.get("limite_aplicado"), m.get("instante") or S.ahora_utc()
         k = S.K_OK
-        if v not in S.LIMITES or isinstance(v, bool):
+        if v not in self.limites or isinstance(v, bool):
             k = S.K_FALLO_SENSOR
         elif not m.get("por_defecto") and (self.ultima_orden is None or v != self.ultima_orden["limite"]):
             k = S.K_INCOMPATIBLE

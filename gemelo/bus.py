@@ -6,12 +6,17 @@ Cada servicio:
     - publica su estado («activo», «detenido») como mensaje retenido y un latido cada 10 s;
     - anota sus arranques, paradas y fallos en el registro, con los campos de syslog;
     - se detiene de forma ordenada con la orden de parada del sistema o con SIGTERM.
+
+Con hilo_propio=True, los mensajes se procesan en un hilo de trabajo, en el orden de llegada, en lugar de en el
+hilo de red de MQTT. Lo usan los servicios que hacen consultas que pueden tardar (por ejemplo, a la API de
+modelos): así el hilo de red sigue respondiendo al bus y la conexión no se pierde mientras se espera.
 """
 from __future__ import annotations
 
 import json
 import logging
 import os
+import queue
 import signal
 import socket
 import threading
@@ -33,6 +38,7 @@ T_LATIDO = "gemelo/sistema/latido/{}"
 T_REGISTRO = "gemelo/sistema/registro"
 T_PARADA = "gemelo/sistema/parada"
 T_NOTIFICACION = "gemelo/notificaciones/entrada"
+T_RESPUESTA = "gemelo/notificaciones/respuesta"  # respuestas del usuario a las preguntas del gemelo
 
 
 def marcar_vivo() -> None:
@@ -67,7 +73,7 @@ def conectar(nombre: str, host: str, puerto: int, usuario: str, clave: str,
 class Servicio:
     """Servicio del gemelo conectado al bus del gemelo."""
 
-    def __init__(self, nombre: str, suscripciones: list[str] | None = None):
+    def __init__(self, nombre: str, suscripciones: list[str] | None = None, hilo_propio: bool = False):
         logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
         self.nombre = nombre
         self.suscripciones = list(suscripciones or []) + [T_PARADA]
@@ -80,6 +86,7 @@ class Servicio:
         signal.signal(signal.SIGTERM, lambda *_: self.fin.set())
         signal.signal(signal.SIGINT, lambda *_: self.fin.set())
         self.al_conectar: Callable[[bool], None] | None = None
+        self.cola: queue.Queue | None = queue.Queue() if hilo_propio else None
 
     # --- Publicación ------------------------------------------------------------------
 
@@ -120,18 +127,34 @@ class Servicio:
             self.registro("info", "Orden de parada recibida")
             self.fin.set()
             return
+        if self.cola is not None:
+            self.cola.put((msg.topic, msg.payload))
+        else:
+            self._procesar(msg.topic, msg.payload)
+
+    def _procesar(self, tema: str, carga: bytes) -> None:
         for filtro, funcion in self.manejadores.items():
-            if mqtt.topic_matches_sub(filtro, msg.topic):
+            if mqtt.topic_matches_sub(filtro, tema):
                 try:
-                    funcion(msg.topic, msg.payload)
+                    funcion(tema, carga)
                 except Exception as e:  # un mensaje erróneo no debe tirar el servicio
-                    self.registro("error", f"Error al procesar {msg.topic}: {e!r}")
+                    self.registro("error", f"Error al procesar {tema}: {e!r}")
+
+    def _trabajar(self) -> None:
+        while not self.fin.is_set():
+            try:
+                tema, carga = self.cola.get(timeout=0.5)
+            except queue.Empty:
+                continue
+            self._procesar(tema, carga)
 
     # --- Ciclo de vida ----------------------------------------------------------------
 
     def ejecutar(self, tarea_periodica: Callable[[], None] | None = None, periodo_s: float = 1.0) -> None:
         """Arranca el bucle de red y el latido, y espera hasta la parada."""
         self.cliente.loop_start()
+        if self.cola is not None:
+            threading.Thread(target=self._trabajar, name=f"{self.nombre}-mensajes", daemon=True).start()
         self.registro("info", "Arranque del servicio")
         siguiente_latido = 0.0
         reloj = 0.0

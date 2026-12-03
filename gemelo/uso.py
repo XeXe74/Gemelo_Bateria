@@ -21,7 +21,7 @@ import numpy as np
 
 from .decision import LIMITES
 
-VERSION = "MOD-001 v1.0"
+VERSION = "MOD-001 v1.1"
 PASO_H = 0.25
 FUERA = {"clase", "clase_datos", "carplay", "gimnasio", "social", "cena", "cine", "noche_fuera", "salida_corta",
          "dia_fuera", "imprevisto"}
@@ -54,14 +54,20 @@ def velocidad_carga(nivel: np.ndarray) -> np.ndarray:
     return np.select([nivel < 50, nivel < 80, nivel < 95], [100.0, 45.0, 20.0], 8.0)
 
 
+def _ultimas_horas() -> deque:
+    """Historial de horas de levantarse o acostarse de un día de la semana (función con nombre para poder
+    guardar el modelo con pickle)."""
+    return deque(maxlen=8)
+
+
 class ModeloUso:
     def __init__(self):
         self.mu = {a: np.log(c) for a, c in CONSUMO_INICIAL.items()}
         self.var = {a: SIGMA_PREVIO ** 2 for a in CONSUMO_INICIAL}
         self.imp_a, self.imp_b = IMPREVISTO_PREVIO
         self.extras: deque[float] = deque(maxlen=30)
-        self.despertar: dict[int, deque] = defaultdict(lambda: deque(maxlen=8))
-        self.acostarse: dict[int, deque] = defaultdict(lambda: deque(maxlen=8))
+        self.despertar: dict[int, deque] = defaultdict(_ultimas_horas)
+        self.acostarse: dict[int, deque] = defaultdict(_ultimas_horas)
         self.calendarios: dict[date, list[dict]] = {}
         self.dias_aprendidos = 0
         # Día en curso
@@ -124,8 +130,33 @@ class ModeloUso:
         self._consumo, self._horas = defaultdict(float), defaultdict(float)
 
     # --- Previsión ------------------------------------------------------------------------------------
+    def estimar_enchufe(self, t: datetime, nivel: float) -> tuple[datetime, float]:
+        """Hora y nivel previstos de la conexión nocturna vistos desde el instante t de la tarde o de la noche:
+        la hora habitual de acostarse de ese día de la semana y lo que se gasta en casa hasta entonces."""
+        dia = t.date() - timedelta(days=1) if t.hour < 7 else t.date()
+        historial = self.acostarse[dia.weekday()]
+        horas = float(np.median(historial)) if len(historial) >= 3 else sum(ACOSTARSE) / 2
+        enchufe = max(t, datetime.combine(dia, datetime.min.time()) + timedelta(hours=horas))
+        gasto = float(np.exp(self.mu["casa"])) * (enchufe - t) / timedelta(hours=1)
+        return enchufe, max(INCIDENTE, nivel - gasto)
+
+    def parametros(self) -> dict:
+        """Estado aprendido: consumo de cada actividad (%/h, mediana y desviación del logaritmo), imprevistos y
+        horas habituales de levantarse y acostarse."""
+        return {
+            "consumo_pct_h": {a: {"mediana": round(float(np.exp(m)), 3), "sigma_log": round(float(np.sqrt(self.var[a])), 4)}
+                              for a, m in self.mu.items()},
+            "imprevistos": {"probabilidad_media": round(self.imp_a / (self.imp_a + self.imp_b), 4),
+                            "consumo_extra_pct": round(float(np.median(self.extras)), 2) if len(self.extras) >= 3
+                            else IMPREVISTO_EXTRA},
+            "levantarse_h": {d: round(float(np.median(h)), 2) for d, h in sorted(self.despertar.items()) if h},
+            "acostarse_h": {d: round(float(np.median(h)), 2) for d, h in sorted(self.acostarse.items()) if h},
+            "dias_aprendidos": self.dias_aprendidos,
+        }
+
     def prevision(self, fecha: date, eventos: list[dict], nivel_enchufe: float, enchufe: datetime,
-                  n: int = 4000, semilla: int = 0, imprevisto: bool | None = None) -> dict:
+                  n: int = 4000, semilla: int = 0, imprevisto: bool | None = None,
+                  limites: tuple[int, ...] = LIMITES) -> dict:
         """Simula el día `fecha` n veces con cada límite. Devuelve el consumo previsto y, para cada límite, la
         probabilidad de incidente con su intervalo del 90 %. Con imprevisto=False se simula sin imprevistos y con
         imprevisto=True, con uno seguro: es como se tiene en cuenta la respuesta del usuario a una pregunta."""
@@ -160,8 +191,8 @@ class ModeloUso:
         ini_imp = rng.uniform(16, 22, n)
         # Nivel al levantarse: carga nocturna hasta el límite, si da tiempo
         h_enchufe = (enchufe - base) / timedelta(hours=1)
-        lim = np.array(LIMITES, dtype=float)[:, None]
-        nivel = np.full((len(LIMITES), n), float(nivel_enchufe))
+        lim = np.array(limites, dtype=float)[:, None]
+        nivel = np.full((len(limites), n), float(nivel_enchufe))
         t = np.full(n, h_enchufe)
         # Con el móvil por encima del límite, el cargador lo alimenta y el nivel no cambia.
         while (t < desp).any():
@@ -170,9 +201,9 @@ class ModeloUso:
             nivel = np.where(activo, np.minimum(lim, sub), nivel)
             t = t + PASO_H
         # Día
-        motivo = np.zeros((len(LIMITES), n), dtype=int)  # 0 nada, 1 emergencia o previa, 2 coche, 3 clase
-        incidente = np.zeros((len(LIMITES), n), dtype=bool)
-        consumo_dia = np.zeros((len(LIMITES), n))
+        motivo = np.zeros((len(limites), n), dtype=int)  # 0 nada, 1 emergencia o previa, 2 coche, 3 clase
+        incidente = np.zeros((len(limites), n), dtype=bool)
+        consumo_dia = np.zeros((len(limites), n))
         for s in range(pasos):
             hs = horas[s]
             despierto = (hs >= desp) & (hs < acost)
@@ -210,7 +241,7 @@ class ModeloUso:
         resultado = {"consumo": {"media": float(consumo_dia[-1].mean()), "inferior": float(np.percentile(consumo_dia[-1], 5)),
                                  "superior": float(np.percentile(consumo_dia[-1], 95))},
                      "probabilidad": {}, "version": VERSION, "dias_aprendidos": self.dias_aprendidos}
-        for i, limite in enumerate(LIMITES):
+        for i, limite in enumerate(limites):
             p, inf, sup = wilson(int(incidente[i].sum()), n)
             resultado["probabilidad"][limite] = {"p": p, "inferior": inf, "superior": sup}
         return resultado

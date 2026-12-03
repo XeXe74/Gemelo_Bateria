@@ -209,13 +209,27 @@
         "groupType": "default"
     },
     {
+        "id": "g-salud",
+        "type": "ui-group",
+        "name": "Salud de la batería (modelo de degradación)",
+        "page": "p-estado",
+        "width": "12",
+        "height": "1",
+        "order": 3,
+        "showTitle": true,
+        "className": "",
+        "visible": "true",
+        "disabled": "false",
+        "groupType": "default"
+    },
+    {
         "id": "g-grafica",
         "type": "ui-group",
         "name": "Nivel de carga (últimos dos días simulados)",
         "page": "p-estado",
         "width": "12",
         "height": "1",
-        "order": 3,
+        "order": 4,
         "showTitle": true,
         "className": "",
         "visible": "true",
@@ -237,13 +251,41 @@
         "groupType": "default"
     },
     {
+        "id": "g-pregunta",
+        "type": "ui-group",
+        "name": "Pregunta del gemelo",
+        "page": "p-operacion",
+        "width": "8",
+        "height": "1",
+        "order": 2,
+        "showTitle": true,
+        "className": "",
+        "visible": "true",
+        "disabled": "false",
+        "groupType": "default"
+    },
+    {
         "id": "g-calendario",
         "type": "ui-group",
         "name": "Calendario de mañana",
         "page": "p-operacion",
         "width": "8",
         "height": "1",
-        "order": 2,
+        "order": 3,
+        "showTitle": true,
+        "className": "",
+        "visible": "true",
+        "disabled": "false",
+        "groupType": "default"
+    },
+    {
+        "id": "g-riesgo",
+        "type": "ui-group",
+        "name": "Riesgo aceptado",
+        "page": "p-operacion",
+        "width": "4",
+        "height": "1",
+        "order": 4,
         "showTitle": true,
         "className": "",
         "visible": "true",
@@ -257,7 +299,7 @@
         "page": "p-operacion",
         "width": "6",
         "height": "1",
-        "order": 3,
+        "order": 5,
         "showTitle": true,
         "className": "",
         "visible": "true",
@@ -616,7 +658,7 @@
         "type": "function",
         "z": "flujo-panel",
         "name": "Recomendación",
-        "func": "\nfunction hora(ts) {\n    if (!ts) return \"—\";\n    return new Date(ts).toLocaleString(\"es-ES\", {timeZone: \"Europe/Madrid\", day: \"2-digit\", month: \"2-digit\",\n        year: \"numeric\", hour: \"2-digit\", minute: \"2-digit\"});\n}\n\nconst b = msg.payload && msg.payload.body;\nif (!b || !b.v) return null;\nconst v = b.v;\nmsg.payload = {\n    titulo: v.tipo === \"decision\" ? \"Decisión tomada\" : \"Previsión (se confirma al enchufar)\",\n    dia: new Date(v.para_dia + \"T12:00:00Z\").toLocaleDateString(\"es-ES\", {weekday: \"long\", day: \"numeric\", month: \"long\"}),\n    limite: v.limite,\n    corte: hora(v.hora_corte_estimada),\n    consumo: Math.round(v.consumo_previsto),\n    nivel: Math.round(v.nivel_al_enchufar),\n    explicacion: v.explicacion,\n    modelo: v.modelo,\n    instante: hora(b.ts),\n};\nreturn msg;\n",
+        "func": "\nfunction hora(ts) {\n    if (!ts) return \"—\";\n    return new Date(ts).toLocaleString(\"es-ES\", {timeZone: \"Europe/Madrid\", day: \"2-digit\", month: \"2-digit\",\n        year: \"numeric\", hour: \"2-digit\", minute: \"2-digit\"});\n}\n\nconst b = msg.payload && msg.payload.body;\nif (!b || !b.v) return null;\nconst v = b.v;\nmsg.payload = {\n    titulo: v.tipo === \"decision\" ? \"Decisión tomada\" : \"Previsión (se confirma al enchufar)\",\n    dia: new Date(v.para_dia + \"T12:00:00Z\").toLocaleDateString(\"es-ES\", {weekday: \"long\", day: \"numeric\", month: \"long\"}),\n    limite: v.limite,\n    corte: hora(v.hora_corte_estimada),\n    consumo: Math.round(v.consumo_previsto),\n    nivel: Math.round(v.nivel_al_enchufar),\n    explicacion: v.explicacion,\n    modelo: (v.modelos || [v.modelo]).join(\" · \"),\n    instante: hora(b.ts),\n    riesgo: v.riesgo_dias,\n    dudosa: v.dudosa && !(v.pregunta && v.pregunta.respuesta),\n    pregunta: v.pregunta,\n    // Tabla de cada límite: probabilidad de incidente con su intervalo y coste de un día típico (REQ-0080)\n    filas: Object.keys(v.probabilidades || {}).map(Number).sort((a, b) => a - b).map(L => {\n        const p = v.probabilidades[L], c = v.costes ? v.costes[L] : null;\n        const pct = (x) => (100 * x).toFixed(2).replace(\".\", \",\") + \" %\";\n        const riesgo = 1 / v.riesgo_dias;\n        // Verde: cumple el riesgo con todo su intervalo; ámbar: solo la estimación; naranja: no lo cumple.\n        const color = p.superior <= riesgo ? \"#2C7A7B\" : (p.p <= riesgo ? \"#B7791F\" : \"#E07A2F\");\n        return {limite: L, p: pct(p.p), intervalo: pct(p.inferior) + \" – \" + pct(p.superior),\n                color: color, aplicado: L === v.limite,\n                puntos: c ? c.puntos.toFixed(4).replace(\".\", \",\") : \"—\", euros: c ? c.euros.toFixed(3).replace(\".\", \",\") + \" €\" : \"—\"};\n    }),\n};\nreturn msg;\n",
         "outputs": 1,
         "timeout": 0,
         "noerr": 0,
@@ -643,7 +685,7 @@
         "width": 0,
         "height": 0,
         "head": "",
-        "format": "<template>\n  <div v-if=\"msg && msg.payload\" style=\"color:#1E3A5F\">\n    <div style=\"color:#2C7A7B;font-weight:600\">{{ msg.payload.titulo }} · para el {{ msg.payload.dia }}</div>\n    <div style=\"font-size:44px;font-weight:700;margin:4px 0\">{{ msg.payload.limite }} %</div>\n    <div>Corte estimado de la carga: <b>{{ msg.payload.corte }}</b> (al enchufar con un {{ msg.payload.nivel }} %)</div>\n    <div>Consumo previsto de mañana: <b>{{ msg.payload.consumo }} %</b></div>\n    <p style=\"margin-top:10px\">{{ msg.payload.explicacion }}</p>\n    <div style=\"font-size:12px;color:#8A94A3\">Modelo: {{ msg.payload.modelo }} · instante simulado: {{ msg.payload.instante }}</div>\n  </div>\n  <div v-else>Todavía no hay ninguna previsión. Se publica a partir de las 18:00 del día simulado.</div>\n</template>",
+        "format": "<template>\n  <div v-if=\"msg && msg.payload\" style=\"color:#1E3A5F\">\n    <div style=\"color:#2C7A7B;font-weight:600\">{{ msg.payload.titulo }} · para el {{ msg.payload.dia }}</div>\n    <div style=\"font-size:44px;font-weight:700;margin:4px 0\">{{ msg.payload.limite }} %</div>\n    <div>Corte estimado de la carga: <b>{{ msg.payload.corte }}</b> (al enchufar con un {{ msg.payload.nivel }} %)</div>\n    <p style=\"margin-top:10px\">{{ msg.payload.explicacion }}</p>\n    <div v-if=\"msg.payload.pregunta\" style=\"margin-bottom:8px;color:#E07A2F\">Pregunta al usuario\n      ({{ msg.payload.pregunta.estado }}<span v-if=\"msg.payload.pregunta.respuesta\">: «{{ msg.payload.pregunta.respuesta }}»</span>).</div>\n    <table v-if=\"msg.payload.filas.length\" style=\"width:100%;border-collapse:collapse;font-size:13px;margin-bottom:6px\">\n      <tr style=\"background:#1E3A5F;color:white\"><th style=\"text-align:left;padding:4px\">Límite</th>\n        <th style=\"text-align:left\">P(incidente)</th><th style=\"text-align:left\">Intervalo del 90 %</th>\n        <th style=\"text-align:left\">Desgaste (puntos/día)</th><th style=\"text-align:left\">Coste (€/día)</th></tr>\n      <tr v-for=\"(f, i) in msg.payload.filas\" :key=\"f.limite\"\n          :style=\"{background: f.aplicado ? '#EEF3F8' : (i % 2 ? '#F3F6FA' : 'white'), fontWeight: f.aplicado ? 700 : 400}\">\n        <td style=\"padding:4px\">{{ f.limite }} %<span v-if=\"f.aplicado\"> ◀</span></td>\n        <td :style=\"{color: f.color}\">{{ f.p }}</td><td :style=\"{color: f.color}\">{{ f.intervalo }}</td>\n        <td>{{ f.puntos }}</td><td>{{ f.euros }}</td></tr>\n    </table>\n    <div style=\"font-size:12px;margin-bottom:4px\"><span style=\"color:#2C7A7B\">■ cumple el riesgo con margen</span> ·\n      <span style=\"color:#B7791F\">■ solo la estimación lo cumple</span> · <span style=\"color:#E07A2F\">■ no lo cumple</span></div>\n    <div style=\"font-size:12px;color:#8A94A3\">Riesgo aceptado: un incidente cada {{ msg.payload.riesgo }} días ·\n      modelos: {{ msg.payload.modelo }} · instante simulado: {{ msg.payload.instante }}</div>\n  </div>\n  <div v-else>Todavía no hay ninguna previsión. Se publica a partir de las 18:00 del día simulado.</div>\n</template>",
         "storeOutMessages": true,
         "passthru": false,
         "resendOnRefresh": true,
@@ -653,6 +695,301 @@
         "y": 460,
         "wires": [
             []
+        ]
+    },
+    {
+        "id": "in-salud",
+        "type": "mqtt in",
+        "z": "flujo-panel",
+        "name": "gemelo/GD/PHONE1/BAT1/soh_estimate",
+        "topic": "gemelo/GD/PHONE1/BAT1/soh_estimate",
+        "qos": "1",
+        "datatype": "json",
+        "broker": "bus-gemelo",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 180,
+        "y": 510,
+        "wires": [
+            [
+                "f-salud"
+            ]
+        ]
+    },
+    {
+        "id": "f-salud",
+        "type": "function",
+        "z": "flujo-panel",
+        "name": "Salud estimada",
+        "func": "\nconst b = msg.payload && msg.payload.body;\nif (!b || !b.v) return null;\nconst v = b.v;\nconst n = (x, d) => x.toFixed(d).replace(\".\", \",\");\nconst fecha = (s) => new Date(s + \"T12:00:00Z\").toLocaleDateString(\"es-ES\", {day: \"numeric\", month: \"long\", year: \"numeric\"});\nconst llegada = (l) => l ? fecha(l.fecha) + \" (entre \" + Math.round(l.dias.inferior / 30.4) + \" y \" +\n    Math.round(l.dias.superior / 30.4) + \" meses)\" : \"con menos de un día de medidas todavía no se calcula\";\nmsg.payload = {\n    salud: n(v.salud, 1), intervalo: n(v.inferior, 1) + \" – \" + n(v.superior, 1), umbral: v.umbral,\n    observada: llegada(v.llegada_umbral), maximo: llegada(v.llegada_umbral_maximo),\n    meses: v.llegada_umbral && v.llegada_umbral_maximo ?\n        n((v.llegada_umbral.dias.mediana - v.llegada_umbral_maximo.dias.mediana) / 30.4, 1) : null,\n    factor: n(v.factor_unidad, 2), version: v.version, maqueta: v.maqueta,\n};\nreturn msg;\n",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 440,
+        "y": 510,
+        "wires": [
+            [
+                "w-salud-est"
+            ]
+        ]
+    },
+    {
+        "id": "w-salud-est",
+        "type": "ui-template",
+        "z": "flujo-panel",
+        "group": "g-salud",
+        "page": "",
+        "ui": "",
+        "name": "Salud estimada",
+        "order": 1,
+        "width": 0,
+        "height": 0,
+        "head": "",
+        "format": "<template>\n  <div v-if=\"msg && msg.payload\" style=\"color:#1E3A5F\">\n    <div><span style=\"font-size:32px;font-weight:700\">{{ msg.payload.salud }} %</span>\n      <span> de salud real estimada (intervalo del 90 %: {{ msg.payload.intervalo }} %)</span></div>\n    <div>Llegada al {{ msg.payload.umbral }} % con el uso actual: <b>{{ msg.payload.observada }}</b></div>\n    <div>Llegada al {{ msg.payload.umbral }} % cargando siempre al 100 %: {{ msg.payload.maximo }}</div>\n    <div v-if=\"msg.payload.meses !== null\">Diferencia: <b>{{ msg.payload.meses }} meses</b></div>\n    <div style=\"font-size:12px;color:#8A94A3\">Factor propio de la batería: {{ msg.payload.factor }} ·\n      {{ msg.payload.version }} · maqueta {{ msg.payload.maqueta }}</div>\n  </div>\n  <div v-else>Todavía no hay ninguna estimación. Se calcula una vez al día, con la salud de Ajustes de las 12:00.</div>\n</template>",
+        "storeOutMessages": true,
+        "passthru": false,
+        "resendOnRefresh": true,
+        "templateScope": "local",
+        "className": "",
+        "x": 700,
+        "y": 510,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "in-rec-preg",
+        "type": "mqtt in",
+        "z": "flujo-panel",
+        "name": "gemelo/GD/PHONE1/recommendation",
+        "topic": "gemelo/GD/PHONE1/recommendation",
+        "qos": "1",
+        "datatype": "json",
+        "broker": "bus-gemelo",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 180,
+        "y": 710,
+        "wires": [
+            [
+                "f-preg"
+            ]
+        ]
+    },
+    {
+        "id": "f-preg",
+        "type": "function",
+        "z": "flujo-panel",
+        "name": "Pregunta pendiente",
+        "func": "\n// La pregunta llega en la recomendación (estado «pendiente», «respondida» o «sin respuesta»).\nconst b = msg.payload && msg.payload.body;\nif (!b || !b.v) return null;\nconst p = b.v.pregunta;\nif (!p) return {payload: null};\nflow.set(\"pregunta\", p.id);\nreturn {payload: p};\n",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 440,
+        "y": 710,
+        "wires": [
+            [
+                "w-preg"
+            ]
+        ]
+    },
+    {
+        "id": "w-preg",
+        "type": "ui-template",
+        "z": "flujo-panel",
+        "group": "g-pregunta",
+        "page": "",
+        "ui": "",
+        "name": "Pregunta",
+        "order": 1,
+        "width": 0,
+        "height": 0,
+        "head": "",
+        "format": "<template>\n  <div v-if=\"msg && msg.payload\" style=\"color:#1E3A5F\">\n    <p>{{ msg.payload.texto }}</p>\n    <div v-if=\"msg.payload.estado === 'pendiente'\">\n      <v-btn color=\"#2C7A7B\" style=\"color:white;margin-right:8px\" @click=\"send({payload: 'si'})\">Sí</v-btn>\n      <v-btn color=\"#1E3A5F\" style=\"color:white\" @click=\"send({payload: 'no'})\">No</v-btn>\n    </div>\n    <div v-else style=\"color:#2C7A7B\">Estado: {{ msg.payload.estado }}<span v-if=\"msg.payload.respuesta\">\n      (respuesta: «{{ msg.payload.respuesta }}»)</span></div>\n  </div>\n  <div v-else>No hay preguntas pendientes. El gemelo solo pregunta cuando duda entre límites separados 10 puntos o más.</div>\n</template>",
+        "storeOutMessages": true,
+        "passthru": false,
+        "resendOnRefresh": true,
+        "templateScope": "local",
+        "className": "",
+        "x": 700,
+        "y": 710,
+        "wires": [
+            [
+                "f-resp"
+            ]
+        ]
+    },
+    {
+        "id": "f-resp",
+        "type": "function",
+        "z": "flujo-panel",
+        "name": "Respuesta",
+        "func": "\nconst id = flow.get(\"pregunta\");\nif (!id || ![\"si\", \"no\"].includes(msg.payload)) return null;\nmsg.payload = JSON.stringify({id: id, respuesta: msg.payload, instante: new Date().toISOString()});\nreturn msg;\n",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 960,
+        "y": 710,
+        "wires": [
+            [
+                "out-resp"
+            ]
+        ]
+    },
+    {
+        "id": "out-resp",
+        "type": "mqtt out",
+        "z": "flujo-panel",
+        "name": "gemelo/notificaciones/respuesta",
+        "topic": "gemelo/notificaciones/respuesta",
+        "qos": "1",
+        "retain": "false",
+        "respTopic": "",
+        "contentType": "",
+        "userProps": "",
+        "correl": "",
+        "expiry": "",
+        "broker": "bus-gemelo",
+        "x": 1220,
+        "y": 710,
+        "wires": []
+    },
+    {
+        "id": "w-riesgo",
+        "type": "ui-dropdown",
+        "z": "flujo-panel",
+        "group": "g-riesgo",
+        "name": "Riesgo",
+        "label": "Un incidente cada",
+        "tooltip": "",
+        "order": 1,
+        "width": 0,
+        "height": 0,
+        "passthru": false,
+        "multiple": false,
+        "chips": false,
+        "clearable": false,
+        "options": [
+            {
+                "label": "30 días",
+                "value": 30,
+                "type": "num"
+            },
+            {
+                "label": "90 días",
+                "value": 90,
+                "type": "num"
+            },
+            {
+                "label": "365 días",
+                "value": 365,
+                "type": "num"
+            }
+        ],
+        "payload": "",
+        "topic": "riesgo",
+        "topicType": "str",
+        "className": "",
+        "typeIsComboBox": true,
+        "msgTrigger": "onChange",
+        "x": 700,
+        "y": 760,
+        "wires": [
+            [
+                "f-riesgo"
+            ]
+        ]
+    },
+    {
+        "id": "f-riesgo",
+        "type": "function",
+        "z": "flujo-panel",
+        "name": "Riesgo aceptado",
+        "func": "\n// Señal GD.USER1.risk, retenida para que el servicio de decisión la recupere al reiniciarse.\nmsg.payload = JSON.stringify({type: \"tag\", body: {t: \"GD.USER1.risk\", v: Number(msg.payload), q: 0, k: 0,\n                                                  ts: flow.get(\"instante\") || new Date().toISOString()}});\nreturn msg;\n",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 960,
+        "y": 760,
+        "wires": [
+            [
+                "out-riesgo"
+            ]
+        ]
+    },
+    {
+        "id": "out-riesgo",
+        "type": "mqtt out",
+        "z": "flujo-panel",
+        "name": "gemelo/GD/USER1/risk",
+        "topic": "gemelo/GD/USER1/risk",
+        "qos": "1",
+        "retain": "true",
+        "respTopic": "",
+        "contentType": "",
+        "userProps": "",
+        "correl": "",
+        "expiry": "",
+        "broker": "bus-gemelo",
+        "x": 1220,
+        "y": 760,
+        "wires": []
+    },
+    {
+        "id": "in-riesgo",
+        "type": "mqtt in",
+        "z": "flujo-panel",
+        "name": "gemelo/GD/USER1/risk",
+        "topic": "gemelo/GD/USER1/risk",
+        "qos": "1",
+        "datatype": "json",
+        "broker": "bus-gemelo",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 180,
+        "y": 760,
+        "wires": [
+            [
+                "f-riesgo-actual"
+            ]
+        ]
+    },
+    {
+        "id": "f-riesgo-actual",
+        "type": "function",
+        "z": "flujo-panel",
+        "name": "Riesgo actual",
+        "func": "const b = msg.payload && msg.payload.body;\nreturn b ? {payload: b.v} : null;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 440,
+        "y": 760,
+        "wires": [
+            [
+                "w-riesgo"
+            ]
         ]
     },
     {
@@ -681,8 +1018,8 @@
         "type": "function",
         "z": "flujo-panel",
         "name": "Reloj simulado",
-        "func": "\nfunction hora(ts) {\n    if (!ts) return \"—\";\n    return new Date(ts).toLocaleString(\"es-ES\", {timeZone: \"Europe/Madrid\", day: \"2-digit\", month: \"2-digit\",\n        year: \"numeric\", hour: \"2-digit\", minute: \"2-digit\"});\n}\n\nconst v = msg.payload || {};\nconst vel = v.velocidad >= 2880 ? \"un día cada 30 s\" : (\"x\" + v.velocidad);\nmsg.payload = hora(v.instante_simulado) + \" · \" + vel + (v.pausa ? \" · en pausa\" : \"\");\nflow.set(\"instante\", v.instante_simulado);\nreturn msg;\n",
-        "outputs": 1,
+        "func": "\nfunction hora(ts) {\n    if (!ts) return \"—\";\n    return new Date(ts).toLocaleString(\"es-ES\", {timeZone: \"Europe/Madrid\", day: \"2-digit\", month: \"2-digit\",\n        year: \"numeric\", hour: \"2-digit\", minute: \"2-digit\"});\n}\n\nconst v = msg.payload || {};\nconst vel = v.velocidad >= 2880 ? \"un día cada 30 s\" : (\"x\" + v.velocidad);\nmsg.payload = hora(v.instante_simulado) + \" · \" + vel + (v.pausa ? \" · en pausa\" : \"\");\nflow.set(\"instante\", v.instante_simulado);\n// El desplegable muestra la velocidad actual; solo se actualiza cuando cambia.\nlet actual = null;\nif (v.velocidad !== flow.get(\"velocidad\")) {\n    flow.set(\"velocidad\", v.velocidad);\n    actual = {payload: v.velocidad};\n}\nreturn [msg, actual];\n",
+        "outputs": 2,
         "timeout": 0,
         "noerr": 0,
         "initialize": "",
@@ -693,6 +1030,9 @@
         "wires": [
             [
                 "w-reloj"
+            ],
+            [
+                "w-velocidad"
             ]
         ]
     },

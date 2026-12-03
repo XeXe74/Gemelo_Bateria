@@ -71,10 +71,13 @@ def grupo(gid, nombre, pagina, ancho, orden):
 
 grupo("g-movil", "Móvil y cargador", "p-estado", 4, 1)
 grupo("g-decision", "Decisión de esta noche", "p-estado", 8, 2)
-grupo("g-grafica", "Nivel de carga (últimos dos días simulados)", "p-estado", 12, 3)
+grupo("g-salud", "Salud de la batería (modelo de degradación)", "p-estado", 12, 3)
+grupo("g-grafica", "Nivel de carga (últimos dos días simulados)", "p-estado", 12, 4)
 grupo("g-simulacion", "Simulación", "p-operacion", 4, 1)
-grupo("g-calendario", "Calendario de mañana", "p-operacion", 8, 2)
-grupo("g-evento", "Añadir un evento a mañana", "p-operacion", 6, 3)
+grupo("g-pregunta", "Pregunta del gemelo", "p-operacion", 8, 2)
+grupo("g-calendario", "Calendario de mañana", "p-operacion", 8, 3)
+grupo("g-riesgo", "Riesgo aceptado", "p-operacion", 4, 4)
+grupo("g-evento", "Añadir un evento a mañana", "p-operacion", 6, 5)
 grupo("g-servicios", "Servicios", "p-admin", 6, 1)
 grupo("g-avisos", "Avisos", "p-admin", 6, 2)
 grupo("g-registro", "Registro", "p-admin", 12, 3)
@@ -90,8 +93,8 @@ def mqtt_in(mid, tema, salidas, fila):
                 nl=False, rap=True, rh=0, inputs=0, **pos(0, fila), wires=[salidas])
 
 
-def mqtt_out(mid, nombre, tema, col, fila):
-    return nodo(id=mid, type="mqtt out", z=Z, name=nombre, topic=tema, qos="1", retain="false", respTopic="",
+def mqtt_out(mid, nombre, tema, col, fila, retener=False):
+    return nodo(id=mid, type="mqtt out", z=Z, name=nombre, topic=tema, qos="1", retain=str(retener).lower(), respTopic="",
                 contentType="", userProps="", correl="", expiry="", broker="bus-gemelo", **pos(col, fila), wires=[])
 
 
@@ -175,8 +178,22 @@ msg.payload = {
     consumo: Math.round(v.consumo_previsto),
     nivel: Math.round(v.nivel_al_enchufar),
     explicacion: v.explicacion,
-    modelo: v.modelo,
+    modelo: (v.modelos || [v.modelo]).join(" · "),
     instante: hora(b.ts),
+    riesgo: v.riesgo_dias,
+    dudosa: v.dudosa && !(v.pregunta && v.pregunta.respuesta),
+    pregunta: v.pregunta,
+    // Tabla de cada límite: probabilidad de incidente con su intervalo y coste de un día típico (REQ-0080)
+    filas: Object.keys(v.probabilidades || {}).map(Number).sort((a, b) => a - b).map(L => {
+        const p = v.probabilidades[L], c = v.costes ? v.costes[L] : null;
+        const pct = (x) => (100 * x).toFixed(2).replace(".", ",") + " %";
+        const riesgo = 1 / v.riesgo_dias;
+        // Verde: cumple el riesgo con todo su intervalo; ámbar: solo la estimación; naranja: no lo cumple.
+        const color = p.superior <= riesgo ? "#2C7A7B" : (p.p <= riesgo ? "#B7791F" : "#E07A2F");
+        return {limite: L, p: pct(p.p), intervalo: pct(p.inferior) + " – " + pct(p.superior),
+                color: color, aplicado: L === v.limite,
+                puntos: c ? c.puntos.toFixed(4).replace(".", ",") : "—", euros: c ? c.euros.toFixed(3).replace(".", ",") + " €" : "—"};
+    }),
 };
 return msg;
 """
@@ -187,12 +204,114 @@ plantilla("w-rec", "g-decision", "Decisión", """<template>
     <div style="color:#2C7A7B;font-weight:600">{{ msg.payload.titulo }} · para el {{ msg.payload.dia }}</div>
     <div style="font-size:44px;font-weight:700;margin:4px 0">{{ msg.payload.limite }} %</div>
     <div>Corte estimado de la carga: <b>{{ msg.payload.corte }}</b> (al enchufar con un {{ msg.payload.nivel }} %)</div>
-    <div>Consumo previsto de mañana: <b>{{ msg.payload.consumo }} %</b></div>
     <p style="margin-top:10px">{{ msg.payload.explicacion }}</p>
-    <div style="font-size:12px;color:#8A94A3">Modelo: {{ msg.payload.modelo }} · instante simulado: {{ msg.payload.instante }}</div>
+    <div v-if="msg.payload.pregunta" style="margin-bottom:8px;color:#E07A2F">Pregunta al usuario
+      ({{ msg.payload.pregunta.estado }}<span v-if="msg.payload.pregunta.respuesta">: «{{ msg.payload.pregunta.respuesta }}»</span>).</div>
+    <table v-if="msg.payload.filas.length" style="width:100%;border-collapse:collapse;font-size:13px;margin-bottom:6px">
+      <tr style="background:#1E3A5F;color:white"><th style="text-align:left;padding:4px">Límite</th>
+        <th style="text-align:left">P(incidente)</th><th style="text-align:left">Intervalo del 90 %</th>
+        <th style="text-align:left">Desgaste (puntos/día)</th><th style="text-align:left">Coste (€/día)</th></tr>
+      <tr v-for="(f, i) in msg.payload.filas" :key="f.limite"
+          :style="{background: f.aplicado ? '#EEF3F8' : (i % 2 ? '#F3F6FA' : 'white'), fontWeight: f.aplicado ? 700 : 400}">
+        <td style="padding:4px">{{ f.limite }} %<span v-if="f.aplicado"> ◀</span></td>
+        <td :style="{color: f.color}">{{ f.p }}</td><td :style="{color: f.color}">{{ f.intervalo }}</td>
+        <td>{{ f.puntos }}</td><td>{{ f.euros }}</td></tr>
+    </table>
+    <div style="font-size:12px;margin-bottom:4px"><span style="color:#2C7A7B">■ cumple el riesgo con margen</span> ·
+      <span style="color:#B7791F">■ solo la estimación lo cumple</span> · <span style="color:#E07A2F">■ no lo cumple</span></div>
+    <div style="font-size:12px;color:#8A94A3">Riesgo aceptado: un incidente cada {{ msg.payload.riesgo }} días ·
+      modelos: {{ msg.payload.modelo }} · instante simulado: {{ msg.payload.instante }}</div>
   </div>
   <div v-else>Todavía no hay ninguna previsión. Se publica a partir de las 18:00 del día simulado.</div>
 </template>""", 1, 2, 8)
+
+# --- Página Estado: salud estimada de la batería (MOD-002) --------------------------------------------
+COD_SALUD = r"""
+const b = msg.payload && msg.payload.body;
+if (!b || !b.v) return null;
+const v = b.v;
+const n = (x, d) => x.toFixed(d).replace(".", ",");
+const fecha = (s) => new Date(s + "T12:00:00Z").toLocaleDateString("es-ES", {day: "numeric", month: "long", year: "numeric"});
+const llegada = (l) => l ? fecha(l.fecha) + " (entre " + Math.round(l.dias.inferior / 30.4) + " y " +
+    Math.round(l.dias.superior / 30.4) + " meses)" : "con menos de un día de medidas todavía no se calcula";
+msg.payload = {
+    salud: n(v.salud, 1), intervalo: n(v.inferior, 1) + " – " + n(v.superior, 1), umbral: v.umbral,
+    observada: llegada(v.llegada_umbral), maximo: llegada(v.llegada_umbral_maximo),
+    meses: v.llegada_umbral && v.llegada_umbral_maximo ?
+        n((v.llegada_umbral.dias.mediana - v.llegada_umbral_maximo.dias.mediana) / 30.4, 1) : null,
+    factor: n(v.factor_unidad, 2), version: v.version, maqueta: v.maqueta,
+};
+return msg;
+"""
+mqtt_in("in-salud", "gemelo/GD/PHONE1/BAT1/soh_estimate", ["f-salud"], 9)
+funcion("f-salud", "Salud estimada", COD_SALUD, [["w-salud-est"]], 1, 9)
+plantilla("w-salud-est", "g-salud", "Salud estimada", """<template>
+  <div v-if="msg && msg.payload" style="color:#1E3A5F">
+    <div><span style="font-size:32px;font-weight:700">{{ msg.payload.salud }} %</span>
+      <span> de salud real estimada (intervalo del 90 %: {{ msg.payload.intervalo }} %)</span></div>
+    <div>Llegada al {{ msg.payload.umbral }} % con el uso actual: <b>{{ msg.payload.observada }}</b></div>
+    <div>Llegada al {{ msg.payload.umbral }} % cargando siempre al 100 %: {{ msg.payload.maximo }}</div>
+    <div v-if="msg.payload.meses !== null">Diferencia: <b>{{ msg.payload.meses }} meses</b></div>
+    <div style="font-size:12px;color:#8A94A3">Factor propio de la batería: {{ msg.payload.factor }} ·
+      {{ msg.payload.version }} · maqueta {{ msg.payload.maqueta }}</div>
+  </div>
+  <div v-else>Todavía no hay ninguna estimación. Se calcula una vez al día, con la salud de Ajustes de las 12:00.</div>
+</template>""", 1, 2, 9)
+
+# --- Página Operación: pregunta del gemelo y respuesta del usuario (REQ-0120) -------------------------------
+COD_PREG = r"""
+// La pregunta llega en la recomendación (estado «pendiente», «respondida» o «sin respuesta»).
+const b = msg.payload && msg.payload.body;
+if (!b || !b.v) return null;
+const p = b.v.pregunta;
+if (!p) return {payload: null};
+flow.set("pregunta", p.id);
+return {payload: p};
+"""
+mqtt_in("in-rec-preg", "gemelo/GD/PHONE1/recommendation", ["f-preg"], 13)
+funcion("f-preg", "Pregunta pendiente", COD_PREG, [["w-preg"]], 1, 13)
+nodo(id="w-preg", type="ui-template", z=Z, group="g-pregunta", page="", ui="", name="Pregunta", order=1, width=0,
+     height=0, head="", format="""<template>
+  <div v-if="msg && msg.payload" style="color:#1E3A5F">
+    <p>{{ msg.payload.texto }}</p>
+    <div v-if="msg.payload.estado === 'pendiente'">
+      <v-btn color="#2C7A7B" style="color:white;margin-right:8px" @click="send({payload: 'si'})">Sí</v-btn>
+      <v-btn color="#1E3A5F" style="color:white" @click="send({payload: 'no'})">No</v-btn>
+    </div>
+    <div v-else style="color:#2C7A7B">Estado: {{ msg.payload.estado }}<span v-if="msg.payload.respuesta">
+      (respuesta: «{{ msg.payload.respuesta }}»)</span></div>
+  </div>
+  <div v-else>No hay preguntas pendientes. El gemelo solo pregunta cuando duda entre límites separados 10 puntos o más.</div>
+</template>""", storeOutMessages=True, passthru=False, resendOnRefresh=True, templateScope="local", className="",
+     **pos(2, 13), wires=[["f-resp"]])
+COD_RESP = r"""
+const id = flow.get("pregunta");
+if (!id || !["si", "no"].includes(msg.payload)) return null;
+msg.payload = JSON.stringify({id: id, respuesta: msg.payload, instante: new Date().toISOString()});
+return msg;
+"""
+funcion("f-resp", "Respuesta", COD_RESP, [["out-resp"]], 3, 13)
+mqtt_out("out-resp", "gemelo/notificaciones/respuesta", "gemelo/notificaciones/respuesta", 4, 13)
+
+# --- Página Operación: riesgo aceptado (REQ-0150) -----------------------------------------------------
+nodo(id="w-riesgo", type="ui-dropdown", z=Z, group="g-riesgo", name="Riesgo", label="Un incidente cada", tooltip="",
+     order=1, width=0, height=0, passthru=False, multiple=False, chips=False, clearable=False,
+     options=[{"label": "30 días", "value": 30, "type": "num"}, {"label": "90 días", "value": 90, "type": "num"},
+              {"label": "365 días", "value": 365, "type": "num"}],
+     payload="", topic="riesgo", topicType="str", className="", typeIsComboBox=True, msgTrigger="onChange",
+     **pos(2, 14), wires=[["f-riesgo"]])
+COD_RIESGO = r"""
+// Señal GD.USER1.risk, retenida para que el servicio de decisión la recupere al reiniciarse.
+msg.payload = JSON.stringify({type: "tag", body: {t: "GD.USER1.risk", v: Number(msg.payload), q: 0, k: 0,
+                                                  ts: flow.get("instante") || new Date().toISOString()}});
+return msg;
+"""
+funcion("f-riesgo", "Riesgo aceptado", COD_RIESGO, [["out-riesgo"]], 3, 14)
+mqtt_out("out-riesgo", "gemelo/GD/USER1/risk", "gemelo/GD/USER1/risk", 4, 14, retener=True)
+# Valor actual del riesgo (retenido) para mostrarlo en el desplegable
+mqtt_in("in-riesgo", "gemelo/GD/USER1/risk", ["f-riesgo-actual"], 14)
+funcion("f-riesgo-actual", "Riesgo actual", 'const b = msg.payload && msg.payload.body;\nreturn b ? {payload: b.v} : null;',
+        [["w-riesgo"]], 1, 14)
 
 # --- Página Operación: control de la simulación ------------------------------------------------
 COD_LATIDO = JS_HORA + r"""
@@ -200,10 +319,16 @@ const v = msg.payload || {};
 const vel = v.velocidad >= 2880 ? "un día cada 30 s" : ("x" + v.velocidad);
 msg.payload = hora(v.instante_simulado) + " · " + vel + (v.pausa ? " · en pausa" : "");
 flow.set("instante", v.instante_simulado);
-return msg;
+// El desplegable muestra la velocidad actual; solo se actualiza cuando cambia.
+let actual = null;
+if (v.velocidad !== flow.get("velocidad")) {
+    flow.set("velocidad", v.velocidad);
+    actual = {payload: v.velocidad};
+}
+return [msg, actual];
 """
 mqtt_in("in-latido-activo", "gemelo/sistema/activo/latido", ["f-latido"], 10)
-funcion("f-latido", "Reloj simulado", COD_LATIDO, [["w-reloj"]], 1, 10)
+funcion("f-latido", "Reloj simulado", COD_LATIDO, [["w-reloj"], ["w-velocidad"]], 1, 10, n_salidas=2)
 texto("w-reloj", "g-simulacion", "Instante simulado", 1, 2, 10)
 nodo(id="w-velocidad", type="ui-dropdown", z=Z, group="g-simulacion", name="Velocidad", label="Velocidad", tooltip="",
      order=2, width=0, height=0, passthru=False, multiple=False, chips=False, clearable=False,

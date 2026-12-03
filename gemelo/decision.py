@@ -18,7 +18,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 
-VERSION = "MOD-003 v1.0"
+VERSION = "MOD-003 v1.1"
 LIMITES = (80, 85, 90, 95, 100)
 RIESGO_DIAS = (30, 90, 365)
 RIESGO_POR_DEFECTO = 90
@@ -27,7 +27,7 @@ CONSUMO_DORMIR_H = 1.2
 
 
 def _pct(x: float) -> str:
-    return f"{100 * x:.1f}".replace(".", ",") + " %"
+    return f"{100 * x:.2f}".replace(".", ",") + " %"
 
 
 @dataclass
@@ -44,6 +44,12 @@ class Decision:
     versiones: list[str] = field(default_factory=list)
 
     @property
+    def regla(self) -> int:
+        """Límite más bajo cuya probabilidad estimada no supera el riesgo, sin tener en cuenta su intervalo."""
+        limites = sorted(self.probabilidades)
+        return next((L for L in limites if self.probabilidades[L]["p"] <= 1 / self.riesgo_dias), limites[-1])
+
+    @property
     def limite_aplicado(self) -> int:
         """Límite que se envía al cargador: con duda y sin respuesta, el seguro."""
         return self.seguro if self.dudosa and self.respuesta is None else self.limite
@@ -56,10 +62,17 @@ class Decision:
         if self.consumo:
             c = self.consumo
             partes.append(f"Consumo previsto para mañana: {c['media']:.0f} % (entre {c['inferior']:.0f} y {c['superior']:.0f} %).")
-        if L == 100 and p > riesgo:
-            partes.append(f"Límite del 100 %: ningún límite deja la probabilidad de quedarse sin batería fuera de casa por "
+        if L == max(self.probabilidades) and p > riesgo:
+            partes.append(f"Límite del {L} %: ningún límite deja la probabilidad de quedarse sin batería fuera de casa por "
                           f"debajo del riesgo aceptado ({_pct(riesgo)}, un incidente cada {self.riesgo_dias} días); con el "
-                          f"100 % es del {_pct(p)}.")
+                          f"{L} % es del {_pct(p)}.")
+        elif L > self.regla:
+            r = self.probabilidades[self.regla]
+            partes.append(f"Límite del {L} %: es el más bajo cuya probabilidad de quedarse sin batería fuera de casa "
+                          f"({_pct(p)}) queda por debajo del riesgo aceptado ({_pct(riesgo)}, un incidente cada "
+                          f"{self.riesgo_dias} días) con todo su margen estadístico. Con el {self.regla} % la "
+                          f"estimación también queda por debajo ({_pct(r['p'])}), pero su intervalo llega al "
+                          f"{_pct(r['superior'])}, por lo que no es seguro.")
         else:
             partes.append(f"Límite del {L} %: es el más bajo con una probabilidad de quedarse sin batería fuera de casa "
                           f"({_pct(p)}) por debajo del riesgo aceptado ({_pct(riesgo)}, un incidente cada "
@@ -69,23 +82,26 @@ class Decision:
                           f"respuesta, por lo que se aplica el límite seguro.")
         elif self.respuesta:
             partes.append("Se ha tenido en cuenta la respuesta del usuario sobre los planes de mañana.")
-        if self.costes and L < 100:
-            ahorro = self.costes[100]["puntos"] - self.costes[L]["puntos"]
-            euros = self.costes[100]["euros"] - self.costes[L]["euros"]
-            partes.append(f"Frente a cargar al 100 %, ahorra {ahorro:.3f}".replace(".", ",")
+        tope = max(self.probabilidades)
+        if self.costes and L < tope:
+            ahorro = self.costes[tope]["puntos"] - self.costes[L]["puntos"]
+            euros = self.costes[tope]["euros"] - self.costes[L]["euros"]
+            partes.append(f"Frente a cargar al {tope} %, ahorra {ahorro:.3f}".replace(".", ",")
                           + f" puntos de salud ({euros:.2f} €)".replace(".", ",") + ".")
         return " ".join(partes)
 
 
 def decidir(probabilidades: dict, costes: dict | None = None, riesgo_dias: int = RIESGO_POR_DEFECTO,
             consumo: dict | None = None, respuesta: str | None = None, versiones: list[str] | None = None) -> Decision:
-    """probabilidades: {límite: {"p", "inferior", "superior"}} del modelo de uso (MOD-001)."""
+    """probabilidades: {límite: {"p", "inferior", "superior"}} del modelo de uso (MOD-001), con los límites que
+    admite el cargador según la maqueta. Si ninguno cumple el riesgo, se elige el más alto."""
+    limites = sorted(probabilidades)
     riesgo = 1 / riesgo_dias
-    regla = next((L for L in LIMITES if probabilidades[L]["p"] <= riesgo), 100)
-    seguro = next((L for L in LIMITES if probabilidades[L]["superior"] <= riesgo), 100)
-    inferior = next((L for L in LIMITES if probabilidades[L]["inferior"] <= riesgo), 100)
+    regla = next((L for L in limites if probabilidades[L]["p"] <= riesgo), limites[-1])
+    seguro = next((L for L in limites if probabilidades[L]["superior"] <= riesgo), limites[-1])
+    inferior = next((L for L in limites if probabilidades[L]["inferior"] <= riesgo), limites[-1])
     dudosa = seguro - inferior >= DIFERENCIA_DUDA and respuesta is None
-    candidatos = [L for L in LIMITES if inferior <= L <= seguro] if dudosa else [regla]
+    candidatos = [L for L in limites if inferior <= L <= seguro] if dudosa else [regla]
     # Sin respuesta ni pregunta (duda de solo 5 puntos o ninguna), se aplica el límite seguro, que coincide con la
     # regla cuando no hay duda. Con pregunta pendiente, limite_aplicado también da el seguro.
     limite = regla if respuesta is not None or dudosa else seguro

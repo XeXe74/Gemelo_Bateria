@@ -9,7 +9,7 @@ Uso (desde la carpeta Gemelo_Bateria, en PowerShell):
     .\herramientas\gemelo.ps1 copia                    # copia en copias\<entorno>-<fecha>
     .\herramientas\gemelo.ps1 restaurar -Copia copias\produccion-20261127-1900
 
-La copia guarda los volúmenes con datos (histórico, buses, estado del simulador y del conector, panel).
+La copia guarda los volúmenes con datos (histórico, buses, estado del simulador, del conector y de los modelos, panel).
 El código, la configuración y los documentos están en el repositorio git, y las contraseñas en el
 fichero .env, que conviene guardar aparte porque no se versiona.
 #>
@@ -30,7 +30,7 @@ $proyecto = "gdb-$Entorno"
 $ficheros = @("-f", "docker-compose.yml")
 if ($Entorno -eq "desarrollo") { $ficheros += @("-f", "docker-compose.desarrollo.yml") }
 $volumenes = @("influxdb-datos", "influxdb-config", "bus-gemelo-datos", "bus-activo-datos",
-               "simulador-estado", "conector-datos", "nodered-datos")
+               "simulador-estado", "conector-datos", "modelos-datos", "nodered-datos")
 $imagenAux = "python:3.13.7-slim"  # imagen ya descargada, con tar
 
 function Invoke-Compose {
