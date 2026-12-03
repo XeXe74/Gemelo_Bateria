@@ -4,9 +4,11 @@ __pycache__/
 *.pyc
 
 # Resultados de simulación: se regeneran con sim.run_sim.
-# Los Excel de uso (data/uso/) sí se versionan: son los años fijos del proyecto.
+# Los Excel de uso (data/uso/) sí se versionan: son los años fijos del proyecto. También los datos reales de
+# validación (data/validacion/).
 data/*/
 !data/uso/
+!data/validacion/
 
 # Ficheros temporales del sistema y de Office
 .DS_Store

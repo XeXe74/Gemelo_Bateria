@@ -226,6 +226,24 @@ Cada decisión tiene un identificador DEC-nn, que se cita en el código y en los
   duplicaría el estado aprendido.
 - **Afecta a.** GDB-DIS (flujo de la decisión nocturna) y la matriz de verificación (REQ-0300).
 
+## DEC-22 · 03/12/2026 · Nuevo criterio de validación del modelo de uso para su siguiente versión
+
+- **Decisión.** MOD-001 v1.1 queda como «no cumple» en su validación con los 7 días reales del 26/11 al 2/12/2026:
+  error absoluto medio de 16,7 puntos frente al límite de 15 de REQ-0360. A partir de la siguiente versión del
+  modelo, el criterio de validación pasa a ser doble: al menos el 80 % de los días reales dentro del intervalo del
+  90 % de la previsión, y un sesgo medio (previsión menos real) inferior a 5 puntos en valor absoluto. El error
+  absoluto medio se sigue calculando, solo como dato.
+- **Motivo.** El error de la validación viene de la variación del consumo de un día a otro, no de un sesgo: el
+  sesgo medio es de −0,2 puntos y los 7 días caen dentro del intervalo del 90 %. El propio modelo supone una
+  variación del consumo de cada actividad de un 25 % entre días (SIGMA_DIA), que en un día de 80 puntos son unos
+  20, por lo que un error absoluto medio por debajo de 15 es más estricto que la incertidumbre que el modelo declara.
+  Además, el servicio de decisión no usa la previsión puntual del consumo, sino la probabilidad de incidente, que
+  depende de que el intervalo sea correcto.
+- **Alternativas descartadas.** Cambiar el criterio para la versión actual, lo que haría pasar la validación
+  después de ver el resultado, y mantener solo el error absoluto medio, que no mide lo que usa la decisión.
+- **Afecta a.** GDB-REQ (REQ-0360), GDB-MOD (ficha de MOD-001), el informe de pruebas y
+  `calibracion/validacion_mod001.py`.
+
 ## Referencias
 
 Preger, Y., Barkholtz, H. M., Fresquez, A., Campbell, D. L., Juba, B. W., Romàn-Kustas, J., Ferreira, S. R. y
