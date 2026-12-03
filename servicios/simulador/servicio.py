@@ -100,13 +100,15 @@ class ServicioSimulador:
 
         c = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2, client_id="simulador", protocol=mqtt.MQTTv5)
         c.username_pw_set(os.environ["BUS_USUARIO"], os.environ["BUS_CLAVE"])
+        if os.environ.get("BUS_CA"):  # cifrado TLS con la autoridad de certificación del proyecto (DEC-18)
+            c.tls_set(ca_certs=os.environ["BUS_CA"])
         c.will_set(T_ESTADO, json.dumps({"estado": "caido"}), qos=QOS, retain=True)
         c.reconnect_delay_set(1, 10)
         c.on_connect = self._al_conectar
         c.on_message = lambda _c, _u, m: self.entrada.put((m.topic, m.payload))
         prop = Properties(PacketTypes.CONNECT)
         prop.SessionExpiryInterval = 24 * 3600
-        c.connect_async(os.environ.get("BUS_HOST", "bus-activo"), int(os.environ.get("BUS_PUERTO", "1883")),
+        c.connect_async(os.environ.get("BUS_HOST", "bus-activo"), int(os.environ.get("BUS_PUERTO", "8883")),
                         keepalive=30, clean_start=False, properties=prop)
         self.cliente = c
         self.conectado = threading.Event()

@@ -25,6 +25,16 @@ El gemelo completo se levanta con Docker Compose (diseño GDB-DIS). Hace falta D
 El panel está en http://127.0.0.1:1880/dashboard (usuario `lector`) y el editor de Node-RED en
 http://127.0.0.1:1880 (usuario `administrador`). Las contraseñas son las del `.env`.
 
+Las conexiones con los dos buses MQTT van cifradas con TLS (DEC-18). La primera vez que se arranca, el contenedor
+`certificados` crea una autoridad de certificación propia y los certificados de los buses en el volumen
+`certificados`, que no se incluye en las copias porque se puede volver a generar. Para conectarse a un bus desde
+fuera en el entorno de desarrollo, se copia la autoridad y se usa en el cliente MQTT (puerto 1883 para el bus del
+gemelo y 1884 para el del activo, ambos con TLS):
+
+```powershell
+docker compose -p gdb-desarrollo cp mosquitto:/mosquitto/certs/ca.crt .\ca.crt
+```
+
 | Contenedor | Qué hace | Código |
 |---|---|---|
 | bus-activo | Bus MQTT del activo, en su propia red | `despliegue/bus-activo/` |

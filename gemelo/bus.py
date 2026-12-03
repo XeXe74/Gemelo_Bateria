@@ -1,7 +1,8 @@
 """Conexión de un servicio del gemelo con su bus de mensajes (GDB-DIS, DD-06 y DD-14).
 
 Cada servicio:
-    - se conecta con su usuario y su contraseña, con MQTT 5 y sesión persistente;
+    - se conecta con su usuario y su contraseña, con MQTT 5, sesión persistente y, si se indica la autoridad de
+      certificación (BUS_CA), cifrado TLS con comprobación del certificado del bus (DEC-18);
     - deja registrado un último aviso («caido»), que el bus publica si se desconecta sin cerrar;
     - publica su estado («activo», «detenido») como mensaje retenido y un latido cada 10 s;
     - anota sus arranques, paradas y fallos en el registro, con los campos de syslog;
@@ -48,10 +49,13 @@ def marcar_vivo() -> None:
 
 
 def conectar(nombre: str, host: str, puerto: int, usuario: str, clave: str,
-             tema_estado: str, al_conectar: Callable[[mqtt.Client, bool], None]) -> mqtt.Client:
-    """Cliente MQTT 5 con sesión persistente, último aviso y reconexión automática."""
+             tema_estado: str, al_conectar: Callable[[mqtt.Client, bool], None], ca: str | None = None) -> mqtt.Client:
+    """Cliente MQTT 5 con sesión persistente, último aviso y reconexión automática. Con ca, la conexión se cifra
+    con TLS y se comprueba que el certificado del bus está firmado por esa autoridad y corresponde a su nombre."""
     c = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2, client_id=nombre, protocol=mqtt.MQTTv5)
     c.username_pw_set(usuario, clave)
+    if ca:
+        c.tls_set(ca_certs=ca)
     c.will_set(tema_estado, json.dumps({"estado": "caido"}), qos=QOS, retain=True)
     c.reconnect_delay_set(1, 10)
     prop = Properties(PacketTypes.CONNECT)
@@ -80,8 +84,9 @@ class Servicio:
         self.manejadores: dict[str, Callable[[str, bytes], None]] = {}
         self.fin = threading.Event()
         self.cliente = conectar(
-            nombre, os.environ.get("BUS_HOST", "mosquitto"), int(os.environ.get("BUS_PUERTO", "1883")),
-            os.environ["BUS_USUARIO"], os.environ["BUS_CLAVE"], T_ESTADO.format(nombre), self._al_conectar)
+            nombre, os.environ.get("BUS_HOST", "mosquitto"), int(os.environ.get("BUS_PUERTO", "8883")),
+            os.environ["BUS_USUARIO"], os.environ["BUS_CLAVE"], T_ESTADO.format(nombre), self._al_conectar,
+            os.environ.get("BUS_CA"))
         self.cliente.on_message = self._al_recibir
         signal.signal(signal.SIGTERM, lambda *_: self.fin.set())
         signal.signal(signal.SIGINT, lambda *_: self.fin.set())

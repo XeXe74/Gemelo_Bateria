@@ -1,6 +1,8 @@
 #!/bin/sh
 # Crea el fichero de contraseñas a partir de USUARIOS («usuario:clave usuario:clave …»),
-# que llega del fichero .env, y arranca Mosquitto. Las contraseñas no se guardan en el repositorio.
+# que llega del fichero .env, copia el certificado del bus (CERTIFICADO, generado en el volumen
+# «certificados») con permisos para el usuario de Mosquitto y arranca Mosquitto. Ni las contraseñas
+# ni las claves privadas se guardan en el repositorio.
 set -e
 rm -f /mosquitto/passwd
 for par in $USUARIOS; do
@@ -8,4 +10,10 @@ for par in $USUARIOS; do
 done
 chown mosquitto:mosquitto /mosquitto/passwd
 chmod 0700 /mosquitto/passwd
+mkdir -p /mosquitto/certs
+cp /certificados/ca.crt /mosquitto/certs/ca.crt
+cp "/certificados/$CERTIFICADO.crt" /mosquitto/certs/servidor.crt
+cp "/certificados/$CERTIFICADO.key" /mosquitto/certs/servidor.key
+chown -R mosquitto:mosquitto /mosquitto/certs
+chmod 0600 /mosquitto/certs/servidor.key
 exec /usr/sbin/mosquitto -c /mosquitto/config/mosquitto.conf

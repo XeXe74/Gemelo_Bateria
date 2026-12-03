@@ -167,9 +167,14 @@ Cada decisión tiene un identificador DEC-nn, que se cita en el código y en los
 
 ## DEC-18 · 03/12/2026 · Cifrado TLS en los dos buses MQTT
 
-- **Decisión.** Las conexiones con los dos buses MQTT se cifran con TLS, con una autoridad de certificación propia
-  del proyecto que se genera con un script en cada instalación. Se mantienen el usuario, la contraseña y las listas
-  de control de acceso de cada servicio.
+- **Decisión.** Las conexiones con los dos buses MQTT se cifran con TLS 1.2 o superior, con una autoridad de
+  certificación propia del proyecto. Un contenedor de un solo uso la genera, junto con el certificado de cada bus, la
+  primera vez que se arranca el sistema en cada instalación, y los guarda en un volumen, por lo que ni los
+  certificados ni sus claves pasan por el repositorio. Los clientes comprueban que el certificado del bus está
+  firmado por esa autoridad y corresponde a su nombre. Cada bus mantiene una escucha sin cifrar solo dentro de su
+  contenedor, para la comprobación de salud. Se mantienen el usuario, la contraseña y las listas de control de
+  acceso de cada servicio. La API de modelos y la del histórico siguen en HTTP, ya que solo son accesibles desde la
+  red interna del gemelo, y el panel, desde la dirección local del ordenador.
 - **Motivo.** Con credenciales sin cifrar, cualquiera que pudiera leer el tráfico obtendría las contraseñas y podría
   publicar órdenes. Aunque todo funcione en un único ordenador, el cifrado deja la interfaz preparada para un
   despliegue con el activo en otra máquina.

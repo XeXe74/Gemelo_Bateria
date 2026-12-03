@@ -40,8 +40,13 @@ function hora(ts) {
 # --- Configuración: bus, panel, tema y páginas --------------------------------------------
 nodo(id=Z, type="tab", label="Panel del gemelo", disabled=False,
      info="Panel del gemelo digital de la batería (PAN). Se genera con herramientas/panel_flujos.py.")
-nodo(id="bus-gemelo", type="mqtt-broker", name="Bus del gemelo", broker="mosquitto", port="1883", clientid="panel",
-     autoConnect=True, usetls=False, protocolVersion="5", keepalive="30", cleansession=False, autoUnsubscribe=True,
+# Conexión cifrada con TLS: se comprueba que el certificado del bus está firmado por la autoridad propia del
+# proyecto (volumen «certificados») y corresponde al nombre «mosquitto» (DEC-18).
+nodo(id="tls-bus", type="tls-config", name="Autoridad de certificación del gemelo", cert="", key="",
+     ca="/certificados/ca.crt", certname="", keyname="", caname="", servername="mosquitto", verifyservercert=True,
+     alpnprotocol="")
+nodo(id="bus-gemelo", type="mqtt-broker", name="Bus del gemelo", broker="mosquitto", port="8883", clientid="panel",
+     autoConnect=True, usetls=True, tls="tls-bus", protocolVersion="5", keepalive="30", cleansession=False, autoUnsubscribe=True,
      birthTopic="gemelo/sistema/estado/panel", birthQos="1", birthRetain="true",
      birthPayload='{"estado":"activo"}', birthMsg={},
      closeTopic="gemelo/sistema/estado/panel", closeQos="1", closeRetain="true",

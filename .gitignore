@@ -28,3 +28,7 @@ copias/
 
 # Descargas pendientes de revisar con el antivirus
 descargas_por_revisar/
+
+# Certificados TLS (se generan en cada instalación)
+*.crt
+*.key

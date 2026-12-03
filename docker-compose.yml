@@ -3,8 +3,8 @@
 # El entorno de desarrollo añade docker-compose.desarrollo.yml (DD-03). Las contraseñas llegan del
 # fichero .env, que no se versiona (ver .env.ejemplo).
 #
-# Orden de arranque (apartado 5.4 del diseño): buses e histórico -> conector y Telegraf ->
-# modelos -> decisión -> simulador y panel. Cada contenedor espera a que sus dependencias estén preparadas.
+# Orden de arranque (apartado 5.4 del diseño): certificados -> buses e histórico -> conector y Telegraf ->
+# modelos -> decisión -> simulador y panel. Las conexiones con los dos buses se cifran con TLS (DEC-18). Cada contenedor espera a que sus dependencias estén preparadas.
 
 x-servicio-python: &servicio-python
   restart: on-failure
@@ -19,6 +19,7 @@ x-bus: &bus
   image: eclipse-mosquitto:2.0.21
   command: ["sh", "/mosquitto/config/arranque.sh"]
   restart: unless-stopped
+  # La comprobación usa la escucha local sin cifrar, que solo existe dentro del contenedor.
   healthcheck:
     test: ["CMD", "nc", "-z", "127.0.0.1", "1883"]
     interval: 30s
@@ -28,15 +29,29 @@ x-bus: &bus
     start_interval: 1s
 
 services:
+  # --- Certificados TLS: se generan la primera vez y se guardan en su volumen ------------
+  certificados:
+    image: python:3.13.7-slim
+    command: ["sh", "/generar.sh"]
+    restart: "no"
+    network_mode: none
+    volumes:
+      - ./despliegue/certificados/generar.sh:/generar.sh:ro
+      - certificados:/certificados
+
   # --- Red del activo ------------------------------------------------------------------
   bus-activo:
     <<: *bus
     environment:
       USUARIOS: "simulador:${CLAVE_ACTIVO_SIMULADOR} conector:${CLAVE_ACTIVO_CONECTOR}"
+      CERTIFICADO: bus-activo
     volumes:
       - ./despliegue/bus-activo:/mosquitto/config:ro
       - bus-activo-datos:/mosquitto/data
+      - certificados:/certificados:ro
     networks: [red-activo]
+    depends_on:
+      certificados: {condition: service_completed_successfully}
 
   simulador:
     <<: *servicio-python
@@ -44,6 +59,7 @@ services:
     image: gdb/simulador:0.1
     environment:
       BUS_HOST: bus-activo
+      BUS_CA: /certificados/ca.crt
       BUS_USUARIO: simulador
       BUS_CLAVE: ${CLAVE_ACTIVO_SIMULADOR}
       USO: /datos/uso/uso_s${SEMILLA_USO:-0}.xlsx
@@ -54,6 +70,7 @@ services:
     volumes:
       - ./data/uso:/datos/uso:ro
       - simulador-estado:/estado
+      - certificados:/certificados:ro
     networks: [red-activo]
     depends_on:
       bus-activo: {condition: service_healthy}
@@ -66,13 +83,16 @@ services:
     build: {context: ., dockerfile: servicios/conector/Dockerfile}
     image: gdb/conector:0.1
     environment:
+      BUS_CA: /certificados/ca.crt
       BUS_USUARIO: conector
       BUS_CLAVE: ${CLAVE_GEMELO_CONECTOR}
+      ACTIVO_CA: /certificados/ca.crt
       ACTIVO_USUARIO: conector
       ACTIVO_CLAVE: ${CLAVE_ACTIVO_CONECTOR}
     volumes:
       - conector-datos:/datos
       - ./maqueta:/app/maqueta:ro
+      - certificados:/certificados:ro
     networks: [red-activo, red-gemelo]
     depends_on:
       bus-activo: {condition: service_healthy}
@@ -86,10 +106,14 @@ services:
       USUARIOS: >-
         conector:${CLAVE_GEMELO_CONECTOR} modelos:${CLAVE_GEMELO_MODELOS} decision:${CLAVE_GEMELO_DECISION}
         telegraf:${CLAVE_GEMELO_TELEGRAF} panel:${CLAVE_GEMELO_PANEL}
+      CERTIFICADO: bus-gemelo
     volumes:
       - ./despliegue/bus-gemelo:/mosquitto/config:ro
       - bus-gemelo-datos:/mosquitto/data
+      - certificados:/certificados:ro
     networks: [red-gemelo]
+    depends_on:
+      certificados: {condition: service_completed_successfully}
 
   influxdb:
     image: influxdb:2.7.11
@@ -125,6 +149,7 @@ services:
     volumes:
       - ./despliegue/telegraf/telegraf.conf:/etc/telegraf/telegraf.conf:ro
       - /var/run/docker.sock:/var/run/docker.sock:ro
+      - certificados:/certificados:ro
     networks: [red-gemelo]
     depends_on:
       mosquitto: {condition: service_healthy}
@@ -136,6 +161,7 @@ services:
     build: {context: ., dockerfile: servicios/modelos/Dockerfile}
     image: gdb/modelos:0.2
     environment:
+      BUS_CA: /certificados/ca.crt
       BUS_USUARIO: modelos
       BUS_CLAVE: ${CLAVE_GEMELO_MODELOS}
       MODELOS_CLAVE: ${CLAVE_API_MODELOS}
@@ -144,6 +170,7 @@ services:
     volumes:
       - ./maqueta:/app/maqueta:ro
       - modelos-datos:/datos
+      - certificados:/certificados:ro
     networks: [red-gemelo]
     depends_on:
       mosquitto: {condition: service_healthy}
@@ -154,12 +181,14 @@ services:
     build: {context: ., dockerfile: servicios/decision/Dockerfile}
     image: gdb/decision:0.2
     environment:
+      BUS_CA: /certificados/ca.crt
       BUS_USUARIO: decision
       BUS_CLAVE: ${CLAVE_GEMELO_DECISION}
       MODELOS_URL: http://modelos:8000/api/v1
       MODELOS_CLAVE: ${CLAVE_API_MODELOS}
     volumes:
       - ./maqueta:/app/maqueta:ro
+      - certificados:/certificados:ro
     networks: [red-gemelo]
     depends_on:
       mosquitto: {condition: service_healthy}
@@ -191,6 +220,7 @@ services:
     volumes:
       - nodered-datos:/data
       - ./servicios/nodered/flujos:/data/flujos
+      - certificados:/certificados:ro
     # El panel solo se publica en la dirección local del ordenador (DD-05).
     ports:
       - "127.0.0.1:${PUERTO_PANEL:-1880}:1880"
@@ -208,6 +238,7 @@ networks:
   red-gemelo: {}
 
 volumes:
+  certificados:
   simulador-estado:
   bus-activo-datos:
   bus-gemelo-datos:

@@ -3,10 +3,12 @@
 # Publica los dos buses, el histórico y la API de modelos en la dirección local del ordenador para depurar (tabla 2 del
 # diseño). Al ser otro proyecto de Compose, tiene sus propios volúmenes y no comparte datos con producción.
 services:
+  # Los buses se publican con TLS: para conectarse desde fuera hace falta la autoridad de certificación
+  # (ver el README).
   bus-activo:
-    ports: ["127.0.0.1:1884:1883"]
+    ports: ["127.0.0.1:1884:8883"]
   mosquitto:
-    ports: ["127.0.0.1:1883:1883"]
+    ports: ["127.0.0.1:1883:8883"]
   influxdb:
     ports: ["127.0.0.1:8086:8086"]
   modelos:

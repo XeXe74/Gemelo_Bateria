@@ -81,9 +81,9 @@ class Conector:
         self.g.al_conectar = lambda _previa: self._publicar_no_inicializadas()
 
         self.a = conectar("conector", os.environ.get("ACTIVO_HOST", "bus-activo"),
-                          int(os.environ.get("ACTIVO_PUERTO", "1883")),
+                          int(os.environ.get("ACTIVO_PUERTO", "8883")),
                           os.environ["ACTIVO_USUARIO"], os.environ["ACTIVO_CLAVE"],
-                          A_ESTADO_CONECTOR, self._al_conectar_activo)
+                          A_ESTADO_CONECTOR, self._al_conectar_activo, os.environ.get("ACTIVO_CA"))
         self.a.on_message = self._al_recibir_activo
 
     # --- Estado persistente (última medida recibida) ------------------------------------
