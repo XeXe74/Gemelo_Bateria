@@ -13,6 +13,13 @@
     - Lee de la maqueta digital la salud as-built de la batería, el umbral y el coste de su sustitución, la
       antelación del aviso y los límites del cargador. Si la salud sube sin una sustitución registrada en el
       historial de la maqueta, avisa al administrador; si está registrada, reinicia el modelo de degradación.
+    - Vigila los rangos de las fichas de los modelos (DEC-23). MOD-001: un consumo de actividad del día fuera de su
+      intervalo del 90 % (fuera del rango nominal) deja un aviso en el registro, y si en los últimos 7 días cae
+      dentro menos del 80 % de las veces (fuera del rango validado), envía una alarma al administrador para
+      revalidarlo. MOD-002: temperatura fuera del rango nominal (de 15 a 35 °C), aviso en el registro; fuera del
+      rango validado (de 0 a 45 °C, o más de 35 °C por encima del 90 % de carga), alarma al administrador; y salud
+      de Ajustes fuera del intervalo del 90 % 7 días seguidos, alarma de revalidación. Como mucho, un aviso o una
+      alarma de cada tipo al día.
     - Guarda su estado una vez por día simulado y al detenerse, y al reiniciarse continúa desde ese punto.
 
 La envoltura de las respuestas de la API es {"estado", "mensaje", "datos", "errores"}.
@@ -44,11 +51,17 @@ MEDIDA = (S.LEVEL, S.TEMPERATURE, S.PLUGGED, S.SLEEP, S.SOH)
 LECTURAS = MEDIDA + (S.FEEDBACK, S.EVENTS_TOMORROW)
 # Lo que se guarda en el punto de guardado
 GUARDADO = ("uso", "degradacion", "limite", "ultimo_ts", "ultimo_t", "dia_salud", "sustituciones_aplicadas",
-            "discrepancia", "aviso_mnt", "ultima_estimacion", "dia_guardado")
+            "discrepancia", "aviso_mnt", "ultima_estimacion", "dia_guardado", "aviso_mod001", "fuera_intervalo",
+            "aviso_mod002", "dias_temperatura")
 ESTADO = Path(os.environ.get("ESTADO", "/datos/modelos.pkl"))
 PUERTO_API = int(os.environ.get("PUERTO_API", "8000"))
 CLAVE_API = os.environ.get("MODELOS_CLAVE", "")
 PERFIL_MINIMO = 96  # un día de medidas para proyectar y calcular costes
+# Rangos de MOD-002 (ficha del modelo): temperatura nominal y validada, en °C
+TEMP_NOMINAL = (15.0, 35.0)
+TEMP_VALIDADA = (0.0, 45.0)
+NIVEL_ALTO, TEMP_ALTA = 90.0, 35.0  # combinación fuera del rango validado
+DIAS_FUERA_INTERVALO = 7
 
 
 def local(ts: str) -> datetime:
@@ -72,8 +85,8 @@ class Modelos:
         self.config = maqueta.cargar()
         self.clave_estado = f"{U.VERSION}|{self.config.versiones_modelos.get('MOD-002')}"
         self.pendientes: dict[str, dict] = {}
-        if not self.cargar_estado():
-            self.reiniciar()
+        self.reiniciar()
+        self.cargar_estado()
 
     # --- Estado -------------------------------------------------------------------------------------
     def reiniciar(self, motivo: str = "") -> None:
@@ -88,6 +101,10 @@ class Modelos:
         self.aviso_mnt = False
         self.ultima_estimacion: dict | None = None
         self.dia_guardado: date | None = None
+        self.aviso_mod001 = False
+        self.fuera_intervalo = 0
+        self.aviso_mod002 = False
+        self.dias_temperatura: dict[str, date] = {}
         if motivo:
             self.s.registro("aviso", f"Modelos reiniciados: {motivo}")
 
@@ -103,7 +120,7 @@ class Modelos:
         if clave != self.clave_estado:
             self.s.registro("aviso", f"Estado guardado de otra versión de los modelos ({clave}); empiezan de cero")
             return False
-        self.__dict__.update({k: estado[k] for k in GUARDADO})
+        self.__dict__.update({k: estado[k] for k in GUARDADO if k in estado})
         self.s.registro("info", f"Estado de los modelos recuperado hasta {self.ultimo_ts}")
         return True
 
@@ -149,8 +166,12 @@ class Modelos:
         nivel, temp = float(m[S.LEVEL]["v"]), float(m[S.TEMPERATURE]["v"])
         enchufado, dormir = int(m[S.PLUGGED]["v"]), int(m[S.SLEEP]["v"])
         dt_h = 0.25 if self.ultimo_t is None else min(24.0, max(0.25, (t - self.ultimo_t) / timedelta(hours=1)))
+        dias = self.uso.dias_aprendidos
         self.uso.registrar(t, nivel, enchufado, dormir)
+        if self.uso.dias_aprendidos != dias:
+            self.vigilar_uso(t)
         self.degradacion.registrar(nivel, temp, enchufado, dormir, self.limite, dt_h)
+        self.vigilar_temperatura(temp, nivel, t)
         self.ultimo_ts, self.ultimo_t = ts, t
         salud = m[S.SOH]
         if salud["k"] == S.K_INCOMPATIBLE:
@@ -162,6 +183,58 @@ class Modelos:
             self.dia_guardado = t.date()
             self.guardar_estado()
 
+    # --- Vigilancia de los rangos de los modelos (DEC-23) -------------------------------------------------------
+    def vigilar_uso(self, t: datetime) -> None:
+        ultimo = self.uso.comprobaciones[-1] if self.uso.comprobaciones else []
+        if not all(ultimo):
+            self.s.registro("aviso", f"MOD-001 fuera de su rango nominal: {len(ultimo) - sum(ultimo)} de "
+                                     f"{len(ultimo)} consumos del día terminado el {t:%d/%m/%Y} fuera de su "
+                                     f"intervalo del 90 %")
+        cob = self.uso.cobertura()
+        if cob is None:
+            return
+        fraccion, n = cob
+        if fraccion < U.COBERTURA_MINIMA and not self.aviso_mod001:
+            self.aviso_mod001 = True
+            self.s.notificar("alarma", f"MOD-001 fuera de su rango validado: en los últimos {U.COBERTURA_DIAS} días, el consumo observado solo ha "
+                                      f"caído dentro del intervalo previsto en el {100 * fraccion:.0f} % de las "
+                                      f"{n} comprobaciones (mínimo {100 * U.COBERTURA_MINIMA:.0f} %). La rutina del "
+                                      f"usuario ha podido cambiar: hay que revalidar el modelo de uso.",
+                             "administrador", modelo="MOD-001", cobertura=round(fraccion, 3))
+        elif fraccion >= U.COBERTURA_MINIMA and self.aviso_mod001:
+            self.aviso_mod001 = False
+            self.s.registro("info", f"MOD-001 vuelve a su rango validado ({100 * fraccion:.0f} % de cobertura)")
+
+    def vigilar_temperatura(self, temp: float, nivel: float, t: datetime) -> None:
+        if not TEMP_VALIDADA[0] <= temp <= TEMP_VALIDADA[1] or (temp > TEMP_ALTA and nivel > NIVEL_ALTO):
+            if self.dias_temperatura.get("alarma") != t.date():
+                self.dias_temperatura["alarma"] = t.date()
+                self.s.notificar("alarma", f"MOD-002 fuera de su rango validado: batería a {temp:.1f} °C con un "
+                                           f"{nivel:.0f} % de carga el {t:%d/%m/%Y %H:%M}. La estimación de la salud "
+                                           f"de ese periodo no es fiable.", "administrador", modelo="MOD-002",
+                                 elemento="BAT1", temperatura=temp, nivel_carga=nivel)
+        elif not TEMP_NOMINAL[0] <= temp <= TEMP_NOMINAL[1]:
+            if self.dias_temperatura.get("aviso") != t.date():
+                self.dias_temperatura["aviso"] = t.date()
+                self.s.registro("aviso", f"MOD-002 fuera de su rango nominal: batería a {temp:.1f} °C el "
+                                         f"{t:%d/%m/%Y %H:%M}")
+
+    def vigilar_salud(self, valor: int) -> None:
+        """Compara la salud entera de Ajustes con el intervalo de la última estimación, antes de actualizarla."""
+        est = self.ultima_estimacion
+        if est is None:
+            return
+        fuera = valor + 0.5 < est["inferior"] or valor - 0.5 > est["superior"]
+        self.fuera_intervalo = self.fuera_intervalo + 1 if fuera else 0
+        if self.fuera_intervalo >= DIAS_FUERA_INTERVALO and not self.aviso_mod002:
+            self.aviso_mod002 = True
+            self.s.notificar("alarma", f"MOD-002 fuera de su rango validado: la salud de Ajustes ({valor} %) lleva {self.fuera_intervalo} días "
+                                      f"fuera del intervalo del 90 % de la estimación ({est['inferior']:.1f} a "
+                                      f"{est['superior']:.1f} %). Hay que revalidar el modelo de degradación.",
+                             "administrador", modelo="MOD-002", elemento="BAT1", valor=valor)
+        elif not fuera:
+            self.aviso_mod002 = False
+
     # --- Salud de la batería ------------------------------------------------------------------------------
     def salud_sube(self, valor: int, t: datetime) -> None:
         """La salud de Ajustes ha subido más de un punto (K = 80): solo es posible con una batería nueva."""
@@ -172,6 +245,7 @@ class Modelos:
             self.sustituciones_aplicadas.update(x.fecha for x in nuevas)
             self.degradacion = nuevo_modelo_degradacion(self.config, s.salud_pct or valor)
             self.discrepancia, self.aviso_mnt = None, False
+            self.fuera_intervalo, self.aviso_mod002, self.ultima_estimacion = 0, False, None
             self.s.registro("info", f"Sustitución de la batería del {s.fecha} aplicada: el modelo de degradación "
                                     f"empieza de nuevo con una salud del {s.salud_pct or valor} %")
             self.s.notificar("informacion", f"Se ha registrado la sustitución de la batería ({s.fecha}). La "
@@ -192,6 +266,7 @@ class Modelos:
                 return  # el dato discrepante no se usa en la estimación
             else:
                 self.discrepancia = None
+        self.vigilar_salud(valor)
         self.degradacion.observar_salud(valor)
         est = self.estimacion(t)
         self.ultima_estimacion = est
@@ -255,7 +330,10 @@ class Modelos:
                     "salidas": ["consumo previsto del día siguiente (%, media e intervalo del 90 %)",
                                 "probabilidad de incidente con cada límite, con su intervalo del 90 %"],
                     "parametros": self.uso.parametros(),
-                    "rango_nominal": "rutina del usuario con los tipos de actividad del calendario",
+                    "rango_validado": "rutina del usuario con los tipos de actividad del calendario; se sale de él "
+                                      "si el consumo de cada actividad cae dentro de su intervalo del 90 % menos del "
+                                      "80 % de las veces en 7 días",
+                    "cobertura_7_dias": None if (c := self.uso.cobertura()) is None else round(c[0], 3),
                     "consultas": ["POST /api/v1/modelos/MOD-001/prevision"],
                 },
                 "MOD-002": {
@@ -269,6 +347,8 @@ class Modelos:
                                    "umbral_sustitucion_pct": self.config.umbral_sustitucion,
                                    "euros_por_punto": round(self.config.euros_por_punto, 3)},
                     "rango_validado": "de 0 a 45 °C, salvo por encima del 90 % de carga a más de 35 °C",
+                    "rango_nominal": "de 15 a 35 °C",
+                    "dias_fuera_intervalo": self.fuera_intervalo,
                     "consultas": ["GET /api/v1/modelos/MOD-002/estimacion", "GET /api/v1/modelos/MOD-002/coste"],
                 },
             }

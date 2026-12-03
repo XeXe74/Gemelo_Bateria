@@ -8,9 +8,12 @@ calendario del día siguiente. No conoce los imprevistos ni el fichero de uso de
       cada actividad (logaritmo con distribución normal). Los días en casa que gastan claramente más de lo previsto
       se cuentan como días con imprevistos, cuya frecuencia y consumo también se aprenden. Del modo Dormir se
       aprenden las horas de levantarse y acostarse de cada día de la semana.
-    - Previsión: simula 1000 veces el día siguiente con cada límite, con los hábitos de carga del usuario recogidos
-      en el concepto de operación, y cuenta los días en los que el nivel baja del 5 % fuera de casa. Se usan 4000
+    - Previsión: simula 4000 veces el día siguiente con cada límite, con los hábitos de carga del usuario recogidos
+      en el concepto de operación, y cuenta los días en los que el nivel baja del 5 % fuera de casa. Son 4000
       simulaciones para que el margen estadístico de la probabilidad (unos ±0,25 puntos) no genere dudas falsas.
+    - Vigilancia del rango validado (DEC-23): antes de aprender de un día, comprueba si el consumo observado de cada
+      actividad cae dentro del intervalo del 90 % que preveía el modelo. Si en los últimos 7 días cae dentro menos
+      del 80 % de las veces, el modelo ya no describe bien al usuario y hay que revalidarlo (cobertura()).
 """
 from __future__ import annotations
 
@@ -47,6 +50,11 @@ DESPERTAR = {4: (8.25, 8.75)}
 DESPERTAR_DEFECTO = (9.0, 10.0)
 ACOSTARSE = (24.5, 25.5)
 HORIZONTE_H = 32
+# Vigilancia del rango validado (DEC-23): cobertura del intervalo del 90 % del consumo de cada actividad
+Z90 = 1.645
+COBERTURA_DIAS = 7
+COBERTURA_MINIMA = 0.8
+HORAS_COMPROBACION = 1.0
 
 
 def velocidad_carga(nivel: np.ndarray) -> np.ndarray:
@@ -70,6 +78,7 @@ class ModeloUso:
         self.acostarse: dict[int, deque] = defaultdict(_ultimas_horas)
         self.calendarios: dict[date, list[dict]] = {}
         self.dias_aprendidos = 0
+        self.comprobaciones: deque[list[bool]] = deque(maxlen=COBERTURA_DIAS)
         # Día en curso
         self._anterior: tuple | None = None
         self._dia: date | None = None
@@ -118,16 +127,30 @@ class ModeloUso:
                 self.extras.append(extra)
         self.imp_a += imprevisto
         self.imp_b += not imprevisto
+        dentro = []
         for act, horas in h.items():
             if horas < 0.5 or act not in self.mu or (act == "casa" and imprevisto) or c[act] <= 0:
                 continue
             obs = np.log(c[act] / horas)
+            if horas >= HORAS_COMPROBACION:  # comprobación con lo que preveía el modelo antes de aprender del día
+                dentro.append(bool(abs(obs - self.mu[act]) <= Z90 * np.sqrt(self.var[act] + SIGMA_DIA ** 2)))
             # Actualización normal-normal del logaritmo del consumo, con la variación entre días como error
             prec = 1 / self.var[act] + 1 / SIGMA_DIA ** 2
             self.mu[act] = (self.mu[act] / self.var[act] + obs / SIGMA_DIA ** 2) / prec
             self.var[act] = 1 / prec
+        # Los estados guardados antes de la vigilancia del rango no tienen el historial de comprobaciones
+        self.__dict__.setdefault("comprobaciones", deque(maxlen=COBERTURA_DIAS)).append(dentro)
         self.dias_aprendidos += 1
         self._consumo, self._horas = defaultdict(float), defaultdict(float)
+
+    def cobertura(self) -> tuple[float, int] | None:
+        """Fracción de consumos de actividad de los últimos 7 días dentro del intervalo del 90 % previsto, y número
+        de comprobaciones. None mientras no haya 7 días con al menos 7 comprobaciones."""
+        dias = getattr(self, "comprobaciones", ())
+        todas = [x for d in dias for x in d]
+        if len(dias) < COBERTURA_DIAS or len(todas) < COBERTURA_DIAS:
+            return None
+        return sum(todas) / len(todas), len(todas)
 
     # --- Previsión ------------------------------------------------------------------------------------
     def estimar_enchufe(self, t: datetime, nivel: float) -> tuple[datetime, float]:

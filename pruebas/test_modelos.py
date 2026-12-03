@@ -1,11 +1,11 @@
 """Modelos de uso (MOD-001) y de degradación (MOD-002)."""
 import pickle
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 
 import numpy as np
 
 from gemelo.degradacion import Leyes, ModeloDegradacion
-from gemelo.uso import ModeloUso, wilson
+from gemelo.uso import COBERTURA_MINIMA, ModeloUso, wilson
 
 
 def test_prevision_reproducible_y_coherente():
@@ -64,3 +64,28 @@ def test_estimacion_de_la_salud_y_coste():
     assert abs(coste[100]["euros"] - coste[100]["puntos"] * 5.45) < 1e-12
     d = m.dias_hasta_80()
     assert d["inferior"] <= d["mediana"] <= d["superior"]
+
+
+def dias_en_casa(m, inicio, n, tasa):
+    """n días: duerme enchufado hasta las 8:00 y pasa el resto del día en casa gastando «tasa» puntos por hora."""
+    t = inicio
+    for _ in range(n):
+        nivel = 100.0
+        for i in range(96):
+            dormir = int(t.hour < 8)
+            if not dormir:
+                nivel -= tasa * 0.25
+            m.registrar(t, nivel, dormir, dormir)
+            t += timedelta(minutes=15)
+    return t
+
+
+def test_vigilancia_del_rango_validado_del_modelo_de_uso():
+    """Tras un mes con el consumo previsto, la cobertura del intervalo es alta; si después el usuario gasta menos de
+    la mitad en casa, baja del mínimo en una semana (DEC-23)."""
+    m = ModeloUso()
+    assert m.cobertura() is None
+    t = dias_en_casa(m, datetime(2026, 11, 1), 30, 2.8)
+    assert m.cobertura()[0] >= COBERTURA_MINIMA
+    dias_en_casa(m, t, 8, 1.2)
+    assert m.cobertura()[0] < COBERTURA_MINIMA

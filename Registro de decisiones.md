@@ -244,6 +244,26 @@ Cada decisión tiene un identificador DEC-nn, que se cita en el código y en los
 - **Afecta a.** GDB-REQ (REQ-0360), GDB-MOD (ficha de MOD-001), el informe de pruebas y
   `calibracion/validacion_mod001.py`.
 
+## DEC-23 · 03/12/2026 · Vigilancia de los rangos de los modelos en operación
+
+- **Decisión.** El servicio de modelos comprueba en operación los rangos de las fichas: la salida del rango nominal
+  deja un aviso en el registro y la salida del rango validado envía una alarma al administrador. Para MOD-001, antes
+  de aprender de cada día compara el consumo de cada actividad con su intervalo del 90 %: un consumo fuera es un
+  aviso, y si en los últimos 7 días caen dentro menos del 80 %, es una alarma que obliga a revalidarlo. Para
+  MOD-002, la temperatura fuera de 15 a 35 °C es un aviso; fuera de 0 a 45 °C, o por encima de 35 °C con más del
+  90 % de carga, una alarma; y la salud de Ajustes fuera del intervalo del 90 % de la estimación durante 7 días
+  seguidos, una alarma de revalidación. Como mucho se envía un aviso o una alarma de cada tipo al día. La versión de
+  los modelos no cambia, porque sus resultados son los mismos.
+- **Motivo.** Las fichas definían criterios de aviso, de alarma y de revalidación que el código no comprobaba, por lo
+  que el diseño no coincidía con lo construido. El criterio de MOD-001 es el mismo que el de su validación desde
+  DEC-22, aplicado a cada actividad, ya que en operación el gemelo solo ve el consumo con el móvil desconectado. En
+  la simulación de 3 años, la vigilancia de MOD-001 se activa 2 días en total sin ningún cambio de rutina, y con un
+  aumento del consumo del 30 % se activa a los 4 días.
+- **Alternativas descartadas.** Comparar el consumo de cada día con la previsión del día anterior, que incluye las
+  horas de carga que el gemelo no puede medir, y notificar al usuario, que no puede hacer nada al respecto.
+- **Afecta a.** GDB-MOD (rangos y revalidación de MOD-001 y MOD-002), GDB-DIS (servicio de modelos) y la matriz de
+  verificación.
+
 ## Referencias
 
 Preger, Y., Barkholtz, H. M., Fresquez, A., Campbell, D. L., Juba, B. W., Romàn-Kustas, J., Ferreira, S. R. y

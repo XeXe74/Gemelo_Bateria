@@ -126,6 +126,29 @@ def test_estado_guardado_y_recuperado(modelos, monkeypatch):
     assert otro.ultimo_ts == modelos.ultimo_ts and len(otro.degradacion.perfil) == 96
 
 
+def test_vigilancia_de_los_rangos_del_modelo_de_degradacion(modelos):
+    """Temperatura fuera del rango nominal: aviso en el registro; fuera del validado: una alarma al día (DEC-23)."""
+    from datetime import datetime
+    t = datetime(2026, 11, 20, 15)
+    modelos.vigilar_temperatura(37.0, 50.0, t)
+    assert modelos.s.registros[-1][0] == "aviso" and not modelos.s.avisos
+    modelos.vigilar_temperatura(37.0, 95.0, t)
+    modelos.vigilar_temperatura(47.0, 50.0, t + timedelta(hours=1))
+    alarmas = [a for a in modelos.s.avisos if a["nivel"] == "alarma"]
+    assert len(alarmas) == 1 and alarmas[0]["destino"] == "administrador"
+
+
+def test_salud_fuera_del_intervalo_pide_revalidar(modelos):
+    modelos.ultima_estimacion = {"inferior": 85.6, "superior": 86.4}
+    for _ in range(modelos.srv.DIAS_FUERA_INTERVALO - 1):
+        modelos.vigilar_salud(83)
+    assert not modelos.s.avisos
+    modelos.vigilar_salud(83)
+    assert modelos.s.avisos[-1]["modelo"] == "MOD-002" and modelos.aviso_mod002
+    modelos.vigilar_salud(86)
+    assert modelos.fuera_intervalo == 0 and not modelos.aviso_mod002
+
+
 # --- Servicio de decisión -----------------------------------------------------------------------------
 @pytest.fixture
 def decision(entorno, monkeypatch):
