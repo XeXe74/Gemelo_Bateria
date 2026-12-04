@@ -389,6 +389,32 @@ dialog label { display: grid; gap: 6px; font-size: 12px; color: var(--tenue); ma
 dialog input, dialog select { color: var(--texto); padding: 8px 10px; }
 dialog .fila { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 
+/* --- Adaptación al dispositivo ----------------------------------------------------------------------- */
 @media (max-width: 1280px) {
   .rejilla { grid-template-columns: 290px 1fr 290px; gap: 12px; padding: 12px; }
+}
+/* Tableta: la escena arriba, a todo el ancho, y las dos columnas debajo. La página pasa a desplazarse. */
+@media (max-width: 1100px) {
+  html, body { height: auto; }
+  body { overflow-y: auto; }
+  .barra { height: auto; grid-template-columns: 1fr auto; row-gap: 10px; padding: 10px 14px; }
+  .reloj { grid-column: 1 / -1; order: 3; justify-self: center; }
+  .rejilla { height: auto; grid-template-columns: 1fr 1fr; }
+  .centro { grid-column: 1 / -1; order: -1; height: 70vh; min-height: 460px; }
+  .columna { overflow: visible; }
+}
+/* Móvil: una sola columna */
+@media (max-width: 700px) {
+  .rejilla { grid-template-columns: 1fr; padding: 10px; gap: 10px; }
+  .centro { height: 62vh; min-height: 420px; }
+  .marca-sub, .ayuda-escena, .leyenda-historico { display: none; }
+  .barra { grid-template-columns: 1fr; }
+  .barra-derecha { flex-wrap: wrap; gap: 6px; justify-content: flex-start; }
+  .pastilla { padding: 5px 9px; font-size: 11px; }
+  .reloj { gap: 8px; }
+  .historico { height: 140px; }
+  .servicios { grid-template-columns: 1fr; }
+  .recursos li { grid-template-columns: 1fr 56px 64px; }
+  .recursos li .barra-recurso { display: none; }
+  .cajon { width: 100vw; }
 }
