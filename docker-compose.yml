@@ -236,6 +236,8 @@ services:
       PANEL_CLAVE_ADMIN: ${PANEL_CLAVE_ADMIN}
       PANEL_CLAVE_LECTOR: ${PANEL_CLAVE_LECTOR}
       PANEL_CLAVE_OPERADOR: ${PANEL_CLAVE_OPERADOR}
+      # Nombre del despliegue, para consultar al histórico la CPU y la memoria de sus contenedores (DEC-27)
+      PROYECTO: ${COMPOSE_PROJECT_NAME}
       INFLUX_TOKEN: ${INFLUX_TOKEN}
     volumes:
       - nodered-datos:/data

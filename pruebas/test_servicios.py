@@ -274,3 +274,38 @@ def test_notificaciones_no_agrupa_las_preguntas(notificaciones):
     for _ in range(2):
         notificaciones.entrada("", _aviso("informacion", "¿Mañana vas a salir?", tipo="pregunta", id="PRE-20261202"))
     assert len(notificaciones.s.temas("gemelo/notificaciones/operador")) == 2
+
+
+# --- Parada ordenada (DEC-27) ----------------------------------------------------------------------------------
+
+class _ClienteFalso:
+    def __init__(self):
+        self.publicados = []
+
+    def publish(self, tema, carga, qos=0, retain=False):
+        self.publicados.append((tema, carga))
+
+
+class _Mensaje:
+    def __init__(self, tema, carga):
+        self.topic, self.payload = tema, carga
+
+
+def _servicio_real(monkeypatch):
+    import gemelo.bus as bus
+    monkeypatch.setattr(bus, "conectar", lambda *a, **k: _ClienteFalso())
+    return bus, bus.Servicio("prueba")
+
+
+def test_parada_reciente_detiene_el_servicio(entorno, monkeypatch):
+    bus, s = _servicio_real(monkeypatch)
+    s._al_recibir(None, None, _Mensaje(bus.T_PARADA, json.dumps({"instante": bus.ahora_utc()}).encode()))
+    assert s.fin.is_set()
+
+
+def test_parada_antigua_se_ignora(entorno, monkeypatch):
+    bus, s = _servicio_real(monkeypatch)
+    s._al_recibir(None, None, _Mensaje(bus.T_PARADA, json.dumps({"instante": "2026-01-01T00:00:00.000Z"}).encode()))
+    assert not s.fin.is_set()
+    assert any(b"ignorada" in c.encode() if isinstance(c, str) else b"ignorada" in c
+               for _t, c in s.cliente.publicados)

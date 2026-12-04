@@ -15,7 +15,7 @@ const HORAS_GRAFICA = 48;
 const estado = {
   nivel: null, enchufado: null, dormir: null, temperatura: null, soh: null, limite: null,
   salud: null, recomendacion: null, riesgo: null, eventos: [], instante: null, pausa: false,
-  historial: [], servicios: {}, registro: [], avisos: [], supervision: [], valores: {}, tasa: 0, flujo: "sin-datos",
+  historial: [], servicios: {}, registro: [], avisos: [], supervision: [], recursos: null, valores: {}, tasa: 0, flujo: "sin-datos",
 };
 
 // --- Escena 3D (se carga aparte para que el panel funcione aunque falle el 3D) -------------------------
@@ -53,10 +53,14 @@ function conectar() {
       estado.registro = m.registro || [];
       estado.avisos = m.avisos || [];
       estado.supervision = m.supervision || [];
+      estado.recursos = m.recursos || null;
       for (const [tema, datos] of Object.entries(m.temas || {})) procesar(tema, datos, false);
       pintarTodo();
     } else if (m.tipo === "msg") {
       procesar(m.tema, m.datos, true);
+    } else if (m.tipo === "recursos") {
+      estado.recursos = m.datos;
+      pintarRecursos();
     } else if (m.tipo === "nota") {
       $("evento-nota").textContent = m.texto;
     }
@@ -179,6 +183,7 @@ function pintarTodo() {
   pintarAvisos();
   pintarServicios();
   pintarSupervision();
+  pintarRecursos();
   pintarRegistro();
   pintarGrafica();
   if (escena) escena.actualizar(estado);
@@ -325,6 +330,21 @@ function pintarServicios() {
   pastilla("p-activo", !!activo, activo ? "Activo conectado" : motivo);
 }
 
+// CPU y memoria de cada contenedor, que Node-RED consulta al histórico cada 10 s (DEC-27)
+function pintarRecursos() {
+  const r = estado.recursos;
+  if (!r) return;
+  const mb = (b) => b == null ? "—" : coma(b / 1024 ** 2, 0) + " MB";
+  // La barra de cada contenedor es relativa al que más memoria usa
+  const maximo = Math.max(1, ...Object.values(r.servicios).map((s) => s.memoria || 0));
+  const filas = Object.entries(r.servicios).sort((a, b) => (b[1].memoria || 0) - (a[1].memoria || 0)).map(([n, s]) =>
+    `<li><div>${n === "nodered" ? "panel (nodered)" : n}</div><span>${s.cpu == null ? "—" : coma(s.cpu, 1) + " %"}</span><span>${mb(s.memoria)}</span>` +
+    `<div class="barra-recurso"><i style="width:${(100 * (s.memoria || 0) / maximo).toFixed(1)}%"></i></div></li>`);
+  $("recursos").innerHTML = filas.join("") || '<li class="tenue">Sin datos</li>';
+  $("r-total").textContent = coma(r.memoria_total / 1024 ** 3, 2) + " GB";
+  $("r-barra").style.width = Math.min(100, 100 * r.memoria_total / r.limite).toFixed(1) + "%";
+}
+
 function pintarRegistro() {
   $("registro").innerHTML = estado.registro.length ? estado.registro.map((r) =>
     `<li class="${r.gravedad || r.nivel || ""}"><small>${hora(r.instante)} · ${r.servicio || r.origen || ""}</small>${r.mensaje}</li>`).join("")
@@ -428,6 +448,10 @@ $("f-evento").addEventListener("submit", (e) => {
   enviar({tipo: "evento", titulo: datos.titulo, actividad: datos.actividad, inicio: datos.inicio, duracion: Number(datos.duracion)});
 });
 
+$("b-parada").addEventListener("click", () => $("d-parada").showModal());
+$("d-parada").addEventListener("close", () => {
+  if ($("d-parada").returnValue === "detener") enviar({tipo: "parada"});
+});
 $("f-entrada").addEventListener("submit", (e) => {
   e.preventDefault();
   const datos = Object.fromEntries(new FormData(e.target));

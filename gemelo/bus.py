@@ -6,7 +6,9 @@ Cada servicio:
     - deja registrado un último aviso («caido»), que el bus publica si se desconecta sin cerrar;
     - publica su estado («activo», «detenido») como mensaje retenido y un latido cada 10 s;
     - anota sus arranques, paradas y fallos en el registro, con los campos de syslog;
-    - se detiene de forma ordenada con la orden de parada del sistema o con SIGTERM.
+    - se detiene de forma ordenada con la orden de parada del sistema o con SIGTERM. Una orden de parada de hace
+      más de 2 minutos se ignora: la sesión persistente la guardaría si el servicio estaba caído al enviarla, y
+      el servicio se pararía nada más volver a arrancar (DEC-27).
 
 Con hilo_propio=True, los mensajes se procesan en un hilo de trabajo, en el orden de llegada, en lugar de en el
 hilo de red de MQTT. Lo usan los servicios que hacen consultas que pueden tardar (por ejemplo, a la API de
@@ -27,10 +29,11 @@ import paho.mqtt.client as mqtt
 from paho.mqtt.packettypes import PacketTypes
 from paho.mqtt.properties import Properties
 
-from .senales import ahora_utc
+from .senales import ahora_utc, leer_iso
 
 QOS = 1
 LATIDO_S = 10
+PARADA_VALIDA_S = 120  # antigüedad máxima de una orden de parada para atenderla
 # Gravedades de syslog (RFC 5424) que se usan
 GRAVEDADES = {"error": 3, "aviso": 4, "info": 6}
 
@@ -129,6 +132,14 @@ class Servicio:
 
     def _al_recibir(self, _c, _u, msg: mqtt.MQTTMessage) -> None:
         if msg.topic == T_PARADA:
+            try:
+                instante = leer_iso(json.loads(msg.payload)["instante"])
+                antiguedad = (leer_iso(ahora_utc()) - instante).total_seconds()
+            except (ValueError, KeyError, TypeError):
+                antiguedad = 0.0  # sin instante legible, se atiende
+            if antiguedad > PARADA_VALIDA_S:
+                self.registro("aviso", f"Orden de parada de hace {antiguedad:.0f} s ignorada")
+                return
             self.registro("info", "Orden de parada recibida")
             self.fin.set()
             return

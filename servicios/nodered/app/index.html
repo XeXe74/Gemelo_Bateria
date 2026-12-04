@@ -186,11 +186,35 @@
     </div>
     <h3>Servicios</h3>
     <ul class="servicios" id="servicios"></ul>
+    <h3>CPU y memoria</h3>
+    <div class="memoria-total">
+      <div><strong id="r-total">—</strong> <span class="tenue">de memoria en total, con un límite de 4 GB (REQ-0320)</span></div>
+      <div class="barra-recurso"><i id="r-barra"></i></div>
+    </div>
+    <ul class="recursos" id="recursos"><li class="tenue">Sin datos</li></ul>
     <h3>Supervisión de avisos</h3>
     <ul class="avisos supervision" id="supervision"><li class="tenue">Sin avisos</li></ul>
     <h3>Registro del sistema</h3>
     <ul class="registro" id="registro"><li class="tenue">Sin entradas</li></ul>
+    <h3>Control del sistema</h3>
+    <p class="tenue pequeno">Detiene de forma ordenada los servicios del gemelo: cada uno guarda su estado, lo anota en
+      el registro y se cierra. El bus, el histórico, el panel y el móvil simulado siguen en marcha. Para volver a
+      arrancarlo: <code>herramientas\gemelo.ps1 arrancar</code>.</p>
+    <button class="boton boton-peligro" id="b-parada">Detener el gemelo</button>
   </aside>
+
+  <!-- Confirmación de la parada -->
+  <dialog id="d-parada">
+    <form method="dialog">
+      <h2>¿Detener el gemelo?</h2>
+      <p class="tenue pequeno">Se pararán el conector, el servicio de modelos, el de decisión y el de notificaciones.
+        Mientras estén parados, el gemelo no decidirá el límite y el cargador aplicará su límite por defecto.</p>
+      <div class="botones">
+        <button class="boton" value="cancelar">Cancelar</button>
+        <button class="boton boton-peligro" value="detener">Detener</button>
+      </div>
+    </form>
+  </dialog>
 
   <!-- Añadir evento -->
   <dialog id="d-evento">

@@ -343,6 +343,7 @@ body.rol-lector .segmentos button { pointer-events: none; }
   transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
   z-index: 20;
   display: flex; flex-direction: column;
+  overflow-y: auto;
   box-shadow: -20px 0 60px rgba(0, 0, 0, 0.5);
 }
 .cajon.abierto { transform: none; }
@@ -355,7 +356,18 @@ body.rol-lector .segmentos button { pointer-events: none; }
 .servicios li.ok i { background: var(--verde); box-shadow: 0 0 8px var(--verde); }
 .servicios li.mal i { background: var(--rojo); box-shadow: 0 0 8px var(--rojo); }
 .servicios small { display: block; color: var(--tenue); font-size: 11px; }
-.registro { overflow-y: auto; flex: 1; align-content: start; font-size: 12px; }
+/* CPU y memoria de cada contenedor (DEC-27) */
+.memoria-total { display: grid; gap: 8px; font-size: 13px; margin-bottom: 10px; }
+.barra-recurso { height: 6px; border-radius: 3px; background: rgba(148, 178, 230, 0.12); overflow: hidden; }
+.barra-recurso i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--cian), var(--verde)); transition: width 0.6s; }
+.recursos { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; font-size: 12px; }
+.recursos li { display: grid; grid-template-columns: 1fr 64px 70px 90px; gap: 10px; align-items: center; padding: 5px 10px; border-radius: 8px; background: rgba(0, 0, 0, 0.18); }
+.recursos li.tenue { display: block; }
+.recursos span { text-align: right; font-variant-numeric: tabular-nums; color: var(--tenue); }
+.boton-peligro { border-color: rgba(255, 92, 122, 0.55); color: var(--rojo); align-self: flex-start; }
+.boton-peligro:hover { background: rgba(255, 92, 122, 0.12); border-color: var(--rojo); }
+code { font-family: Consolas, monospace; font-size: 11px; color: var(--texto); }
+.registro { overflow-y: auto; flex: none; max-height: 40vh; align-content: start; font-size: 12px; }
 .registro li { padding: 7px 10px; border-radius: 8px; background: rgba(0, 0, 0, 0.2); line-height: 1.4; }
 .registro li.aviso { border-left: 3px solid var(--ambar); }
 .registro li.error, .registro li.alarma { border-left: 3px solid var(--rojo); }

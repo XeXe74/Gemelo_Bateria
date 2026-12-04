@@ -335,6 +335,28 @@ Cada decisión tiene un identificador DEC-nn, que se cita en el código y en los
 - **Afecta a.** GDB-DIS (DD-07 y apartado 3.2), `servicios/nodered` (aplicación, flujo «Aplicación» y
   settings.js), `docker-compose.yml` y `.env.ejemplo` (PANEL_CLAVE_OPERADOR).
 
+## DEC-27 · 04/12/2026 · Parada ordenada y consumo de recursos en la administración del panel
+
+- **Decisión.** La administración del panel tiene un botón «Detener el gemelo», con confirmación, que publica una
+  orden de parada en gemelo/sistema/parada. El conector y los servicios de modelos, decisión y notificaciones la
+  atienden: guardan su estado, anotan su parada en el registro y se cierran sin que Docker los vuelva a arrancar.
+  El bus, el histórico, Telegraf, el panel y el activo simulado siguen en marcha, de forma que el administrador ve
+  en el panel que la parada se ha completado. Una orden de parada de hace más de 2 minutos se ignora, ya que la
+  sesión persistente del bus se la entregaría a un servicio que estuviera caído al enviarla y este se pararía nada
+  más volver a arrancar. El gemelo se vuelve a arrancar, y se apaga por completo, con herramientas/gemelo.ps1.
+  Además, la administración muestra la CPU y la memoria de cada contenedor del despliegue y la memoria total frente
+  al límite de 4 GB de REQ-0320. Node-RED los consulta cada 10 s al histórico, donde los guarda Telegraf, y solo
+  se los envía a las conexiones del administrador.
+- **Motivo.** El sistema debe apagarse desde un único punto, con una orden que cada servicio atiende cerrando de
+  forma controlada, y exponer su propio estado (servicios, CPU, memoria y conexiones) en la administración. Que el
+  panel detuviera también los contenedores exigiría darle acceso al socket de Docker, que equivale a control de
+  administrador sobre el ordenador, por lo que esa parte se deja al script de operación.
+- **Alternativas descartadas.** Montar el socket de Docker en Node-RED para parar los contenedores desde el panel,
+  por el riesgo de seguridad; y mostrar los recursos con Grafana, que añadiría otro componente y otra interfaz.
+- **Afecta a.** GDB-DIS (apartados 3.10 y 5.4: los contenedores no se detienen desde el panel),
+  `gemelo/bus.py`, `servicios/nodered` y `docker-compose.yml` (variable PROYECTO del panel). Pruebas en
+  `pruebas/test_servicios.py`.
+
 ## Referencias
 
 Preger, Y., Barkholtz, H. M., Fresquez, A., Campbell, D. L., Juba, B. W., Romàn-Kustas, J., Ferreira, S. R. y

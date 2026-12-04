@@ -93,7 +93,7 @@ const guardar = () => { flow.set("tokens", tokens); flow.set("sesiones", sesione
 // La foto que recibe cada rol: el lector y el operador no reciben el registro, la supervisión ni el estado de los
 // servicios, que son de la administración.
 const fotoPara = (rol) => {
-    if (rol === "administrador") return Object.assign({tipo: "foto"}, foto);
+    if (rol === "administrador") return Object.assign({tipo: "foto"}, foto, {recursos: flow.get("recursos") || null});
     const temas = {};
     for (const [k, v] of Object.entries(foto.temas || {})) {
         if (!k.startsWith("gemelo/sistema/estado/") && k !== "gemelo/sistema/simulacion") temas[k] = v;
@@ -146,9 +146,9 @@ if (m.tipo === "salir") {
     return [null, registro("info", "Cierre de sesión en el panel: " + yo.rol)];
 }
 // Qué rol puede dar cada orden: el operador, lo útil del gemelo; el administrador, además, el control de la
-// simulación.
+// simulación y la parada del gemelo.
 const PERMISOS = {riesgo: ["operador", "administrador"], respuesta: ["operador", "administrador"],
-                  evento: ["operador", "administrador"], simulacion: ["administrador"]};
+                  evento: ["operador", "administrador"], simulacion: ["administrador"], parada: ["administrador"]};
 if (!yo) return [responder({tipo: "denegado", texto: "La sesión ha caducado. Vuelve a entrar."}), null];
 if (!PERMISOS[m.tipo] || !PERMISOS[m.tipo].includes(yo.rol)) {
     return [nota("Tu usuario no tiene permiso para esta acción."),
@@ -156,6 +156,13 @@ if (!PERMISOS[m.tipo] || !PERMISOS[m.tipo].includes(yo.rol)) {
 }
 
 switch (m.tipo) {
+    case "parada":
+        // Parada ordenada desde un único punto (DD-07, DEC-27): cada servicio del gemelo atiende el mensaje, anota
+        // su parada en el registro y se cierra. El bus, el histórico, el panel y el activo siguen en marcha.
+        return [nota("Orden de parada enviada."), [
+            {topic: "gemelo/sistema/parada", retain: false, payload: JSON.stringify({
+                id: "PAR-" + sufijo, instante: new Date().toISOString(), origen: "panel", rol: yo.rol})},
+            registro("aviso", "Parada ordenada del gemelo solicitada desde el panel por el " + yo.rol)]];
     case "riesgo":
         if (![30, 90, 365].includes(m.valor)) return null;
         // Retenida para que el servicio de decisión la recupere al reiniciarse.
@@ -199,6 +206,57 @@ switch (m.tipo) {
 }
 '''
 
+CONSULTA = r'''// Cada 10 s, si hay algún administrador conectado, se pide al histórico la CPU y la memoria de cada contenedor
+// del despliegue, que guarda Telegraf (GDB-DIS 3.10, REQ-0320, DEC-27).
+const sesiones = flow.get("sesiones") || {};
+if (!Object.values(sesiones).some((s) => s.rol === "administrador")) return null;
+const proyecto = env.get("PROYECTO") || "";
+if (!/^[a-z0-9_-]+$/.test(proyecto)) return null;
+const flux = 'from(bucket: "registro") |> range(start: -1m)' +
+    ' |> filter(fn: (r) => r["com.docker.compose.project"] == "' + proyecto + '")' +
+    ' |> filter(fn: (r) => (r._measurement == "docker_container_cpu" and r._field == "usage_percent" and r.cpu == "cpu-total")' +
+    ' or (r._measurement == "docker_container_mem" and r._field == "usage"))' +
+    ' |> last() |> keep(columns: ["_measurement", "com.docker.compose.service", "_value"])';
+return {
+    url: "http://influxdb:8086/api/v2/query?org=gemelo",
+    method: "POST",
+    headers: {"Authorization": "Token " + env.get("INFLUX_TOKEN"), "Content-Type": "application/json",
+              "Accept": "application/csv"},
+    payload: JSON.stringify({query: flux, type: "flux", dialect: {header: true, annotations: [], delimiter: ","}}),
+};
+'''
+
+RECURSOS = r'''// Respuesta del histórico (CSV) con la CPU (%) y la memoria (bytes) de cada contenedor. Se envía solo a las
+// conexiones del administrador y se guarda para su foto.
+if (msg.statusCode !== 200 || typeof msg.payload !== "string") {
+    node.warn("Consulta de recursos fallida: " + msg.statusCode);
+    return null;
+}
+const servicios = {};
+let cabecera = null;
+for (const linea of msg.payload.split(/\r?\n/)) {
+    if (!linea.trim()) { cabecera = null; continue; }
+    const c = linea.split(",");
+    if (!cabecera) { cabecera = c; continue; }
+    const fila = {};
+    cabecera.forEach((k, i) => { fila[k] = c[i]; });
+    const nombre = fila["com.docker.compose.service"];
+    if (!nombre) continue;
+    servicios[nombre] = servicios[nombre] || {cpu: null, memoria: null};
+    if (fila._measurement === "docker_container_cpu") servicios[nombre].cpu = Number(fila._value);
+    if (fila._measurement === "docker_container_mem") servicios[nombre].memoria = Number(fila._value);
+}
+const total = Object.values(servicios).reduce((s, x) => s + (x.memoria || 0), 0);
+const recursos = {instante: new Date().toISOString(), servicios: servicios, memoria_total: total, limite: 4 * 1024 ** 3};
+flow.set("recursos", recursos);
+const carga = JSON.stringify({tipo: "recursos", datos: recursos});
+const salida = [];
+for (const [id, s] of Object.entries(flow.get("sesiones") || {})) {
+    if (s.rol === "administrador") salida.push({payload: carga, _session: {type: "websocket", id: id}});
+}
+return [salida];
+'''
+
 
 def nodos_aplicacion() -> list[dict]:
     """Nodos de la pestaña «Aplicación»."""
@@ -219,6 +277,19 @@ def nodos_aplicacion() -> list[dict]:
         {"id": "app-f-desde", "type": "function", "z": "app-pestana", "name": "Desde la aplicación", "func": DESDE,
          "outputs": 2, "timeout": 0, "noerr": 0, "initialize": "", "finalize": "", "libs": [],
          "x": 340, "y": 180, "wires": [["app-ws-out"], ["app-out-bus"]]},
+        {"id": "app-recursos-cada", "type": "inject", "z": "app-pestana", "name": "Cada 10 s", "props": [],
+         "repeat": "10", "crontab": "", "once": True, "onceDelay": "5", "topic": "", "x": 120, "y": 280,
+         "wires": [["app-f-consulta"]]},
+        {"id": "app-f-consulta", "type": "function", "z": "app-pestana", "name": "Consulta de recursos", "func": CONSULTA,
+         "outputs": 1, "timeout": 0, "noerr": 0, "initialize": "", "finalize": "", "libs": [],
+         "x": 320, "y": 280, "wires": [["app-http-influx"]]},
+        {"id": "app-http-influx", "type": "http request", "z": "app-pestana", "name": "Histórico (InfluxDB)",
+         "method": "use", "ret": "txt", "paytoqs": "ignore", "url": "", "tls": "", "persist": False, "proxy": "",
+         "insecureHTTPParser": False, "authType": "", "senderr": False, "headers": [], "x": 530, "y": 280,
+         "wires": [["app-f-recursos"]]},
+        {"id": "app-f-recursos", "type": "function", "z": "app-pestana", "name": "Recursos para el administrador",
+         "func": RECURSOS, "outputs": 1, "timeout": 0, "noerr": 0, "initialize": "", "finalize": "", "libs": [],
+         "x": 760, "y": 280, "wires": [["app-ws-out"]]},
         {"id": "app-out-bus", "type": "mqtt out", "z": "app-pestana", "name": "Órdenes de la aplicación", "topic": "",
          "qos": "1", "retain": "", "respTopic": "", "contentType": "", "userProps": "", "correl": "", "expiry": "",
          "broker": "bus-gemelo", "x": 620, "y": 200, "wires": []},
