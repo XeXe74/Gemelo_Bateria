@@ -357,6 +357,20 @@ Cada decisión tiene un identificador DEC-nn, que se cita en el código y en los
   `gemelo/bus.py`, `servicios/nodered` y `docker-compose.yml` (variable PROYECTO del panel). Pruebas en
   `pruebas/test_servicios.py`.
 
+## DEC-28 · 04/12/2026 · Retirada del primer panel (Node-RED Dashboard)
+
+- **Decisión.** Se retira el primer panel, hecho con Node-RED Dashboard en /dashboard, ya que la aplicación del
+  panel (DEC-24) cubre todas sus funciones: estado, decisión y salud, pregunta del día, riesgo, calendario,
+  eventos, control de la simulación, servicios, avisos y registro, además del acceso por rol, la parada y el
+  consumo de recursos. Del flujo antiguo solo se conservan la conexión con el bus, que publica el estado del panel
+  (activo, detenido o caído), y su latido. La imagen del panel deja de instalar Node-RED Dashboard y se elimina la
+  autenticación básica del navegador, que solo usaba ese panel. El único punto de acceso es /gemelo/.
+- **Motivo.** Dos paneles con las mismas funciones duplican el mantenimiento y rompen el punto único de acceso
+  (REQ-0410). Además, el panel antiguo no tenía acceso por rol y mostraba a cualquiera los avisos técnicos.
+- **Alternativas descartadas.** Mantenerlo como panel de reserva, que obligaría a llevar las dos interfaces al día.
+- **Afecta a.** GDB-DIS (DD-13 y pila tecnológica), GDB-CONOPS (figura OV-1, que nombra Node-RED Dashboard),
+  `servicios/nodered`, `herramientas/panel_flujos.py`, `herramientas/gemelo.ps1` y el README.
+
 ## Referencias
 
 Preger, Y., Barkholtz, H. M., Fresquez, A., Campbell, D. L., Juba, B. W., Romàn-Kustas, J., Ferreira, S. R. y

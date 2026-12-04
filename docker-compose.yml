@@ -216,7 +216,7 @@ services:
 
   nodered:
     build: {context: ., dockerfile: servicios/nodered/Dockerfile}
-    image: gdb/panel:0.2
+    image: gdb/panel:0.3
     restart: unless-stopped
     command: ["--settings", "/usr/src/node-red/ajustes/settings.js"]
     # El healthcheck de la imagen espera la configuración en /data; este comprueba que Node-RED responde.
