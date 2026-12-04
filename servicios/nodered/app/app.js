@@ -1,5 +1,7 @@
 // Aplicación del panel (PAN, DD-13 y DEC-24). Recibe del panel (Node-RED) los mensajes del bus del gemelo por un
 // WebSocket y le envía las órdenes del usuario. No se conecta al bus directamente.
+// Antes de nada se inicia sesión con un rol (DD-07, DEC-26). El token de la sesión se guarda en la pestaña
+// (sessionStorage) para no pedir la contraseña en cada reconexión; al cerrar la pestaña se pierde.
 
 const $ = (id) => document.getElementById(id);
 const ZONA = "Europe/Madrid";
@@ -27,11 +29,26 @@ import("./escena.js")
 let ws = null;
 function conectar() {
   ws = new WebSocket(`${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/ws/gemelo`);
-  ws.onopen = () => { pastilla("p-conexion", true, "Conectado"); enviar({tipo: "hola"}); };
+  ws.onopen = () => {
+    pastilla("p-conexion", true, "Conectado");
+    const token = sessionStorage.getItem("token");
+    if (token) enviar({tipo: "hola", token});
+    else mostrarEntrada("");
+  };
   ws.onclose = () => { pastilla("p-conexion", false, "Sin conexión"); setTimeout(conectar, 2000); };
   ws.onmessage = (e) => {
     const m = JSON.parse(e.data);
-    if (m.tipo === "foto") {
+    if (m.tipo === "sesion") {
+      sessionStorage.setItem("token", m.token);
+      document.body.classList.remove("sin-sesion", "rol-lector", "rol-operador", "rol-administrador");
+      document.body.classList.add("rol-" + m.rol);
+      $("p-usuario").querySelector("span").textContent = m.usuario;
+      $("f-entrada").reset();
+      $("entrada-error").textContent = "";
+    } else if (m.tipo === "denegado") {
+      sessionStorage.removeItem("token");
+      mostrarEntrada(m.texto);
+    } else if (m.tipo === "foto") {
       estado.historial = m.historial || [];
       estado.registro = m.registro || [];
       estado.avisos = m.avisos || [];
@@ -46,6 +63,13 @@ function conectar() {
   };
 }
 const enviar = (m) => ws && ws.readyState === 1 && ws.send(JSON.stringify(m));
+
+function mostrarEntrada(texto) {
+  document.body.classList.remove("rol-lector", "rol-operador", "rol-administrador");
+  document.body.classList.add("sin-sesion");
+  $("cajon").classList.remove("abierto");
+  $("entrada-error").textContent = texto || "";
+}
 
 function pastilla(id, ok, texto) {
   const p = $(id);
@@ -402,6 +426,20 @@ $("f-evento").addEventListener("submit", (e) => {
   if (e.submitter && e.submitter.value !== "enviar") return;
   const datos = Object.fromEntries(new FormData(e.target));
   enviar({tipo: "evento", titulo: datos.titulo, actividad: datos.actividad, inicio: datos.inicio, duracion: Number(datos.duracion)});
+});
+
+$("f-entrada").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const datos = Object.fromEntries(new FormData(e.target));
+  $("entrada-error").textContent = "";
+  enviar({tipo: "entrar", usuario: datos.usuario, clave: datos.clave});
+});
+$("b-salir").addEventListener("click", () => {
+  enviar({tipo: "salir"});
+  sessionStorage.removeItem("token");
+  // Se recarga la página para no dejar a la vista datos de la sesión anterior, después de dar tiempo a que salga
+  // la orden de cierre
+  setTimeout(() => location.reload(), 200);
 });
 
 window.addEventListener("resize", pintarGrafica);

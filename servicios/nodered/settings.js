@@ -44,14 +44,15 @@ module.exports = {
     },
 
     // Aplicación del panel (DD-13) en /gemelo/, con la maqueta digital en /gemelo/maqueta/ para que la
-    // escena 3D use su estructura. Pide el mismo usuario que el panel.
+    // escena 3D use su estructura. Los ficheros de la aplicación son públicos: el inicio de sesión con rol
+    // se hace dentro de ella, y Node-RED no envía ningún dato ni acepta ninguna orden sin sesión (DEC-26).
     httpStatic: [
         { path: "/usr/src/node-red/app", root: "/gemelo/" },
         { path: "/maqueta", root: "/gemelo/maqueta/" },
     ],
-    httpStaticAuth: claveLector ? { user: "lector", pass: bcrypt.hashSync(claveLector, 8) } : undefined,
 
-    functionGlobalContext: {},
+    // Módulo crypto para el inicio de sesión de la aplicación (comparación de contraseñas y tokens, DEC-26).
+    functionGlobalContext: { crypto: require("crypto") },
     exportGlobalContextKeys: false,
     logging: {
         // audit: anota los inicios de sesión en el editor (DD-06).

@@ -11,7 +11,20 @@
     {"imports": {"three": "./lib/three.module.js", "three/addons/": "./lib/addons/"}}
   </script>
 </head>
-<body>
+<body class="sin-sesion">
+  <!-- Inicio de sesión (DD-07, DEC-26): el rol decide qué se ve y qué se puede hacer -->
+  <div class="entrada" id="entrada">
+    <form class="entrada-caja" id="f-entrada" autocomplete="on">
+      <img src="icono.svg" alt="" width="44" height="44">
+      <h2>Gemelo digital de la batería</h2>
+      <p class="tenue pequeno">Entra con tu usuario: lector, operador o administrador.</p>
+      <label>Usuario <input name="usuario" autocomplete="username" required autofocus></label>
+      <label>Contraseña <input name="clave" type="password" autocomplete="current-password" required></label>
+      <p class="entrada-error" id="entrada-error"></p>
+      <button class="boton boton-principal">Entrar</button>
+    </form>
+  </div>
+
   <header class="barra">
     <div class="marca">
       <img src="icono.svg" alt="" width="30" height="30">
@@ -22,7 +35,7 @@
     </div>
 
     <div class="reloj">
-      <button class="boton-icono" id="b-pausa" title="Pausar o reanudar la simulación" aria-label="Pausar o reanudar">
+      <button class="boton-icono solo-admin" id="b-pausa" title="Pausar o reanudar la simulación" aria-label="Pausar o reanudar">
         <svg viewBox="0 0 24 24" class="i-pausa"><path d="M7 5h3v14H7zM14 5h3v14h-3z"/></svg>
         <svg viewBox="0 0 24 24" class="i-play"><path d="M8 5l11 7-11 7z"/></svg>
       </button>
@@ -30,7 +43,7 @@
         <div class="reloj-hora" id="reloj-hora">—</div>
         <div class="reloj-fecha" id="reloj-fecha">Esperando al activo…</div>
       </div>
-      <select id="s-velocidad" title="Velocidad de la simulación" aria-label="Velocidad de la simulación">
+      <select id="s-velocidad" class="solo-admin" title="Velocidad de la simulación" aria-label="Velocidad de la simulación">
         <option value="1">Tiempo real</option>
         <option value="60">1 hora por minuto</option>
         <option value="360">1 día cada 4 min</option>
@@ -42,7 +55,9 @@
     <div class="barra-derecha">
       <span class="pastilla" id="p-conexion"><i></i><span>Conectando…</span></span>
       <span class="pastilla" id="p-activo"><i></i><span>Activo</span></span>
-      <button class="boton-icono" id="b-admin" title="Administración" aria-label="Administración">
+      <span class="pastilla usuario" id="p-usuario"><span>—</span></span>
+      <button class="boton boton-pequeno" id="b-salir" title="Cerrar la sesión">Salir</button>
+      <button class="boton-icono solo-admin" id="b-admin" title="Administración" aria-label="Administración">
         <svg viewBox="0 0 24 24"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zm8.6-2.3l1.9 1.5-2 3.4-2.3-.9a7.6 7.6 0 0 1-2 1.2l-.3 2.4h-4l-.4-2.4a7.6 7.6 0 0 1-2-1.2l-2.2.9-2-3.4 1.9-1.5a7.7 7.7 0 0 1 0-2.4L1.3 9.3l2-3.4 2.3.9a7.6 7.6 0 0 1 2-1.2L8 3.2h4l.4 2.4a7.6 7.6 0 0 1 2 1.2l2.2-.9 2 3.4-1.9 1.5a7.7 7.7 0 0 1 0 2.4z"/></svg>
       </button>
     </div>
@@ -91,7 +106,8 @@
       <article class="tarjeta tarjeta-pregunta oculto" id="t-pregunta">
         <h2>El gemelo te pregunta</h2>
         <p id="q-texto"></p>
-        <div class="botones">
+        <p class="tenue pequeno solo-lector">Puede responder el operador.</p>
+        <div class="botones no-lector">
           <button class="boton boton-principal" data-respuesta="si">Sí</button>
           <button class="boton" data-respuesta="no">No</button>
         </div>
@@ -148,7 +164,7 @@
       <article class="tarjeta">
         <div class="tarjeta-cabecera">
           <h2>Mañana en el calendario</h2>
-          <button class="boton boton-pequeno" id="b-evento">+ Añadir</button>
+          <button class="boton boton-pequeno no-lector" id="b-evento">+ Añadir</button>
         </div>
         <ul class="eventos" id="eventos"><li class="tenue">Sin eventos</li></ul>
       </article>
@@ -161,7 +177,7 @@
   </main>
 
   <!-- Administración: panel lateral -->
-  <aside class="cajon" id="cajon" aria-hidden="true">
+  <aside class="cajon solo-admin" id="cajon" aria-hidden="true">
     <div class="cajon-cabecera">
       <h2>Administración</h2>
       <button class="boton-icono" id="b-cerrar" aria-label="Cerrar">

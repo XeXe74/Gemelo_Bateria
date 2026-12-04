@@ -312,6 +312,29 @@ Cada decisión tiene un identificador DEC-nn, que se cita en el código y en los
   acceso del bus, `docker-compose.yml`, `.env.ejemplo` y la aplicación del panel. Pruebas en
   `pruebas/test_servicios.py` (REQ-0230).
 
+## DEC-26 · 04/12/2026 · Inicio de sesión con rol dentro de la aplicación del panel
+
+- **Decisión.** La aplicación del panel empieza con una pantalla de inicio de sesión propia, con usuario y
+  contraseña. Hay tres usuarios, uno por rol del concepto de operación, con su contraseña en el fichero .env:
+  el lector ve el estado, la decisión, la salud, la gráfica y los avisos del usuario, sin poder actuar; el
+  operador tiene además todo lo útil del gemelo (añadir eventos, responder la pregunta del día y elegir el riesgo
+  aceptado); y el administrador tiene además la administración (servicios, supervisión de avisos y registro) y el
+  control de la simulación (pausa y velocidad), que no forma parte del uso real del gemelo. Node-RED comprueba la
+  contraseña, entrega a la aplicación un token de sesión de 12 h, guarda el rol de cada conexión del WebSocket,
+  solo le envía lo que su rol puede ver y rechaza las órdenes que su rol no puede dar. Los inicios y cierres de
+  sesión, los intentos fallidos y las órdenes rechazadas se anotan en el registro de auditoría. Tras cinco intentos
+  fallidos en un minuto, la conexión espera un minuto.
+- **Motivo.** Una sola ventana para los tres roles (DEC-24) exige que el contenido dependa del usuario y no de la
+  página. Ocultar los botones no basta, ya que la orden se podría enviar igualmente, por lo que el permiso se
+  comprueba en Node-RED. Además, hasta ahora el WebSocket del panel no pedía contraseña: solo la pedía la página.
+  La ventana de usuario y contraseña del navegador se descarta porque no permite cerrar la sesión ni cambiar de
+  usuario.
+- **Alternativas descartadas.** La autenticación básica del navegador, con una página distinta por rol, que
+  rompe la ventana única; y dejar el control de la simulación al operador, que mezclaría una herramienta de prueba
+  del activo simulado con el uso del gemelo.
+- **Afecta a.** GDB-DIS (DD-07 y apartado 3.2), `servicios/nodered` (aplicación, flujo «Aplicación» y
+  settings.js), `docker-compose.yml` y `.env.ejemplo` (PANEL_CLAVE_OPERADOR).
+
 ## Referencias
 
 Preger, Y., Barkholtz, H. M., Fresquez, A., Campbell, D. L., Juba, B. W., Romàn-Kustas, J., Ferreira, S. R. y
