@@ -6,12 +6,14 @@ const ZONA = "Europe/Madrid";
 const coma = (x, d = 0) => Number(x).toFixed(d).replace(".", ",");
 const hora = (ts) => ts ? new Date(ts).toLocaleTimeString("es-ES", {timeZone: ZONA, hour: "2-digit", minute: "2-digit"}) : "—";
 const fechaLarga = (s) => new Date(s + "T12:00:00Z").toLocaleDateString("es-ES", {day: "numeric", month: "long", year: "numeric"});
+// Día y hora de un aviso, en tiempo simulado
+const cuando = (ts) => ts ? new Date(ts).toLocaleString("es-ES", {timeZone: ZONA, day: "numeric", month: "short", hour: "2-digit", minute: "2-digit"}) : "—";
 const HORAS_GRAFICA = 48;
 
 const estado = {
   nivel: null, enchufado: null, dormir: null, temperatura: null, soh: null, limite: null,
   salud: null, recomendacion: null, riesgo: null, eventos: [], instante: null, pausa: false,
-  historial: [], servicios: {}, registro: [], avisos: [], valores: {}, tasa: 0, flujo: "sin-datos",
+  historial: [], servicios: {}, registro: [], avisos: [], supervision: [], valores: {}, tasa: 0, flujo: "sin-datos",
 };
 
 // --- Escena 3D (se carga aparte para que el panel funcione aunque falle el 3D) -------------------------
@@ -33,6 +35,7 @@ function conectar() {
       estado.historial = m.historial || [];
       estado.registro = m.registro || [];
       estado.avisos = m.avisos || [];
+      estado.supervision = m.supervision || [];
       for (const [tema, datos] of Object.entries(m.temas || {})) procesar(tema, datos, false);
       pintarTodo();
     } else if (m.tipo === "msg") {
@@ -76,10 +79,18 @@ function procesar(tema, d, enVivo) {
     if (enVivo) pintarRegistro();
     return;
   }
-  if (tema === "gemelo/notificaciones/entrada") {
+  // Avisos ya repartidos por el servicio de notificaciones (DEC-25): los del operador van a la tarjeta «Avisos»
+  // y todos, también los del operador, a la supervisión de la administración.
+  if (tema === "gemelo/notificaciones/operador") {
     estado.avisos.unshift(d);
     estado.avisos.length = Math.min(estado.avisos.length, 20);
     if (enVivo) pintarAvisos();
+    return;
+  }
+  if (tema === "gemelo/notificaciones/administrador") {
+    estado.supervision.unshift(d);
+    estado.supervision.length = Math.min(estado.supervision.length, 40);
+    if (enVivo) pintarSupervision();
     return;
   }
   const b = d && d.body;
@@ -143,6 +154,7 @@ function pintarTodo() {
   pintarEventos();
   pintarAvisos();
   pintarServicios();
+  pintarSupervision();
   pintarRegistro();
   pintarGrafica();
   if (escena) escena.actualizar(estado);
@@ -257,11 +269,23 @@ function pintarEventos() {
     : '<li class="tenue">Sin eventos: el gemelo supone un día en casa</li>';
 }
 
+const NIVEL = {informacion: "Información", aviso: "Aviso", alarma: "Alarma"};
+
+function filaAviso(x, conDestino) {
+  const rep = x.repeticiones ? ` · repetido ${x.repeticiones} ${x.repeticiones === 1 ? "vez" : "veces"}` : "";
+  const dest = conDestino ? ` · para el ${x.destino}` : "";
+  return `<li class="${x.nivel || ""}"><small>${NIVEL[x.nivel] || "Aviso"} · ${cuando(x.instante)} · ${x.origen || "gemelo"}${dest}${rep}</small>${x.mensaje}</li>`;
+}
+
 function pintarAvisos() {
+  // La pregunta del día tiene su propia tarjeta
   const a = estado.avisos.filter((x) => !(x.datos && x.datos.tipo === "pregunta")).slice(0, 6);
-  $("avisos").innerHTML = a.length ? a.map((x) =>
-    `<li class="${x.nivel || x.gravedad || ""}"><small>${hora(x.instante)} · ${x.origen || x.servicio || "gemelo"}</small>${x.mensaje}</li>`).join("")
-    : '<li class="tenue">Sin avisos</li>';
+  $("avisos").innerHTML = a.length ? a.map((x) => filaAviso(x, false)).join("") : '<li class="tenue">Sin avisos</li>';
+}
+
+function pintarSupervision() {
+  const a = estado.supervision.slice(0, 40);
+  $("supervision").innerHTML = a.length ? a.map((x) => filaAviso(x, true)).join("") : '<li class="tenue">Sin avisos</li>';
 }
 
 function pintarServicios() {
@@ -272,7 +296,9 @@ function pintarServicios() {
   });
   $("servicios").innerHTML = filas.join("") || '<li class="tenue">Sin datos</li>';
   const activo = estado.latidoActivo && Date.now() - estado.latidoActivo < 30000;
-  pastilla("p-activo", !!activo, activo ? "Activo conectado" : "Activo sin datos");
+  // Sin latido del activo, se indica el motivo que publica el conector en gemelo/sistema/activo
+  const motivo = {finalizado: "Año simulado terminado", caido: "Activo desconectado"}[estado.estadoActivo] || "Activo sin datos";
+  pastilla("p-activo", !!activo, activo ? "Activo conectado" : motivo);
 }
 
 function pintarRegistro() {

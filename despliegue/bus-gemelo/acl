@@ -39,6 +39,13 @@ topic read gemelo/notificaciones/respuesta
 topic write gemelo/CHARGER1/limit/command
 topic write gemelo/GD/PHONE1/recommendation
 
+# Servicio de notificaciones: recibe los avisos de todos y los reparte por rol (DEC-25). Lee el reloj simulado.
+user notificaciones
+topic read gemelo/notificaciones/entrada
+topic read gemelo/sistema/activo/latido
+topic write gemelo/notificaciones/operador
+topic write gemelo/notificaciones/administrador
+
 # Histórico: lee todo para guardarlo.
 user telegraf
 topic read gemelo/#

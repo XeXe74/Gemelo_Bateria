@@ -288,6 +288,30 @@ Cada decisión tiene un identificador DEC-nn, que se cita en el código y en los
   `servicios/nodered`. El panel anterior se mantiene en /dashboard hasta que la aplicación cubra todas sus
   funciones.
 
+## DEC-25 · 03/12/2026 · Servicio de notificaciones: reparto por rol, sin repeticiones y solo en el panel
+
+- **Decisión.** El servicio de notificaciones es un contenedor Python, como el resto de servicios, que recibe los
+  avisos de todos los componentes en gemelo/notificaciones/entrada. Comprueba cada aviso y lo clasifica en
+  información, aviso o alarma; si el nivel no es válido lo trata como aviso y lo anota en el registro. Después lo
+  reparte por rol: los avisos dirigidos al operador se publican en gemelo/notificaciones/operador, y todos, también
+  los del operador, en gemelo/notificaciones/administrador, que es la vista de supervisión. Un aviso sin destino
+  válido va solo al administrador. Además, no repite un mismo aviso (mismo origen, nivel, destino y texto, sin
+  contar las cifras) en menos de 24 h simuladas, y al volver a publicarlo indica cuántas veces se repitió. Las
+  preguntas al usuario nunca se agrupan. Cada aviso lleva el instante simulado, que es el que ve el usuario. Los
+  avisos solo se muestran en el panel: tarjeta «Avisos» para el operador y «Supervisión de avisos» en la
+  administración.
+- **Motivo.** Sin este servicio, el panel mostraba a cualquiera todos los avisos, también los técnicos (por
+  ejemplo, «el cargador no recibió la orden a tiempo»), que no le dicen nada al usuario. Sin agrupar, una
+  vigilancia que sigue fallando, como un modelo fuera de rango, llenaría el panel con el mismo aviso. La
+  pregunta del día ya la gestiona el servicio de decisión (una al día como mucho, pendiente hasta la decisión
+  nocturna), por lo que la respuesta del usuario sigue yendo directamente a ese servicio.
+- **Alternativas descartadas.** Enviar las notificaciones al móvil mediante un servicio externo (Telegram o
+  similar), que haría depender el gemelo de internet y de una cuenta de terceros, y que no piden los requisitos;
+  y hacer el reparto dentro de Node-RED, que mezclaría la lógica del gemelo con la interfaz.
+- **Afecta a.** GDB-DIS (componente NOT y temas del bus), `servicios/notificaciones`, la lista de control de
+  acceso del bus, `docker-compose.yml`, `.env.ejemplo` y la aplicación del panel. Pruebas en
+  `pruebas/test_servicios.py` (REQ-0230).
+
 ## Referencias
 
 Preger, Y., Barkholtz, H. M., Fresquez, A., Campbell, D. L., Juba, B. W., Romàn-Kustas, J., Ferreira, S. R. y

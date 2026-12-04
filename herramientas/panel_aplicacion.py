@@ -5,7 +5,8 @@ mensajes del bus y publica en el bus las órdenes de la aplicación, después de
 """
 
 HACIA = r'''// Reenvía a la aplicación los mensajes del bus del gemelo y guarda el último de cada tema, los últimos
-// registros y avisos y las últimas 48 h del nivel, para la foto que recibe cada aplicación al conectarse.
+// registros, los avisos del operador y del administrador (DEC-25) y las últimas 48 h del nivel, para la foto que
+// recibe cada aplicación al conectarse.
 const tema = msg.topic;
 if (tema.startsWith("gemelo/bruto/")) return null;
 let datos = msg.payload;
@@ -14,12 +15,18 @@ if (typeof datos === "string") {
     try { datos = JSON.parse(datos); } catch (e) { return null; }
 }
 const foto = flow.get("foto", "disco") || {temas: {}, registro: [], avisos: [], historial: [], enchufado: 0, limite: null};
+foto.supervision = foto.supervision || [];
 if (tema === "gemelo/sistema/registro") {
     foto.registro.unshift(datos);
     foto.registro = foto.registro.slice(0, 60);
-} else if (tema === "gemelo/notificaciones/entrada") {
+} else if (tema === "gemelo/notificaciones/operador") {
     foto.avisos.unshift(datos);
     foto.avisos = foto.avisos.slice(0, 20);
+} else if (tema === "gemelo/notificaciones/administrador") {
+    foto.supervision.unshift(datos);
+    foto.supervision = foto.supervision.slice(0, 40);
+} else if (tema === "gemelo/notificaciones/entrada") {
+    // Los avisos sin repartir no se muestran: el servicio de notificaciones decide a quién van
 } else if (!tema.startsWith("gemelo/sistema/latido/")) {
     foto.temas[tema] = datos;
 }

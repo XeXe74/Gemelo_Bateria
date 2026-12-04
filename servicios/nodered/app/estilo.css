@@ -299,6 +299,7 @@ button, select, input { font: inherit; color: inherit; }
 .avisos li.aviso { border-left-color: var(--ambar); }
 .avisos li.alarma { border-left-color: var(--rojo); }
 .avisos small { display: block; color: var(--tenue); font-size: 11px; margin-bottom: 2px; }
+.supervision { max-height: 32vh; overflow-y: auto; align-content: start; }
 
 /* Cajón de administración */
 .cajon {

@@ -215,3 +215,62 @@ def test_pregunta_y_respuesta(decision, monkeypatch):
     assert llamadas[-1]["imprevisto"] is False
     rec = d.s.temas(S.tema(S.RECOMMENDATION))[-1]["body"]["v"]
     assert rec["pregunta"]["estado"] == "respondida" and rec["limite"] == 80 and not rec["dudosa"]
+
+
+# --- Servicio de notificaciones (REQ-0230, DEC-25) -------------------------------------------------------------
+
+@pytest.fixture
+def notificaciones(entorno, monkeypatch):
+    return cargar_servicio("notificaciones", monkeypatch).Notificaciones()
+
+
+def _aviso(nivel, mensaje, destino="operador", origen="prueba", **datos):
+    return json.dumps({"instante": "2026-12-01T10:00:00.000Z", "origen": origen, "nivel": nivel,
+                       "destino": destino, "mensaje": mensaje, "datos": datos}).encode()
+
+
+def _reloj(srv, instante):
+    srv.reloj("gemelo/sistema/activo/latido", json.dumps({"instante_simulado": instante}).encode())
+
+
+def test_notificaciones_clasifica_y_reparte_por_rol(notificaciones):
+    _reloj(notificaciones, "2026-12-01T10:00:00.000Z")
+    for nivel in ("informacion", "aviso", "alarma"):
+        notificaciones.entrada("", _aviso(nivel, f"Prueba de {nivel}"))
+    notificaciones.entrada("", _aviso("alarma", "Servicio caído", destino="administrador"))
+    operador = notificaciones.s.temas("gemelo/notificaciones/operador")
+    administrador = notificaciones.s.temas("gemelo/notificaciones/administrador")
+    assert [a["nivel"] for a in operador] == ["informacion", "aviso", "alarma"]
+    # El administrador lo recibe todo; el operador, solo lo suyo
+    assert len(administrador) == 4 and administrador[-1]["mensaje"] == "Servicio caído"
+    assert operador[0]["instante"] == "2026-12-01T10:00:00.000Z"
+
+
+def test_notificaciones_descarta_o_corrige_avisos_mal_formados(notificaciones):
+    notificaciones.entrada("", b"no es json")
+    notificaciones.entrada("", _aviso("aviso", "  "))
+    notificaciones.entrada("", _aviso("urgente", "Nivel inventado", destino="nadie"))
+    publicados = notificaciones.s.temas("gemelo/notificaciones/")
+    assert len(publicados) == 1
+    assert publicados[0]["nivel"] == "aviso" and publicados[0]["destino"] == "administrador"
+    assert len(notificaciones.s.registros) == 3
+
+
+def test_notificaciones_no_repite_el_mismo_aviso(notificaciones):
+    _reloj(notificaciones, "2026-12-01T10:00:00.000Z")
+    notificaciones.entrada("", _aviso("alarma", "Batería a 41.2 °C", destino="administrador"))
+    _reloj(notificaciones, "2026-12-01T18:00:00.000Z")
+    notificaciones.entrada("", _aviso("alarma", "Batería a 42.0 °C", destino="administrador"))
+    notificaciones.entrada("", _aviso("alarma", "Batería a 43.5 °C", destino="administrador"))
+    assert len(notificaciones.s.temas("gemelo/notificaciones/administrador")) == 1
+    # Pasadas 24 h simuladas se vuelve a avisar, indicando cuántas veces se repitió
+    _reloj(notificaciones, "2026-12-02T11:00:00.000Z")
+    notificaciones.entrada("", _aviso("alarma", "Batería a 40.1 °C", destino="administrador"))
+    avisos = notificaciones.s.temas("gemelo/notificaciones/administrador")
+    assert len(avisos) == 2 and avisos[-1]["repeticiones"] == 2
+
+
+def test_notificaciones_no_agrupa_las_preguntas(notificaciones):
+    for _ in range(2):
+        notificaciones.entrada("", _aviso("informacion", "¿Mañana vas a salir?", tipo="pregunta", id="PRE-20261202"))
+    assert len(notificaciones.s.temas("gemelo/notificaciones/operador")) == 2

@@ -106,6 +106,7 @@ services:
       USUARIOS: >-
         conector:${CLAVE_GEMELO_CONECTOR} modelos:${CLAVE_GEMELO_MODELOS} decision:${CLAVE_GEMELO_DECISION}
         telegraf:${CLAVE_GEMELO_TELEGRAF} panel:${CLAVE_GEMELO_PANEL}
+        notificaciones:${CLAVE_GEMELO_NOTIFICACIONES}
       CERTIFICADO: bus-gemelo
     volumes:
       - ./despliegue/bus-gemelo:/mosquitto/config:ro
@@ -175,6 +176,24 @@ services:
     depends_on:
       mosquitto: {condition: service_healthy}
       conector: {condition: service_healthy}
+      notificaciones: {condition: service_healthy}
+
+  # Recibe los avisos de todos los servicios y los reparte al operador y al administrador (DEC-25).
+  notificaciones:
+    <<: *servicio-python
+    build: {context: ., dockerfile: servicios/notificaciones/Dockerfile}
+    image: gdb/notificaciones:0.1
+    environment:
+      BUS_CA: /certificados/ca.crt
+      BUS_USUARIO: notificaciones
+      BUS_CLAVE: ${CLAVE_GEMELO_NOTIFICACIONES}
+    volumes:
+      - notificaciones-datos:/datos
+      - certificados:/certificados:ro
+    networks: [red-gemelo]
+    depends_on:
+      mosquitto: {condition: service_healthy}
+      telegraf: {condition: service_started}
 
   decision:
     <<: *servicio-python
@@ -248,4 +267,5 @@ volumes:
   influxdb-config:
   conector-datos:
   modelos-datos:
+  notificaciones-datos:
   nodered-datos:
