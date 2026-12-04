@@ -1,6 +1,5 @@
 // Configuración de Node-RED para el panel del gemelo (PAN, GDB-DIS apartado 3.8).
 // Las contraseñas llegan del fichero .env como variables de entorno; aquí no se guarda ninguna.
-const bcrypt = require("bcryptjs");
 const fs = require("fs");
 
 // Node-RED lee las credenciales de /data/flows_cred.json. El fichero solo contiene los nombres de las
@@ -8,7 +7,6 @@ const fs = require("fs");
 fs.copyFileSync("/usr/src/node-red/ajustes/flows_cred.json", "/data/flows_cred.json");
 
 const claveAdmin = process.env.PANEL_CLAVE_ADMIN || "";
-const claveLector = process.env.PANEL_CLAVE_LECTOR || "";
 
 module.exports = {
     uiPort: 1880,
@@ -32,9 +30,8 @@ module.exports = {
         },
     },
 
-    // Panel: usuario y contraseña para entrar. El acceso por rol a cada página se añadirá con el
-    // panel completo (DD-07); en el gemelo mínimo hay un único usuario de consulta.
-    httpNodeAuth: claveLector ? { user: "lector", pass: bcrypt.hashSync(claveLector, 8) } : undefined,
+    // Panel: no hay nodos HTTP de entrada. El inicio de sesión con rol (lector, operador o administrador) se
+    // hace dentro de la aplicación y lo comprueba el flujo «Aplicación» (DEC-26).
 
     // La foto de la aplicación (últimos valores, avisos y 48 h del nivel) se guarda en /data, en el
     // almacén «disco», para que la gráfica no se vacíe al reiniciar Node-RED. Se escribe cada 30 s.

@@ -22,8 +22,9 @@ El gemelo completo se levanta con Docker Compose (diseño GDB-DIS). Hace falta D
 .\herramientas\gemelo.ps1 restaurar -Copia copias\produccion-AAAAMMDD-HHMM
 ```
 
-El panel está en http://127.0.0.1:1880/dashboard (usuario `lector`) y el editor de Node-RED en
-http://127.0.0.1:1880 (usuario `administrador`). Las contraseñas son las del `.env`.
+El panel está en http://127.0.0.1:1880/gemelo/ y se entra con uno de los tres usuarios: `lector`, `operador` o
+`administrador` (DEC-26). El editor de Node-RED está en http://127.0.0.1:1880 (usuario `administrador`). Las
+contraseñas son las del `.env` (`PANEL_CLAVE_LECTOR`, `PANEL_CLAVE_OPERADOR` y `PANEL_CLAVE_ADMIN`).
 
 Las conexiones con los dos buses MQTT van cifradas con TLS (DEC-18). La primera vez que se arranca, el contenedor
 `certificados` crea una autoridad de certificación propia y los certificados de los buses en el volumen

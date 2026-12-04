@@ -44,7 +44,7 @@ switch ($Accion) {
     "arrancar" {
         # Compose arranca en el orden de las dependencias y espera a que cada servicio esté preparado.
         Invoke-Compose up -d --build --wait
-        Write-Host "Gemelo arrancado ($Entorno). Panel: http://127.0.0.1:1880/dashboard"
+        Write-Host "Gemelo arrancado ($Entorno). Panel: http://127.0.0.1:1880/gemelo/"
     }
     "parar" {
         # Parada ordenada: Compose detiene primero los servicios que dependen de otros. Cada servicio
