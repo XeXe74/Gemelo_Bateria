@@ -1,6 +1,7 @@
 # Abre un .docx con Word, actualiza el índice y los campos, lo guarda y lo exporta a PDF.
 # Uso: powershell -File herramientas/word_pdf.ps1 -Docx "documentos/CONOPS Gemelo digital de la batería Mario Tuset.docx"
-param([Parameter(Mandatory = $true)][string]$Docx)
+# Con -SinPdf solo actualiza el índice y los campos del Word, sin exportar el PDF.
+param([Parameter(Mandatory = $true)][string]$Docx, [switch]$SinPdf)
 
 $ruta = (Resolve-Path $Docx).Path
 $pdf = [System.IO.Path]::ChangeExtension($ruta, ".pdf")
@@ -11,9 +12,12 @@ try {
     foreach ($toc in $doc.TablesOfContents) { $toc.Update() }
     $doc.Fields.Update() | Out-Null
     $doc.Save()
-    $doc.ExportAsFixedFormat($pdf, 17)  # 17 = PDF
+    if (-not $SinPdf) {
+        $doc.ExportAsFixedFormat($pdf, 17)  # 17 = PDF
+        Write-Output "PDF: $pdf"
+    }
     $doc.Close()
-    Write-Output "PDF: $pdf"
+    Write-Output "Word actualizado: $ruta"
 }
 finally {
     $word.Quit()

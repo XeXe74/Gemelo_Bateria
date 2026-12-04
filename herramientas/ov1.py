@@ -67,7 +67,7 @@ for y0, y1 in ((43.5, 41.2), (36, 33.7), (26.5, 24.2)):
 
 # --- Usuarios e interfaz (derecha) -------------------------------------------------
 caja(75, 49, 23, 8, "Usuario\n(propietario del móvil)", ORANGE, tam=10.5)
-caja(75, 33, 23, 9, "Panel web\n(Node-RED Dashboard)", NAVY, tam=10.5)
+caja(75, 33, 23, 9, "Panel web\n(escena 3D, por rol)", NAVY, tam=10.5)
 caja(75, 17, 23, 8, "Observador\n(solo lectura)", MUTED, tam=10.5)
 flecha((84, 42.4), (84, 48.6), "", ORANGE)
 flecha((89, 48.6), (89, 42.4), "", ORANGE)
