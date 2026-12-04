@@ -59,7 +59,7 @@ body.sin-sesion .entrada { display: grid; }
 body:not(.rol-administrador) .solo-admin { display: none !important; }
 body.rol-lector .no-lector { display: none !important; }
 body:not(.rol-lector) .solo-lector { display: none !important; }
-body.rol-lector .segmentos button { pointer-events: none; }
+body.rol-lector #riesgo button { pointer-events: none; }
 .tenue { color: var(--tenue); }
 .pequeno { font-size: 12px; line-height: 1.45; margin: 10px 0 0; }
 
@@ -389,6 +389,28 @@ dialog label { display: grid; gap: 6px; font-size: 12px; color: var(--tenue); ma
 dialog input, dialog select { color: var(--texto); padding: 8px 10px; }
 dialog .fila { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 
+/* Histórico de cualquier intervalo (REQ-0100, DEC-29) */
+.historico-cabecera .boton-pequeno { padding: 3px 9px; font-size: 11px; }
+dialog.dialogo-ancho { width: min(1100px, 96vw); max-height: 92vh; overflow-y: auto; }
+.hi-cabecera { display: flex; justify-content: space-between; align-items: center; }
+.hi-cabecera h2 { margin: 0; }
+.hi-controles { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; margin-top: 14px; }
+#hi-rapidos { grid-template-columns: repeat(4, auto); }
+#hi-rapidos button { padding: 6px 14px; font-size: 12px; }
+.hi-fechas { display: flex; align-items: flex-end; gap: 10px; }
+.hi-fechas label { margin: 0; }
+.hi-fechas input { color-scheme: dark; padding: 5px 8px; }
+.hi-bloque { margin-top: 18px; }
+.hi-bloque h3 { margin: 0; font-size: 12px; font-weight: 600; letter-spacing: 1.2px; text-transform: uppercase; color: var(--tenue); }
+#hi-nivel { width: 100%; height: 200px; display: block; margin-top: 8px; }
+#hi-salud { width: 100%; height: 150px; display: block; margin-top: 8px; }
+.l-banda { background: rgba(56, 225, 255, 0.4); }
+.l-movil { background: var(--tenue); }
+.hi-decisiones { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 6px; max-height: 280px; overflow-y: auto; font-size: 12px; }
+.hi-decisiones li { display: grid; grid-template-columns: 150px 50px 1fr; gap: 10px; align-items: start; padding: 7px 10px; border-radius: 8px; background: rgba(0, 0, 0, 0.2); line-height: 1.45; }
+.hi-decisiones li.dudosa { border-left: 3px solid var(--ambar); }
+.hi-limite { color: var(--verde); font-variant-numeric: tabular-nums; }
+
 /* --- Adaptación al dispositivo ----------------------------------------------------------------------- */
 @media (max-width: 1280px) {
   .rejilla { grid-template-columns: 290px 1fr 290px; gap: 12px; padding: 12px; }
@@ -417,4 +439,8 @@ dialog .fila { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
   .recursos li { grid-template-columns: 1fr 56px 64px; }
   .recursos li .barra-recurso { display: none; }
   .cajon { width: 100vw; }
+  .hi-fechas { flex-wrap: wrap; }
+  .hi-decisiones li { grid-template-columns: 1fr auto; }
+  .hi-decisiones li .hi-exp { grid-column: 1 / -1; }
+  #hi-nivel { height: 170px; }
 }

@@ -7,6 +7,9 @@ Acceso por rol (DD-07, DEC-26): cada aplicación inicia sesión con un usuario (
 contraseña, que llegan del fichero .env. Node-RED guarda el rol de cada conexión y solo le envía lo que su rol puede
 ver, y solo acepta las órdenes que su rol puede dar. Ocultar los botones en la aplicación no basta, por eso la
 comprobación se hace aquí.
+
+Histórico (REQ-0100, DEC-29): cualquier rol puede pedir el nivel, el límite, la salud y las decisiones de un
+intervalo del periodo simulado, que Node-RED consulta al histórico (InfluxDB) y devuelve solo a quien lo pidió.
 """
 
 HACIA = r'''// Reenvía a la aplicación los mensajes del bus del gemelo y guarda el último de cada tema, los últimos
@@ -148,7 +151,8 @@ if (m.tipo === "salir") {
 // Qué rol puede dar cada orden: el operador, lo útil del gemelo; el administrador, además, el control de la
 // simulación y la parada del gemelo.
 const PERMISOS = {riesgo: ["operador", "administrador"], respuesta: ["operador", "administrador"],
-                  evento: ["operador", "administrador"], simulacion: ["administrador"], parada: ["administrador"]};
+                  evento: ["operador", "administrador"], simulacion: ["administrador"], parada: ["administrador"],
+                  historico: ["lector", "operador", "administrador"]};
 if (!yo) return [responder({tipo: "denegado", texto: "La sesión ha caducado. Vuelve a entrar."}), null];
 if (!PERMISOS[m.tipo] || !PERMISOS[m.tipo].includes(yo.rol)) {
     return [nota("Tu usuario no tiene permiso para esta acción."),
@@ -156,6 +160,51 @@ if (!PERMISOS[m.tipo] || !PERMISOS[m.tipo].includes(yo.rol)) {
 }
 
 switch (m.tipo) {
+    case "historico": {
+        // Histórico de cualquier intervalo del periodo simulado (REQ-0100, DEC-29): nivel de carga, límite
+        // aplicado, salud y decisiones, que se piden al histórico. Sin «desde», el intervalo empieza en el primer
+        // dato guardado. El final no pasa del instante simulado actual.
+        const ahoraSim = Date.parse(instante);
+        const fin = Math.min(m.hasta ? Date.parse(m.hasta) : ahoraSim, ahoraSim + 3600e3);
+        const ini = m.desde ? Date.parse(m.desde) : null;
+        const error = (texto) => [responder({tipo: "historico", peticion: Number(m.peticion) || 0, error: texto}), null];
+        if (!(fin > 0) || (m.desde && !(ini > 0 && ini < fin))) return error("El intervalo no es válido.");
+        if (ini && fin - ini > 400 * 86400e3) return error("El intervalo no puede pasar de 400 días.");
+        const iso = (t) => new Date(t).toISOString();
+        const flux = [
+            'hasta = time(v: "' + iso(fin) + '")',
+            'primero = (from(bucket: "gemelo") |> range(start: 2000-01-01T00:00:00Z, stop: hasta)' +
+            ' |> filter(fn: (r) => r.senal == "PHONE1.BAT1.level" and r._field == "v") |> first()' +
+            ' |> findRecord(fn: (key) => true, idx: 0))._time',
+            'desde = ' + (ini ? 'time(v: "' + iso(ini) + '")' : 'primero'),
+            // Unos 240 puntos por gráfica: el paso es un múltiplo de 15 min, el periodo de las señales
+            'paso = duration(v: (int(v: hasta) - int(v: desde)) / 240 / 900000000000 * 900000000000 + 900000000000)',
+            'datos = from(bucket: "gemelo") |> range(start: desde, stop: hasta)',
+            'nivel = datos |> filter(fn: (r) => r.senal == "PHONE1.BAT1.level" and r._field == "v")',
+            'union(tables: [',
+            '  nivel |> first() |> set(key: "serie", value: "primero"),',
+            '  nivel |> aggregateWindow(every: paso, fn: min, createEmpty: false) |> set(key: "serie", value: "nmin"),',
+            '  nivel |> aggregateWindow(every: paso, fn: max, createEmpty: false) |> set(key: "serie", value: "nmax"),',
+            '  datos |> filter(fn: (r) => r.senal == "CHARGER1.limit.command.feedback" and r._field == "v")' +
+            ' |> set(key: "serie", value: "limite"),',
+            '  datos |> filter(fn: (r) => r.senal == "PHONE1.BAT1.soh" and r._field == "v")' +
+            ' |> aggregateWindow(every: paso, fn: last, createEmpty: false) |> set(key: "serie", value: "soh"),',
+            ']) |> keep(columns: ["_time", "_value", "serie"]) |> group() |> yield(name: "numeros")',
+            // Las decisiones de cada noche, sin las previsiones de las 18:00, y la salud estimada
+            // El map separa el filtro del campo del de su contenido: unidos, InfluxDB los aplica también a los
+            // campos numéricos y falla
+            'datos |> filter(fn: (r) => r._field == "valor" and (r.senal == "GD.PHONE1.BAT1.soh_estimate" or' +
+            ' r.senal == "GD.PHONE1.recommendation")) |> map(fn: (r) => ({r with _value: string(v: r._value)}))' +
+            ' |> filter(fn: (r) => r.senal == "GD.PHONE1.BAT1.soh_estimate" or r._value =~ /"tipo":"decision"/)' +
+            ' |> keep(columns: ["_time", "_value", "senal"]) |> group() |> yield(name: "textos")',
+        ].join("\n");
+        return [null, null, {
+            url: "http://influxdb:8086/api/v2/query?org=gemelo", method: "POST",
+            headers: {"Authorization": "Token " + env.get("INFLUX_TOKEN"), "Content-Type": "application/json",
+                      "Accept": "application/csv"},
+            payload: JSON.stringify({query: flux, type: "flux", dialect: {header: true, annotations: [], delimiter: ","}}),
+            _session: sesion, peticion: Number(m.peticion) || 0, intervalo: {desde: ini ? iso(ini) : null, hasta: iso(fin)}}];
+    }
     case "parada":
         // Parada ordenada desde un único punto (DD-07, DEC-27): cada servicio del gemelo atiende el mensaje, anota
         // su parada en el registro y se cierra. El bus, el histórico, el panel y el activo siguen en marcha.
@@ -257,6 +306,73 @@ for (const [id, s] of Object.entries(flow.get("sesiones") || {})) {
 return [salida];
 '''
 
+HISTORICO = r'''// Respuesta del histórico para el intervalo que pidió una aplicación (REQ-0100, DEC-29). Llega en CSV con dos
+// resultados: los números (nivel mínimo y máximo de cada paso, límite aplicado y salud que muestra el móvil) y los
+// textos JSON (salud estimada y decisiones), que llevan comas y comillas. Se resume y se envía solo a esa conexión.
+const responder = (obj) => ({payload: JSON.stringify(Object.assign({tipo: "historico", peticion: msg.peticion}, obj)),
+                             _session: msg._session});
+if (msg.statusCode !== 200 || typeof msg.payload !== "string") {
+    // Sin ningún dato del nivel, la consulta del primer dato falla: no hay histórico todavía
+    return responder({error: "No hay datos del histórico en ese intervalo."});
+}
+// Lectura de CSV con campos entre comillas (RFC 4180)
+const filas = [];
+let fila = [], campo = "", comillas = false;
+const texto = msg.payload;
+for (let i = 0; i < texto.length; i++) {
+    const c = texto[i];
+    if (comillas) {
+        if (c === '"' && texto[i + 1] === '"') { campo += '"'; i++; }
+        else if (c === '"') comillas = false;
+        else campo += c;
+    } else if (c === '"') comillas = true;
+    else if (c === ",") { fila.push(campo); campo = ""; }
+    else if (c === "\n" || c === "\r") {
+        if (c === "\r" && texto[i + 1] === "\n") i++;
+        fila.push(campo); filas.push(fila); fila = []; campo = "";
+    } else campo += c;
+}
+if (campo || fila.length) { fila.push(campo); filas.push(fila); }
+
+const nivel = {}, limite = [], soh = [], salud = [], decisiones = {};
+let primero = null;  // primer dato del nivel en el intervalo
+let cabecera = null;
+for (const f of filas) {
+    if (f.length === 1 && !f[0]) { cabecera = null; continue; }
+    if (!cabecera) { cabecera = f; continue; }
+    const r = {};
+    cabecera.forEach((k, i) => { r[k] = f[i]; });
+    const t = r._time;
+    if (r.serie === "primero") primero = t;
+    else if (r.serie === "nmin" || r.serie === "nmax") {
+        nivel[t] = nivel[t] || [t, null, null];
+        nivel[t][r.serie === "nmin" ? 1 : 2] = Number(r._value);
+    } else if (r.serie === "limite") limite.push([t, Number(r._value)]);
+    else if (r.serie === "soh") soh.push([t, Number(r._value)]);
+    else if (r.senal) {
+        let v;
+        try { v = JSON.parse(r._value); } catch (e) { continue; }
+        if (r.senal === "GD.PHONE1.BAT1.soh_estimate") salud.push([t, v.salud, v.inferior, v.superior]);
+        else if (v.para_dia) {
+            // Si una noche se decidió dos veces (por ejemplo, tras una respuesta del usuario), vale la última
+            const previa = decisiones[v.para_dia];
+            if (previa && previa.t > t) continue;
+            const q = v.pregunta;
+            decisiones[v.para_dia] = {t: t, para_dia: v.para_dia, limite: v.limite, consumo: v.consumo_previsto,
+                dudosa: !!v.dudosa, explicacion: v.explicacion || "",
+                pregunta: q ? {texto: q.texto, estado: q.estado, respuesta: q.respuesta} : null};
+        }
+    }
+}
+const porTiempo = (a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0);
+const serieNivel = Object.values(nivel).sort(porTiempo);
+return responder({datos: {
+    desde: msg.intervalo.desde || primero, hasta: msg.intervalo.hasta,
+    nivel: serieNivel, limite: limite.sort(porTiempo), soh: soh.sort(porTiempo), salud: salud.sort(porTiempo),
+    decisiones: Object.values(decisiones).sort((a, b) => (a.para_dia < b.para_dia ? -1 : 1)),
+}});
+'''
+
 
 def nodos_aplicacion() -> list[dict]:
     """Nodos de la pestaña «Aplicación»."""
@@ -275,8 +391,15 @@ def nodos_aplicacion() -> list[dict]:
         {"id": "app-ws-in", "type": "websocket in", "z": "app-pestana", "name": "Aplicación", "server": "app-ws",
          "client": "", "x": 120, "y": 180, "wires": [["app-f-desde"]]},
         {"id": "app-f-desde", "type": "function", "z": "app-pestana", "name": "Desde la aplicación", "func": DESDE,
-         "outputs": 2, "timeout": 0, "noerr": 0, "initialize": "", "finalize": "", "libs": [],
-         "x": 340, "y": 180, "wires": [["app-ws-out"], ["app-out-bus"]]},
+         "outputs": 3, "timeout": 0, "noerr": 0, "initialize": "", "finalize": "", "libs": [],
+         "x": 340, "y": 180, "wires": [["app-ws-out"], ["app-out-bus"], ["app-http-historico"]]},
+        {"id": "app-http-historico", "type": "http request", "z": "app-pestana", "name": "Histórico de un intervalo",
+         "method": "use", "ret": "txt", "paytoqs": "ignore", "url": "", "tls": "", "persist": False, "proxy": "",
+         "insecureHTTPParser": False, "authType": "", "senderr": False, "headers": [], "x": 570, "y": 380,
+         "wires": [["app-f-historico"]]},
+        {"id": "app-f-historico", "type": "function", "z": "app-pestana", "name": "Histórico para la aplicación",
+         "func": HISTORICO, "outputs": 1, "timeout": 0, "noerr": 0, "initialize": "", "finalize": "", "libs": [],
+         "x": 800, "y": 380, "wires": [["app-ws-out"]]},
         {"id": "app-recursos-cada", "type": "inject", "z": "app-pestana", "name": "Cada 10 s", "props": [],
          "repeat": "10", "crontab": "", "once": True, "onceDelay": "5", "topic": "", "x": 120, "y": 280,
          "wires": [["app-f-consulta"]]},

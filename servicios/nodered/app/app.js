@@ -61,6 +61,8 @@ function conectar() {
     } else if (m.tipo === "recursos") {
       estado.recursos = m.datos;
       pintarRecursos();
+    } else if (m.tipo === "historico") {
+      recibirHistorico(m);
     } else if (m.tipo === "nota") {
       $("evento-nota").textContent = m.texto;
     }
@@ -400,6 +402,153 @@ function pintarGrafica() {
   }
   svg.innerHTML = s;
 }
+
+// --- Histórico de cualquier intervalo (REQ-0100, DEC-29) --------------------------------------------------
+// Node-RED consulta el histórico y devuelve el nivel mínimo y máximo de cada paso (unos 240 por intervalo), el
+// límite aplicado cada noche, la salud y las decisiones. Las fechas son del tiempo simulado, en hora peninsular.
+let historico = null;
+let peticionHistorico = 0;
+const escapar = (t) => String(t).replace(/[&<>"]/g, (c) => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+const diaMadrid = (t) => new Date(t).toLocaleDateString("sv-SE", {timeZone: ZONA});
+// Diferencia de la hora peninsular con UTC en un instante (1 h en invierno y 2 h en verano)
+function desfaseMadrid(t) {
+  const nombre = new Intl.DateTimeFormat("en-US", {timeZone: ZONA, timeZoneName: "shortOffset"})
+    .formatToParts(new Date(t)).find((p) => p.type === "timeZoneName").value;
+  const m = /GMT([+-])?(\d+)?(?::(\d+))?/.exec(nombre);
+  const minutos = Number(m[2] || 0) * 60 + Number(m[3] || 0);
+  return (m[1] === "-" ? -1 : 1) * minutos * 60e3;
+}
+const inicioDia = (dia) => { const t = Date.parse(dia + "T00:00:00Z"); return t - desfaseMadrid(t); };
+
+function pedirHistorico(desde, hasta) {
+  peticionHistorico += 1;
+  historico = null;
+  $("hi-estado").textContent = "Consultando el histórico…";
+  enviar({tipo: "historico", peticion: peticionHistorico, desde: desde, hasta: hasta});
+}
+
+function intervaloRapido(dias) {
+  for (const b of $("hi-rapidos").children) b.classList.toggle("activo", Number(b.dataset.dias) === dias);
+  const fin = estado.instante ? Date.parse(estado.instante) : Date.now();
+  pedirHistorico(dias ? new Date(fin - dias * 86400e3).toISOString() : null, new Date(fin).toISOString());
+}
+
+function recibirHistorico(m) {
+  if (m.peticion !== peticionHistorico) return;  // respuesta de una consulta anterior
+  if (m.error) {
+    $("hi-estado").textContent = m.error;
+    return;
+  }
+  historico = m.datos;
+  if (historico.desde) $("hi-desde").value = diaMadrid(historico.desde);
+  $("hi-hasta").value = diaMadrid(historico.hasta);
+  pintarHistorico();
+}
+
+// Ejes de una gráfica del histórico: devuelve las escalas y el SVG del fondo
+function ejesHistorico(svg, t0, t1, ymin, ymax, marcasY, textoY) {
+  const W = svg.clientWidth || 800, H = svg.clientHeight || 180;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  const izq = 38, abajo = 18, arriba = 8;
+  const x = (t) => izq + (W - izq - 6) * (t - t0) / Math.max(1, t1 - t0);
+  const y = (v) => arriba + (H - abajo - arriba) * (1 - (v - ymin) / (ymax - ymin));
+  let s = "";
+  for (const v of marcasY) s += `<line x1="${izq}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="rgba(148,178,230,0.1)"/><text x="0" y="${y(v) + 4}" fill="#8a97ad" font-size="10">${textoY(v)}</text>`;
+  // Seis fechas en el eje horizontal (tres en un móvil), con la hora solo si el intervalo es corto
+  const dias = (t1 - t0) / 86400e3;
+  const formato = dias <= 3 ? {weekday: "short", hour: "2-digit", minute: "2-digit"} : dias <= 90 ? {day: "numeric", month: "short"} : {month: "short", year: "2-digit"};
+  const n = W < 560 ? 2 : 5;
+  for (let k = 0; k <= n; k++) {
+    const t = t0 + (t1 - t0) * k / n;
+    s += `<text x="${x(t)}" y="${H - 3}" fill="#8a97ad" font-size="10" text-anchor="${k === 0 ? "start" : k === n ? "end" : "middle"}">${new Date(t).toLocaleString("es-ES", Object.assign({timeZone: ZONA}, formato))}</text>`;
+  }
+  return {x, y, s, H, abajo};
+}
+
+const ruta = (puntos) => puntos.map((p, i) => (i ? "L" : "M") + p[0].toFixed(1) + "," + p[1].toFixed(1)).join("");
+// Línea escalonada: cada valor se mantiene hasta el siguiente (el límite de una noche, la salud del móvil)
+function escalones(puntos, xFin) {
+  const r = [];
+  puntos.forEach((p, i) => { if (i) r.push([p[0], r[r.length - 1][1]]); r.push(p); });
+  if (r.length) r.push([xFin, r[r.length - 1][1]]);
+  return r;
+}
+
+function pintarHistorico() {
+  const h = historico;
+  if (!h || !$("d-historico").open) return;
+  const t0 = Date.parse(h.desde), t1 = Date.parse(h.hasta);
+  const noches = h.decisiones.length;
+  $("hi-estado").textContent = h.nivel.length
+    ? `Del ${new Date(t0).toLocaleString("es-ES", {timeZone: ZONA, day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit"})} al ${new Date(t1).toLocaleString("es-ES", {timeZone: ZONA, day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit"})} (tiempo simulado).`
+    : "No hay datos en ese intervalo.";
+
+  // Nivel: banda entre el mínimo y el máximo de cada paso, y límite aplicado cada noche
+  const g = ejesHistorico($("hi-nivel"), t0, t1, 0, 100, [0, 25, 50, 75, 100], (v) => v + "%");
+  let s = g.s;
+  const max = h.nivel.filter((p) => p[2] !== null).map((p) => [g.x(Date.parse(p[0])), g.y(p[2])]);
+  const min = h.nivel.filter((p) => p[1] !== null).map((p) => [g.x(Date.parse(p[0])), g.y(p[1])]);
+  if (max.length > 1) {
+    s += `<path d="${ruta(max)}${ruta(min.slice().reverse()).replace("M", "L")}Z" fill="rgba(56,225,255,0.22)"/>`;
+    s += `<path d="${ruta(max)}" fill="none" stroke="#38e1ff" stroke-width="1.5" style="filter:drop-shadow(0 0 3px #38e1ff)"/>`;
+    s += `<path d="${ruta(min)}" fill="none" stroke="#38e1ff" stroke-width="1" stroke-opacity="0.6"/>`;
+  }
+  const lim = h.limite.map((p) => [g.x(Date.parse(p[0])), g.y(p[1])]);
+  if (lim.length) s += `<path d="${ruta(escalones(lim, g.x(t1)))}" fill="none" stroke="#3ddc97" stroke-width="1.5" stroke-dasharray="4 4"/>`;
+  $("hi-nivel").innerHTML = s;
+
+  // Salud: la estimada por el gemelo, con su intervalo del 90 %, y la que muestra el móvil (en enteros)
+  const valores = h.salud.flatMap((p) => [p[2], p[3]]).concat(h.soh.map((p) => p[1])).filter((v) => v != null);
+  const smin = valores.length ? Math.floor(Math.min(...valores) - 0.5) : 80, smax = valores.length ? Math.ceil(Math.max(...valores) + 0.5) : 100;
+  const paso = Math.max(1, Math.ceil((smax - smin) / 4));
+  const marcas = [];
+  for (let v = smin; v <= smax; v += paso) marcas.push(v);
+  const gs = ejesHistorico($("hi-salud"), t0, t1, smin, smax, marcas, (v) => v + "%");
+  s = gs.s;
+  const sup = h.salud.map((p) => [gs.x(Date.parse(p[0])), gs.y(p[3])]);
+  const inf = h.salud.map((p) => [gs.x(Date.parse(p[0])), gs.y(p[2])]);
+  if (sup.length > 1) s += `<path d="${ruta(sup)}${ruta(inf.slice().reverse()).replace("M", "L")}Z" fill="rgba(56,225,255,0.18)"/>`;
+  const movil = h.soh.map((p) => [gs.x(Date.parse(p[0])), gs.y(p[1])]);
+  if (movil.length) s += `<path d="${ruta(escalones(movil, gs.x(t1)))}" fill="none" stroke="#8a97ad" stroke-width="1.2" stroke-opacity="0.7"/>`;
+  const est = h.salud.map((p) => [gs.x(Date.parse(p[0])), gs.y(p[1])]);
+  if (est.length > 1) s += `<path d="${ruta(est)}" fill="none" stroke="#38e1ff" stroke-width="2" style="filter:drop-shadow(0 0 3px #38e1ff)"/>`;
+  $("hi-salud").innerHTML = s;
+
+  // Decisiones, de la más reciente a la más antigua, con un resumen de los límites elegidos
+  const cuenta = {};
+  for (const d of h.decisiones) cuenta[d.limite] = (cuenta[d.limite] || 0) + 1;
+  $("hi-resumen").textContent = noches
+    ? `${noches} ${noches === 1 ? "noche" : "noches"}: ` + Object.keys(cuenta).map(Number).sort((a, b) => a - b)
+      .map((L) => `${cuenta[L]} al ${L} %`).join(" · ") + "."
+    : "No hay decisiones en ese intervalo.";
+  $("hi-decisiones").innerHTML = h.decisiones.slice().reverse().map((d) => {
+    const dia = new Date(d.para_dia + "T12:00:00Z").toLocaleDateString("es-ES", {weekday: "short", day: "numeric", month: "short", year: "numeric"});
+    const q = d.pregunta;
+    const pregunta = q ? `<br><span class="tenue">Preguntó: «${escapar(q.texto)}» · ${q.estado === "respondida" ? "respuesta: " + (q.respuesta === "si" ? "sí" : "no") : q.estado}</span>` : "";
+    return `<li class="${d.dudosa ? "dudosa" : ""}"><span>Para el ${dia}</span><b class="hi-limite">${d.limite} %</b>
+      <span class="hi-exp">${escapar(d.explicacion)}${pregunta}</span></li>`;
+  }).join("");
+}
+
+$("b-historico").addEventListener("click", () => {
+  $("d-historico").showModal();
+  if (estado.instante) $("hi-hasta").max = $("hi-desde").max = diaMadrid(estado.instante);
+  intervaloRapido(7);
+});
+$("hi-cerrar").addEventListener("click", () => $("d-historico").close());
+$("hi-rapidos").addEventListener("click", (e) => {
+  const dias = e.target.dataset.dias;
+  if (dias !== undefined) intervaloRapido(Number(dias));
+});
+$("f-historico").addEventListener("submit", (e) => {
+  e.preventDefault();
+  for (const b of $("hi-rapidos").children) b.classList.remove("activo");
+  const desde = $("hi-desde").value, hasta = $("hi-hasta").value;
+  if (hasta < desde) { $("hi-estado").textContent = "La fecha final es anterior a la inicial."; return; }
+  const dia = (d) => new Date(Date.parse(d + "T00:00:00Z") + 86400e3).toISOString().slice(0, 10);
+  pedirHistorico(new Date(inicioDia(desde)).toISOString(), new Date(inicioDia(dia(hasta))).toISOString());
+});
+window.addEventListener("resize", pintarHistorico);
 
 // --- Ficha de un elemento de la maqueta -----------------------------------------------------------
 let maqueta = null;

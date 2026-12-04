@@ -128,6 +128,7 @@
             <span><i class="l-limite"></i>Límite</span>
             <span><i class="l-enchufe"></i>Enchufado</span>
           </div>
+          <button class="boton boton-pequeno" id="b-historico" title="Nivel, salud y decisiones de cualquier intervalo">Ver histórico</button>
         </div>
         <svg id="grafica" preserveAspectRatio="none"></svg>
       </article>
@@ -214,6 +215,55 @@
         <button class="boton boton-peligro" value="detener">Detener</button>
       </div>
     </form>
+  </dialog>
+
+  <!-- Histórico de cualquier intervalo del periodo simulado (REQ-0100, DEC-29) -->
+  <dialog id="d-historico" class="dialogo-ancho">
+    <div class="hi-cabecera">
+      <h2>Histórico</h2>
+      <button class="boton-icono" id="hi-cerrar" aria-label="Cerrar">
+        <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" fill="none"/></svg>
+      </button>
+    </div>
+    <div class="hi-controles">
+      <div class="segmentos" id="hi-rapidos">
+        <button data-dias="2">48 h</button>
+        <button data-dias="7">7 días</button>
+        <button data-dias="30">30 días</button>
+        <button data-dias="0">Todo</button>
+      </div>
+      <form class="hi-fechas" id="f-historico">
+        <label>Desde <input type="date" id="hi-desde" required></label>
+        <label>Hasta <input type="date" id="hi-hasta" required></label>
+        <button class="boton boton-pequeno boton-principal">Ver</button>
+      </form>
+    </div>
+    <p class="tenue pequeno" id="hi-estado"></p>
+    <section class="hi-bloque">
+      <div class="historico-cabecera">
+        <h3>Nivel de carga y límite aplicado</h3>
+        <div class="leyenda-historico">
+          <span><i class="l-banda"></i>Nivel (mínimo y máximo)</span>
+          <span><i class="l-limite"></i>Límite</span>
+        </div>
+      </div>
+      <svg id="hi-nivel" preserveAspectRatio="none"></svg>
+    </section>
+    <section class="hi-bloque">
+      <div class="historico-cabecera">
+        <h3>Salud de la batería</h3>
+        <div class="leyenda-historico">
+          <span><i class="l-nivel"></i>Estimada por el gemelo (intervalo del 90 %)</span>
+          <span><i class="l-movil"></i>Mostrada por el móvil</span>
+        </div>
+      </div>
+      <svg id="hi-salud" preserveAspectRatio="none"></svg>
+    </section>
+    <section class="hi-bloque">
+      <h3>Decisiones de cada noche</h3>
+      <p class="tenue pequeno" id="hi-resumen"></p>
+      <ul class="hi-decisiones" id="hi-decisiones"></ul>
+    </section>
   </dialog>
 
   <!-- Añadir evento -->

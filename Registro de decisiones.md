@@ -371,6 +371,25 @@ Cada decisión tiene un identificador DEC-nn, que se cita en el código y en los
 - **Afecta a.** GDB-DIS (DD-13 y pila tecnológica), GDB-CONOPS (figura OV-1, que nombra Node-RED Dashboard),
   `servicios/nodered`, `herramientas/panel_flujos.py`, `herramientas/gemelo.ps1` y el README.
 
+## DEC-29 · 04/12/2026 · Histórico de cualquier intervalo en el panel
+
+- **Decisión.** La gráfica de las últimas 48 h del panel tiene un botón «Ver histórico» que abre una ventana con el
+  nivel de carga, el límite aplicado, la salud y las decisiones de cualquier intervalo del periodo simulado: 48 h,
+  7 días, 30 días, todo el periodo o dos fechas a elegir. Node-RED pide los datos al histórico (InfluxDB) con una
+  sola consulta y devuelve el resultado solo a la conexión que lo pidió. Para que la gráfica no dependa de la
+  longitud del intervalo, el nivel se resume en unos 240 pasos (múltiplos de 15 min) con su mínimo y su máximo,
+  y de las recomendaciones solo se toma la decisión de cada noche, sin la previsión de las 18:00. La salud se
+  muestra como la estima el gemelo, con su intervalo del 90 %, y como la muestra el móvil. Lo pueden ver los tres
+  roles, ya que solo consulta datos.
+- **Motivo.** REQ-0100 pide el histórico del nivel, de la salud y de las decisiones para cualquier intervalo del
+  periodo simulado, y el panel solo mostraba las últimas 48 h del nivel. Los datos ya estaban en el histórico, por
+  lo que se aprovechan en lugar de cambiar el requisito.
+- **Alternativas descartadas.** Reducir REQ-0100 a las últimas 48 h, que dejaría sin uso el histórico de cara al
+  usuario; enviar todas las muestras del intervalo (unas 20 000 en el año), que hace lenta la ventana sin ganar
+  detalle en la gráfica; y una herramienta aparte como Grafana, que rompe el punto único de acceso (REQ-0410).
+- **Afecta a.** GDB-DIS (apartados 3.3, 3.8 y 6.1 y asignación de REQ-0100), `herramientas/panel_aplicacion.py`
+  y la aplicación del panel.
+
 ## Referencias
 
 Preger, Y., Barkholtz, H. M., Fresquez, A., Campbell, D. L., Juba, B. W., Romàn-Kustas, J., Ferreira, S. R. y
