@@ -493,6 +493,28 @@ Cada decisión tiene un identificador DEC-nn, que se cita en el código y en los
   del panel (histórico), `maqueta/maqueta.json`, GDB-REQ (REQ-0420), GDB-MOD (ficha de MOD-003) y el informe de
   pruebas.
 
+## DEC-35 · 06/12/2026 · Política de sostenimiento: incidencias en GitHub, versiones etiquetadas y revalidación periódica
+
+- **Decisión.** El sostenimiento del gemelo se organiza como recoge el plan de sostenimiento (GDB-SOS 1.0). Los
+  fallos y las mejoras se gestionan con las incidencias (Issues) del repositorio en GitHub, con dos plantillas
+  (`.github/ISSUE_TEMPLATE/`), una etiqueta de tipo (fallo, mejora, modelo o documentación) y otra de prioridad
+  (alta, media o baja), que asigna el administrador. Cada versión del gemelo se identifica con una etiqueta de git
+  (`v1.0`, `v1.1`…) y se documenta en `VERSIONES.md`, con sus cambios y las versiones de los modelos, de las imágenes
+  propias y de terceros. Las actualizaciones se prueban en desarrollo, se aprueban y se despliegan completas entre
+  las 09:00 y las 18:00, con una copia previa para volver atrás. Los modelos se revalidan con datos reales del
+  iPhone: MOD-001 cada semana, con la captura del uso diario, MOD-002 cada mes, con la salud y los ciclos, MOD-003
+  con cada versión de los otros dos, y todos cada 12 meses.
+- **Motivo.** El repositorio ya está en GitHub, por lo que sus incidencias no necesitan ningún servicio más y quedan
+  enlazadas con los cambios que las resuelven. La etiqueta de git y `VERSIONES.md` permiten saber qué versión está en
+  producción y volver a la anterior con su copia. La captura semanal es la acción de H-01 (DEC-22), y la salud de
+  Ajustes solo cambia de forma apreciable de un mes a otro.
+- **Alternativas descartadas.** Un gestor de incidencias propio dentro del panel, que habría que desarrollar y
+  mantener, y registrar las incidencias en un fichero del repositorio, sin estados ni avisos. Revalidar MOD-002 cada
+  semana, ya que la salud se muestra como un entero y apenas cambia en una semana.
+- **Coste.** Unos minutos a la semana del propietario (captura y horas de las actividades) y del administrador
+  (copia, revisión del registro y validación de MOD-001). Las etiquetas de prioridad se crean una vez en GitHub.
+- **Afecta a.** `VERSIONES.md`, `.github/ISSUE_TEMPLATE/` y el plan de sostenimiento (GDB-SOS).
+
 ## Referencias
 
 Preger, Y., Barkholtz, H. M., Fresquez, A., Campbell, D. L., Juba, B. W., Romàn-Kustas, J., Ferreira, S. R. y
