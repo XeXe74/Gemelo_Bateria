@@ -46,6 +46,17 @@ def test_conector_solo_reenvia_limites_admitidos(conector):
     assert conector.a.temas("activo/CHARGER1/orden")[-1]["limite"] == 85
 
 
+def test_conector_entrega_el_calendario_del_dia_siguiente(conector):
+    """REQ-0050: los eventos visibles llegan al gemelo tal como los publica el activo, con inicio, fin y actividad."""
+    eventos = [{"id": "EVT-20261123-01", "inicio": "2026-11-23T13:20:00.000Z", "fin": "2026-11-23T14:00:00.000Z",
+                "titulo": "Coche a clase", "actividad": "carplay"},
+               {"id": "EVT-20261123-02", "inicio": "2026-11-23T14:00:00.000Z", "fin": "2026-11-23T18:00:00.000Z",
+                "titulo": "Clase", "actividad": "clase_datos"}]
+    conector.calendario({"fecha": "2026-11-23", "version": 1, "instante": "2026-11-22T06:00:00.000Z", "eventos": eventos})
+    cuerpo = conector.g.temas(S.tema(S.EVENTS_TOMORROW))[-1]["body"]
+    assert cuerpo["v"] == eventos and cuerpo["k"] == S.K_OK
+
+
 # --- Servicio de modelos -------------------------------------------------------------------------
 @pytest.fixture
 def modelos(entorno, monkeypatch):
@@ -149,6 +160,22 @@ def test_salud_fuera_del_intervalo_pide_revalidar(modelos):
     assert modelos.fuera_intervalo == 0 and not modelos.aviso_mod002
 
 
+def test_aviso_de_sustitucion_60_dias_antes(modelos, monkeypatch):
+    """REQ-0180: con la llegada al 80 % a menos de 60 días, el operador recibe una vez el aviso de la tarea MNT-01."""
+    from datetime import datetime
+    t = datetime(2027, 9, 1, 12)
+    llegada = {"salud": 81.0, "inferior": 80.6, "superior": 81.4,
+               "llegada_umbral": {"limite": "observado", "fecha": "2027-10-31", "dias": {"mediana": 75}}}
+    monkeypatch.setattr(modelos, "estimacion", lambda _t: llegada)
+    modelos.observar_salud(81, t, "2027-09-01T10:00:00.000Z")
+    assert not [a for a in modelos.s.avisos if a.get("tarea") == "MNT-01"]
+    llegada["llegada_umbral"]["dias"]["mediana"] = 59
+    for dia in (2, 3):
+        modelos.observar_salud(81, t.replace(day=dia), f"2027-09-0{dia}T10:00:00.000Z")
+    mnt = [a for a in modelos.s.avisos if a.get("tarea") == "MNT-01"]
+    assert len(mnt) == 1 and mnt[0]["destino"] == "operador"
+
+
 # --- Servicio de decisión -----------------------------------------------------------------------------
 @pytest.fixture
 def decision(entorno, monkeypatch):
@@ -176,6 +203,26 @@ def test_decision_nocturna_con_los_modelos(decision, monkeypatch):
     assert [o["body"]["v"] for o in ordenes] == [80]
     rec = d.s.temas(S.tema(S.RECOMMENDATION))[-1]["body"]["v"]
     assert rec["tipo"] == "decision" and rec["limite"] == 80 and set(rec["probabilidades"]) == {"80", "85", "90", "95", "100"}
+
+
+def test_decision_publica_probabilidad_y_coste_de_cada_limite(decision, monkeypatch):
+    """REQ-0080: la recomendación lleva la probabilidad de incidente y el coste en puntos y en euros de los cinco límites."""
+    costes = {str(L): {"puntos": 0.01 * (L - 70), "euros": 0.0545 * (L - 70)} for L in (80, 85, 90, 95, 100)}
+
+    def api(metodo, ruta, cuerpo=None):
+        if ruta.endswith("prevision"):
+            return {"probabilidad": prob(0.001), "consumo": {"media": 60, "inferior": 40, "superior": 90},
+                    "version": "MOD-001", "enchufe": cuerpo["enchufe"] or "2026-11-21T00:15:00.000Z",
+                    "nivel_al_enchufar": cuerpo["nivel"], "eventos": []}
+        return costes if ruta.endswith("coste") else None
+    monkeypatch.setattr(decision, "consultar", api)
+    d = decision.Decisor()
+    for dormir, ts in ((0, "2026-11-20T23:00:00.000Z"), (1, "2026-11-20T23:15:00.000Z")):
+        for n, v in ((S.LEVEL, 40.0), (S.PLUGGED, 1), (S.SLEEP, dormir)):
+            d.recibir("", S.senal(n, v, ts=ts).encode())
+    rec = d.s.temas(S.tema(S.RECOMMENDATION))[-1]["body"]["v"]
+    assert set(rec["probabilidades"]) == set(rec["costes"]) == {"80", "85", "90", "95", "100"}
+    assert all({"puntos", "euros"} <= set(c) for c in rec["costes"].values())
 
 
 def test_sin_servicio_de_modelos_se_aplica_el_limite_por_defecto(decision, monkeypatch):

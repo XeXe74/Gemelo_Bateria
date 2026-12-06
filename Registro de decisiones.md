@@ -450,13 +450,13 @@ Cada decisión tiene un identificador DEC-nn, que se cita en el código y en los
   observaciones (varianza mínima de 0,25² / 9 en el logaritmo). Así, cada día nuevo pesa al menos una décima parte
   y el modelo recuerda, en la práctica, las 10 últimas observaciones de cada actividad. El modelo pasa a la versión
   MOD-001 v1.2 y la maqueta digital (`maqueta.json`), a la 1.5.
-- **Motivo.** En el escenario de cambio de rutina (DEC-32), la vigilancia del rango avisaba a los 8 días, pero el
+- **Motivo.** En el escenario de cambio de rutina (DEC-32), la vigilancia del rango avisaba en una semana, pero el
   modelo no llegaba a adaptarse en todo el año: con la actualización sin memoria, cada día nuevo pesa 1/n, por lo
   que tras 2 meses de clases un cambio apenas mueve la estimación. Al final del año estimaba 6,55 %/h en clase
   frente a 8,46 reales, y preveía 13 puntos menos de consumo los días de clase. Con la memoria, la estimación queda
   a menos del 20 % del nuevo consumo a los 59 días y el sesgo baja a −3,3 puntos.
 - **Coste.** En la evaluación de 12 meses sin cambios de rutina, el gemelo gana 8,5 meses en lugar de 8,9 (7,0 a
-  10,5), con los mismos incidentes (+0,5 al año), ya que las estimaciones varían algo más y el modelo de decisión
+  10,5), con los mismos incidentes (+0,5 al año, con la semilla de entonces), ya que las estimaciones varían algo más y el modelo de decisión
   es algo más prudente. La validación con las capturas reales no cambia (16,8 puntos frente a 16,7), porque usa los
   consumos iniciales. Al cambiar la versión, el servicio de modelos no carga el estado guardado de la versión
   anterior y empieza a aprender de nuevo.

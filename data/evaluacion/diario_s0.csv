@@ -1094,371 +1094,371 @@ fecha,dia_semana,nivel_al_levantarse,nivel_minimo,consumo_dia,recargas_emergenci
 2027-11-13,5,99.2,30.52,104.4,0,1,0,0,False,Salida,,81.2178,81,optimizada
 2027-11-14,6,99.36,61.56,46.8,0,0,0,0,False,"Salida corta, Café","Salida corta, Café",81.2075,81,optimizada
 2027-11-15,0,99.01,14.12,149.6,0,0,1,1,False,"Coche a clase, Clase, Coche de vuelta",,81.1972,81,optimizada
-2026-11-16,0,79.2,18.0,137.3,0,0,1,1,False,"Coche a clase, Clase, Coche de vuelta",,85.9907,86,gemelo
-2026-11-17,1,84.26,39.91,54.2,0,0,0,0,False,Gimnasio,,85.9857,86,gemelo
-2026-11-18,2,78.89,39.92,82.7,0,0,1,0,False,"Coche a clase, Clase, Coche de vuelta",,85.981,86,gemelo
-2026-11-19,3,79.37,31.95,57.7,0,0,0,0,False,Gimnasio,Gimnasio,85.9764,87,gemelo
-2026-11-20,4,78.81,9.81,135.9,1,0,1,0,False,"Coche a clase, Clase, Coche de vuelta",,85.9663,86,gemelo
-2026-11-21,5,79.44,12.55,110.1,0,1,0,0,False,Salida,Salida,85.9557,85,gemelo
-2026-11-22,6,79.3,29.18,60.0,0,0,0,0,False,"Café, Tomar algo / cena","Café, Tomar algo / cena",85.9509,85,gemelo
-2026-11-23,0,79.39,20.98,97.6,0,0,1,0,False,"Coche a clase, Clase, Coche de vuelta",,85.9429,86,gemelo
-2026-11-24,1,89.36,37.81,63.4,0,0,0,0,False,Gimnasio,Gimnasio,85.9368,86,gemelo
-2026-11-25,2,79.0,38.94,101.2,0,0,2,0,False,"Coche a clase, Clase, Coche de vuelta",,85.9308,86,gemelo
-2026-11-26,3,84.62,46.39,46.5,0,0,0,0,False,Gimnasio,Gimnasio,85.9225,86,gemelo
-2026-11-27,4,99.63,27.6,81.0,0,0,0,0,False,"Coche a clase, Clase, Coche de vuelta, Tomar algo / cena",,85.9129,86,gemelo
-2026-11-28,5,84.3,33.89,93.1,0,1,0,0,False,"Cine, Salida","Cine, Salida",85.9035,86,gemelo
-2026-11-29,6,79.48,39.69,50.3,0,0,0,0,False,Café,Café,85.8996,85,gemelo
-2026-11-30,0,79.04,18.09,131.3,0,1,1,1,False,"Coche a clase, Clase, Coche de vuelta",,85.8897,86,gemelo
-2026-12-01,1,89.68,38.32,62.6,0,0,0,0,False,Gimnasio,Gimnasio,85.8836,86,gemelo
-2026-12-02,2,79.27,32.37,103.1,0,0,1,0,False,"Coche a clase, Clase, Coche de vuelta, Café",Café,85.8758,86,gemelo
-2026-12-03,3,89.37,47.6,51.0,0,0,0,0,False,Gimnasio,Gimnasio,85.8666,86,gemelo
-2026-12-04,4,99.42,38.35,70.9,0,0,0,0,False,"Coche a clase, Clase, Coche de vuelta",,85.8551,86,gemelo
-2026-12-05,5,99.17,39.99,97.4,0,1,0,0,False,Salida,,85.8393,86,gemelo
-2026-12-06,6,84.22,53.82,40.4,0,0,0,0,False,,,85.8349,86,gemelo
-2026-12-07,0,79.43,17.25,129.9,0,0,1,1,False,"Coche a clase, Clase, Coche de vuelta",,85.8264,85,gemelo
-2026-12-08,1,84.33,30.1,65.4,0,0,0,0,False,Gimnasio,Gimnasio,85.8208,86,gemelo
-2026-12-09,2,79.58,48.84,56.7,0,0,1,0,False,"Coche a clase, Clase, Coche de vuelta",,85.8156,86,gemelo
-2026-12-10,3,84.26,34.55,60.6,0,0,0,0,False,Gimnasio,Gimnasio,85.8068,86,gemelo
-2026-12-11,4,99.36,9.16,105.7,0,0,0,0,False,"Coche a clase, Clase, Coche de vuelta",,85.7927,86,gemelo
-2026-12-12,5,84.59,37.92,83.8,0,1,0,0,False,Salida,Salida,85.7837,86,gemelo
-2026-12-13,6,79.07,40.33,50.4,0,0,0,0,False,,,85.7799,86,gemelo
-2026-12-14,0,79.41,19.15,95.4,0,0,1,0,False,"Coche a clase, Clase, Coche de vuelta",,85.7725,86,gemelo
-2026-12-15,1,84.68,46.11,47.7,0,0,0,0,False,Gimnasio,Gimnasio,85.7678,86,gemelo
-2026-12-16,2,79.85,45.49,75.6,0,0,1,0,False,"Coche a clase, Clase, Coche de vuelta",,85.7633,86,gemelo
-2026-12-17,3,78.75,18.03,75.0,0,0,0,0,False,Gimnasio,Gimnasio,85.7537,85,gemelo
-2026-12-18,4,99.52,14.43,98.7,0,0,0,0,False,"Coche a clase, Clase, Coche de vuelta",,85.739,85,gemelo
-2026-12-19,5,99.52,32.51,104.6,0,1,0,0,False,Salida,,85.7237,86,gemelo
-2026-12-20,6,79.14,42.71,49.4,0,0,0,0,False,,,85.72,85,gemelo
-2026-12-21,0,79.65,40.44,73.7,0,0,1,0,False,"Coche a clase, Clase, Coche de vuelta, Café",Café,85.714,85,gemelo
-2026-12-22,1,84.43,39.68,54.5,0,0,0,0,False,Gimnasio,Gimnasio,85.709,86,gemelo
-2026-12-23,2,79.46,44.31,71.5,0,0,1,0,False,"Coche a clase, Clase, Coche de vuelta",,85.7044,86,gemelo
-2026-12-24,3,79.34,28.15,62.7,0,0,0,0,False,Gimnasio,Gimnasio,85.696,85,gemelo
-2026-12-25,4,99.37,29.95,78.3,0,0,0,0,False,"Coche a clase, Clase, Coche de vuelta, Tomar algo / cena",,85.684,85,gemelo
-2026-12-26,5,99.56,42.81,91.1,0,1,0,0,False,Salida,,85.6699,86,gemelo
-2026-12-27,6,79.26,36.87,53.1,0,0,0,0,False,Café,Café,85.6657,86,gemelo
-2026-12-28,0,79.41,18.01,121.6,0,0,1,1,False,"Coche a clase, Clase, Coche de vuelta",,85.6585,85,gemelo
-2026-12-29,1,79.78,33.42,58.2,0,0,0,0,False,Gimnasio,,85.654,86,gemelo
-2026-12-30,2,79.36,42.22,78.1,0,0,1,0,False,"Coche a clase, Clase, Coche de vuelta",,85.6494,86,gemelo
-2026-12-31,3,79.56,26.0,64.2,0,0,0,0,False,Gimnasio,Gimnasio,85.6446,85,gemelo
-2027-01-01,4,79.33,21.92,89.9,0,0,1,0,False,"Coche a clase, Clase, Coche de vuelta, Tomar algo / cena",Tomar algo / cena,85.6353,86,gemelo
-2027-01-02,5,99.14,39.56,94.9,0,1,0,0,False,Salida,,85.6212,86,gemelo
-2027-01-03,6,79.39,47.72,41.1,0,0,0,0,False,,,85.6177,86,gemelo
-2027-01-04,0,79.52,27.59,81.7,0,0,1,0,False,"Coche a clase, Clase, Coche de vuelta",,85.6121,86,gemelo
-2027-01-05,1,79.16,24.18,67.1,0,0,0,0,False,"Gimnasio, Café",Café,85.607,86,gemelo
-2027-01-06,2,78.86,39.08,83.2,0,0,1,0,False,"Coche a clase, Clase, Coche de vuelta",,85.6024,86,gemelo
-2027-01-07,3,79.32,28.53,61.5,0,0,0,0,False,Gimnasio,Gimnasio,85.5976,86,gemelo
-2027-01-08,4,79.3,10.87,122.1,0,0,1,0,False,"Coche a clase, Clase, Coche de vuelta",,85.5882,86,gemelo
-2027-01-09,5,79.2,4.14,129.8,1,2,0,0,True,"Cine, Día fuera, Salida","Día fuera, Salida",85.5739,86,gemelo
-2027-01-10,6,79.33,48.63,40.0,0,0,0,0,False,,,85.5704,86,gemelo
-2027-01-11,0,78.92,19.08,134.4,0,0,1,1,False,"Coche a clase, Clase, Coche de vuelta, Café",Café,85.5623,85,gemelo
-2027-01-12,1,79.4,9.98,89.6,1,0,0,0,False,"Gimnasio, Café","Gimnasio, Café",85.553,86,gemelo
-2027-01-13,2,79.28,44.75,69.5,0,0,1,0,False,"Coche a clase, Clase, Coche de vuelta",,85.5485,86,gemelo
-2027-01-14,3,79.2,26.61,62.4,0,0,0,0,False,"Gimnasio, Café","Gimnasio, Café",85.5436,86,gemelo
-2027-01-15,4,79.42,27.93,82.6,0,0,1,0,False,"Coche a clase, Clase, Coche de vuelta, Café",Café,85.5347,86,gemelo
-2027-01-16,5,99.04,28.69,110.8,0,1,0,0,False,Salida,,85.5209,86,gemelo
-2027-01-17,6,79.18,46.58,43.6,0,0,0,0,False,,,85.5174,86,gemelo
-2027-01-18,0,79.12,18.03,136.3,0,1,1,1,False,"Coche a clase, Clase, Coche de vuelta",,85.5086,85,gemelo
-2027-01-19,1,84.18,30.55,66.1,0,0,0,0,False,Gimnasio,Gimnasio,85.503,85,gemelo
-2027-01-20,2,79.07,30.82,103.8,0,0,1,0,False,"Coche a clase, Clase, Coche de vuelta",,85.4974,86,gemelo
-2027-01-21,3,79.46,34.68,53.9,0,0,0,0,False,Gimnasio,,85.4896,86,gemelo
-2027-01-22,4,99.31,17.12,95.1,0,0,0,0,False,"Coche a clase, Clase, Coche de vuelta, Café",Café,85.4757,85,gemelo
-2027-01-23,5,98.81,8.94,132.8,1,1,0,0,False,Salida,,85.4569,85,gemelo
-2027-01-24,6,79.25,46.32,44.1,0,0,0,0,False,Salida corta,Salida corta,85.4534,85,gemelo
-2027-01-25,0,79.15,17.89,152.0,0,1,1,1,False,"Coche a clase, Clase, Coche de vuelta",,85.4454,86,gemelo
-2027-01-26,1,79.11,19.56,72.7,0,0,0,0,False,"Café, Gimnasio","Café, Gimnasio",85.4397,86,gemelo
-2027-01-27,2,79.46,44.26,74.3,0,0,1,0,False,"Coche a clase, Clase, Coche de vuelta",,85.4313,86,gemelo
-2027-01-28,3,98.74,21.25,91.9,0,0,0,0,False,"Gimnasio, Café",,85.4222,86,gemelo
-2027-01-29,4,79.2,23.37,65.3,0,0,0,0,False,"Coche a clase, Clase, Coche de vuelta, Cine",,85.417,85,gemelo
-2027-01-30,5,78.85,7.54,128.5,1,1,0,0,False,Salida,Salida,85.4043,85,gemelo
-2027-01-31,6,79.5,45.99,42.4,0,0,0,0,False,,,85.4008,85,gemelo
-2027-02-01,0,79.47,18.0,118.5,0,1,1,1,False,"Coche a clase, Clase, Coche de vuelta",,85.3918,85,gemelo
-2027-02-02,1,84.13,31.07,65.0,0,0,0,0,False,Gimnasio,Gimnasio,85.3862,86,gemelo
-2027-02-03,2,79.31,33.99,98.5,0,0,1,0,False,"Coche a clase, Clase, Coche de vuelta, Café",Café,85.3798,85,gemelo
-2027-02-04,3,83.79,25.96,70.2,0,0,0,0,False,Gimnasio,Gimnasio,85.3704,86,gemelo
-2027-02-05,4,99.42,27.39,81.5,0,0,0,0,False,"Coche a clase, Clase, Coche de vuelta, Café",Café,85.3581,85,gemelo
-2027-02-06,5,99.47,40.78,88.7,0,1,0,0,False,"Cine, Salida",,85.3437,86,gemelo
-2027-02-07,6,79.14,36.83,53.1,0,0,0,0,False,Salida corta,,85.3398,86,gemelo
-2027-02-08,0,79.01,14.23,160.6,0,0,1,1,False,"Coche a clase, Clase, Coche de vuelta, Café",Café,85.3296,86,gemelo
-2027-02-09,1,84.41,37.75,57.8,0,0,0,0,False,Gimnasio,Gimnasio,85.3245,85,gemelo
-2027-02-10,2,78.8,37.63,111.6,0,0,2,0,False,"Coche a clase, Clase, Coche de vuelta",,85.3191,85,gemelo
-2027-02-11,3,79.29,26.4,62.4,0,0,0,0,False,"Gimnasio, Café",Café,85.3143,86,gemelo
-2027-02-12,4,79.43,25.63,62.7,0,0,0,0,False,"Coche a clase, Clase, Coche de vuelta",,85.3094,85,gemelo
-2027-02-13,5,79.36,29.21,86.9,0,1,0,0,False,"Cine, Salida","Cine, Salida",85.3025,85,gemelo
-2027-02-14,6,79.29,35.02,56.3,0,0,0,0,False,Salida corta,,85.2984,85,gemelo
-2027-02-15,0,79.26,19.8,102.7,0,0,1,1,False,"Coche a clase, Clase, Coche de vuelta",,85.2919,85,gemelo
-2027-02-16,1,79.27,23.68,68.6,0,0,0,0,False,Gimnasio,Gimnasio,85.2868,86,gemelo
-2027-02-17,2,78.97,37.26,88.8,0,0,1,0,False,"Coche a clase, Clase, Coche de vuelta, Café",Café,85.2818,86,gemelo
-2027-02-18,3,79.38,25.06,65.6,0,0,0,0,False,Gimnasio,Gimnasio,85.2769,85,gemelo
-2027-02-19,4,79.11,29.36,83.4,0,0,1,0,False,"Coche a clase, Clase, Coche de vuelta",,85.2682,86,gemelo
-2027-02-20,5,99.09,8.47,164.8,1,1,0,0,False,"Día fuera, Salida",,85.2501,85,gemelo
-2027-02-21,6,79.38,44.36,45.5,0,0,0,0,False,,,85.2465,85,gemelo
-2027-02-22,0,78.9,16.32,153.0,0,1,1,1,False,"Coche a clase, Clase, Coche de vuelta",,85.2377,86,gemelo
-2027-02-23,1,79.16,29.95,63.7,0,0,0,0,False,Gimnasio,,85.233,85,gemelo
-2027-02-24,2,79.26,47.04,65.7,0,0,1,0,False,"Coche a clase, Clase, Coche de vuelta",,85.2274,85,gemelo
-2027-02-25,3,84.01,32.27,63.3,0,0,0,0,False,Gimnasio,Gimnasio,85.2185,85,gemelo
-2027-02-26,4,99.34,17.72,93.8,0,0,0,0,False,"Coche a clase, Clase, Coche de vuelta",,85.2075,86,gemelo
-2027-02-27,5,84.02,0.0,143.4,1,1,0,0,True,Salida,Salida,85.1896,85,gemelo
-2027-02-28,6,79.17,17.04,73.5,0,0,0,0,False,"Café, Tomar algo / cena","Café, Tomar algo / cena",85.1832,85,gemelo
-2027-03-01,0,79.39,19.37,120.6,0,1,1,1,False,"Coche a clase, Clase, Coche de vuelta",,85.1721,85,gemelo
-2027-03-02,1,99.55,59.53,47.6,0,0,0,0,False,"Café, Gimnasio",,85.165,85,gemelo
-2027-03-03,2,79.41,41.66,72.0,0,0,1,0,False,"Coche a clase, Clase, Coche de vuelta",,85.1591,85,gemelo
-2027-03-04,3,84.28,38.77,55.3,0,0,0,0,False,Gimnasio,Gimnasio,85.1506,85,gemelo
-2027-03-05,4,99.65,40.0,69.5,0,0,0,0,False,"Coche a clase, Clase, Coche de vuelta",,85.1393,85,gemelo
-2027-03-06,5,99.57,33.54,101.4,0,1,0,0,False,"Cine, Salida",,85.125,85,gemelo
-2027-03-07,6,79.36,31.57,56.9,0,0,0,0,False,"Salida corta, Tomar algo / cena","Salida corta, Tomar algo / cena",85.1206,85,gemelo
-2027-03-08,0,79.54,24.37,91.2,0,0,1,0,False,"Coche a clase, Clase, Coche de vuelta",,85.1139,85,gemelo
-2027-03-09,1,83.92,34.32,61.1,0,0,0,0,False,Gimnasio,Gimnasio,85.1085,85,gemelo
-2027-03-10,2,79.18,40.02,78.7,0,0,1,0,False,"Coche a clase, Clase, Coche de vuelta, Café",Café,85.1037,85,gemelo
-2027-03-11,3,79.32,33.55,55.8,0,0,0,0,False,Gimnasio,Gimnasio,85.0958,86,gemelo
-2027-03-12,4,99.4,17.64,95.1,0,0,0,0,False,"Coche a clase, Clase, Coche de vuelta, Tomar algo / cena",,85.0821,85,gemelo
-2027-03-13,5,99.45,35.54,98.2,0,1,0,0,False,Salida,,85.0672,85,gemelo
-2027-03-14,6,79.26,37.54,54.8,0,0,0,0,False,,,85.0633,85,gemelo
-2027-03-15,0,79.11,17.84,131.3,0,1,1,1,False,"Coche a clase, Clase, Coche de vuelta",,85.0552,85,gemelo
-2027-03-16,1,79.26,36.88,51.9,0,0,0,0,False,Gimnasio,,85.051,85,gemelo
-2027-03-17,2,79.53,47.13,71.8,0,0,1,0,False,"Coche a clase, Clase, Coche de vuelta, Café",Café,85.046,85,gemelo
-2027-03-18,3,79.39,34.28,55.4,0,0,0,0,False,Gimnasio,Gimnasio,85.0418,85,gemelo
-2027-03-19,4,79.34,5.54,88.5,1,0,0,0,False,"Coche a clase, Clase, Coche de vuelta, Café, Tomar algo / cena","Café, Tomar algo / cena",85.0272,85,gemelo
-2027-03-20,5,99.23,41.24,94.4,0,1,0,0,False,Salida,,85.0132,86,gemelo
-2027-03-21,6,79.53,49.06,39.2,0,0,0,0,False,Salida corta,Salida corta,85.0098,86,gemelo
-2027-03-22,0,79.19,20.18,95.0,0,0,1,0,False,"Coche a clase, Clase, Coche de vuelta",,85.0035,85,gemelo
-2027-03-23,1,79.13,36.55,52.9,0,0,0,0,False,Gimnasio,,84.9993,85,gemelo
-2027-03-24,2,79.06,37.68,90.8,0,0,1,0,False,"Coche a clase, Clase, Coche de vuelta, Café",,84.9941,85,gemelo
-2027-03-25,3,79.5,40.73,46.5,0,0,0,0,False,Gimnasio,,84.9903,85,gemelo
-2027-03-26,4,79.3,30.94,79.8,0,0,1,0,False,"Coche a clase, Clase, Coche de vuelta",,84.9816,84,gemelo
-2027-03-27,5,99.43,27.79,122.7,0,1,0,0,False,"Día fuera, Salida, Cine",Cine,84.9696,85,gemelo
-2027-03-28,6,79.13,47.63,41.2,0,0,0,0,False,,,84.966,85,gemelo
-2027-03-29,0,79.22,15.9,142.0,0,0,1,1,False,"Coche a clase, Clase, Coche de vuelta",,84.9577,85,gemelo
-2027-03-30,1,79.18,30.5,60.1,0,0,0,0,False,Gimnasio,,84.953,85,gemelo
-2027-03-31,2,78.84,29.91,99.5,0,0,1,0,False,"Coche a clase, Clase, Coche de vuelta",,84.9473,85,gemelo
-2027-04-01,3,79.39,30.95,59.7,0,0,0,0,False,Gimnasio,Gimnasio,84.9428,85,gemelo
-2027-04-02,4,79.47,30.52,82.1,0,0,1,0,False,"Coche a clase, Clase, Coche de vuelta",,84.9341,85,gemelo
-2027-04-03,5,99.09,22.45,120.3,0,1,0,0,False,Salida,,84.919,85,gemelo
-2027-04-04,6,78.75,8.86,91.7,1,0,0,0,False,"Tomar algo / cena, Salida corta, Café","Salida corta, Café",84.909,85,gemelo
-2027-04-05,0,79.53,19.24,103.6,0,0,1,0,False,"Coche a clase, Clase, Coche de vuelta, Café",,84.9018,85,gemelo
-2027-04-06,1,79.24,28.75,60.8,0,0,0,0,False,"Gimnasio, Café",Café,84.8969,85,gemelo
-2027-04-07,2,79.37,48.38,66.4,0,0,1,0,False,"Coche a clase, Clase, Coche de vuelta",,84.8921,84,gemelo
-2027-04-08,3,79.06,20.16,70.0,0,0,0,0,False,"Gimnasio, Café",Café,84.8831,85,gemelo
-2027-04-09,4,99.78,29.3,82.2,0,0,0,0,False,"Coche a clase, Clase, Coche de vuelta",,84.8709,85,gemelo
-2027-04-10,5,99.65,45.79,84.9,0,1,0,0,False,Salida,,84.8565,85,gemelo
-2027-04-11,6,79.31,33.42,58.7,0,0,0,0,False,Café,Café,84.852,85,gemelo
-2027-04-12,0,79.54,18.36,131.3,0,0,1,1,False,"Coche a clase, Clase, Coche de vuelta",,84.8448,85,gemelo
-2027-04-13,1,79.01,37.4,52.7,0,0,0,0,False,Gimnasio,,84.8406,85,gemelo
-2027-04-14,2,79.27,49.26,62.4,0,0,1,0,False,"Coche a clase, Clase, Coche de vuelta",,84.8359,85,gemelo
-2027-04-15,3,79.38,23.24,67.5,0,0,0,0,False,"Gimnasio, Café",Café,84.8272,85,gemelo
-2027-04-16,4,99.45,12.56,96.6,0,0,0,0,False,"Coche a clase, Clase, Coche de vuelta, Tomar algo / cena, Café",Café,84.8151,85,gemelo
-2027-04-17,5,79.34,11.43,121.2,0,1,0,0,False,Salida,Salida,84.8038,85,gemelo
-2027-04-18,6,79.35,33.74,59.3,0,0,0,0,False,Salida corta,Salida corta,84.7995,85,gemelo
-2027-04-19,0,79.23,19.47,114.4,0,0,1,1,False,"Coche a clase, Clase, Coche de vuelta",,84.7928,85,gemelo
-2027-04-20,1,79.24,34.22,53.4,0,0,0,0,False,"Gimnasio, Café",Café,84.7883,85,gemelo
-2027-04-21,2,79.57,46.64,72.1,0,0,1,0,False,"Coche a clase, Clase, Coche de vuelta, Café",Café,84.7833,85,gemelo
-2027-04-22,3,79.26,45.54,41.1,0,0,0,0,False,Gimnasio,Gimnasio,84.776,85,gemelo
-2027-04-23,4,99.31,35.74,73.6,0,0,0,0,False,"Coche a clase, Clase, Coche de vuelta",,84.7643,85,gemelo
-2027-04-24,5,99.6,31.31,102.8,0,1,0,0,False,Salida,,84.7492,85,gemelo
-2027-04-25,6,79.15,39.27,52.9,0,0,0,0,False,"Cine, Salida corta",Salida corta,84.7454,85,gemelo
-2027-04-26,0,78.98,18.29,121.1,0,0,1,1,False,"Coche a clase, Clase, Coche de vuelta",,84.7383,85,gemelo
-2027-04-27,1,79.3,40.33,50.3,0,0,0,0,False,Gimnasio,,84.7343,85,gemelo
-2027-04-28,2,79.48,46.02,60.4,0,0,1,0,False,"Coche a clase, Clase, Coche de vuelta",,84.7299,84,gemelo
-2027-04-29,3,78.69,22.01,71.4,0,0,0,0,False,Gimnasio,,84.7211,84,gemelo
-2027-04-30,4,99.25,37.16,71.4,0,0,0,0,False,"Coche a clase, Clase, Coche de vuelta",,84.7093,85,gemelo
-2027-05-01,5,99.77,43.68,83.5,0,1,0,0,False,Salida,,84.6947,85,gemelo
-2027-05-02,6,79.33,44.64,44.1,0,0,0,0,False,Salida corta,Salida corta,84.691,85,gemelo
-2027-05-03,0,79.42,27.12,83.6,0,0,1,0,False,"Coche a clase, Clase, Coche de vuelta",,84.6853,84,gemelo
-2027-05-04,1,79.15,32.01,60.8,0,0,0,0,False,Gimnasio,,84.6806,85,gemelo
-2027-05-05,2,79.39,44.02,68.9,0,0,1,0,False,"Coche a clase, Clase, Coche de vuelta",,84.6757,85,gemelo
-2027-05-06,3,79.22,28.45,60.2,0,0,0,0,False,Gimnasio,Gimnasio,84.6682,85,gemelo
-2027-05-07,4,94.53,27.24,93.2,0,0,1,0,False,"Coche a clase, Clase, Coche de vuelta, Cine",Cine,84.6563,85,gemelo
-2027-05-08,5,99.55,36.69,96.9,0,1,0,0,False,Salida,,84.641,84,gemelo
-2027-05-09,6,79.16,35.08,55.2,0,0,0,0,False,"Café, Salida corta",Salida corta,84.6367,84,gemelo
-2027-05-10,0,79.2,19.67,163.6,0,1,1,1,False,"Coche a clase, Clase, Coche de vuelta",,84.6276,84,gemelo
-2027-05-11,1,79.65,26.7,62.1,0,0,0,0,False,"Gimnasio, Café","Gimnasio, Café",84.6225,84,gemelo
-2027-05-12,2,79.3,40.99,82.9,0,0,1,0,False,"Coche a clase, Clase, Coche de vuelta, Café",,84.6175,85,gemelo
-2027-05-13,3,79.47,34.45,54.6,0,0,0,0,False,Gimnasio,,84.6095,85,gemelo
-2027-05-14,4,99.58,26.07,82.8,0,0,0,0,False,"Coche a clase, Clase, Coche de vuelta, Tomar algo / cena",,84.6004,84,gemelo
-2027-05-15,5,79.55,30.07,93.0,0,1,0,0,False,Salida,Salida,84.5931,84,gemelo
-2027-05-16,6,79.31,25.11,66.8,0,0,0,0,False,"Salida corta, Café","Salida corta, Café",84.588,84,gemelo
-2027-05-17,0,78.84,19.72,155.5,0,1,1,1,False,"Coche a clase, Clase, Coche de vuelta",,84.58,85,gemelo
-2027-05-18,1,79.87,31.58,57.8,0,0,0,0,False,"Café, Gimnasio","Café, Gimnasio",84.5752,85,gemelo
-2027-05-19,2,79.15,23.02,114.0,0,0,1,0,False,"Coche a clase, Clase, Coche de vuelta, Café",Café,84.5684,85,gemelo
-2027-05-20,3,79.07,21.86,70.3,0,0,0,0,False,Gimnasio,Gimnasio,84.5631,85,gemelo
-2027-05-21,4,79.39,8.87,99.4,1,0,1,0,False,"Coche a clase, Clase, Coche de vuelta, Café, Tomar algo / cena","Café, Tomar algo / cena",84.5492,84,gemelo
-2027-05-22,5,99.48,44.6,85.1,0,1,0,0,False,Salida,,84.5345,85,gemelo
-2027-05-23,6,79.53,49.37,39.6,0,0,0,0,False,"Salida corta, Cine","Salida corta, Cine",84.5309,84,gemelo
-2027-05-24,0,79.64,19.74,119.2,0,0,1,1,False,"Coche a clase, Clase, Coche de vuelta, Café",Café,84.5237,85,gemelo
-2027-05-25,1,79.15,26.75,63.9,0,0,0,0,False,"Gimnasio, Café",Café,84.5186,85,gemelo
-2027-05-26,2,79.34,39.37,104.9,0,0,2,0,False,"Coche a clase, Clase, Coche de vuelta",,84.5132,85,gemelo
-2027-05-27,3,79.4,41.33,46.1,0,0,0,0,False,Gimnasio,Gimnasio,84.5092,84,gemelo
-2027-05-28,4,79.33,31.25,80.0,0,0,1,0,False,"Coche a clase, Clase, Coche de vuelta, Cine",,84.5005,85,gemelo
-2027-05-29,5,99.6,28.06,99.4,0,1,0,0,False,"Cine, Salida",,84.4866,85,gemelo
-2027-05-30,6,79.05,39.67,52.4,0,0,0,0,False,"Salida corta, Cine","Salida corta, Cine",84.4826,85,gemelo
-2027-05-31,0,79.41,17.4,113.5,0,0,1,1,False,"Coche a clase, Clase, Coche de vuelta",,84.4751,84,gemelo
-2027-06-01,1,79.59,33.66,56.2,0,0,0,0,False,Gimnasio,,84.4704,85,gemelo
-2027-06-02,2,79.53,36.52,88.6,0,0,1,0,False,"Coche a clase, Clase, Coche de vuelta, Café",,84.4651,85,gemelo
-2027-06-03,3,79.31,27.02,61.2,0,0,0,0,False,"Gimnasio, Café",Café,84.46,84,gemelo
-2027-06-04,4,79.68,28.82,87.5,0,0,1,0,False,"Coche a clase, Clase, Coche de vuelta",,84.4508,85,gemelo
-2027-06-05,5,98.84,0.0,111.0,1,0,0,0,True,"Cine, Salida",,84.4336,84,gemelo
-2027-06-06,6,79.41,47.57,41.7,0,0,0,0,False,Salida corta,Salida corta,84.4299,84,gemelo
-2027-06-07,0,79.16,18.61,131.6,0,0,1,1,False,"Coche a clase, Clase, Coche de vuelta, Café",Café,84.4214,85,gemelo
-2027-06-08,1,79.27,33.8,56.7,0,0,0,0,False,Gimnasio,Gimnasio,84.4167,85,gemelo
-2027-06-09,2,79.44,38.58,88.5,0,0,1,0,False,"Coche a clase, Clase, Coche de vuelta, Café",Café,84.411,85,gemelo
-2027-06-10,3,79.32,27.99,62.3,0,0,0,0,False,Gimnasio,,84.406,84,gemelo
-2027-06-11,4,78.87,29.8,92.9,0,0,1,0,False,"Coche a clase, Clase, Coche de vuelta, Cine",,84.3967,84,gemelo
-2027-06-12,5,99.37,35.11,101.4,0,1,0,0,False,Salida,,84.3811,84,gemelo
-2027-06-13,6,79.36,43.44,46.7,0,0,0,0,False,Salida corta,Salida corta,84.3772,84,gemelo
-2027-06-14,0,79.1,18.55,133.0,0,0,1,1,False,"Coche a clase, Clase, Coche de vuelta",,84.3697,84,gemelo
-2027-06-15,1,78.79,9.25,84.5,1,0,0,0,False,"Gimnasio, Café",Café,84.36,84,gemelo
-2027-06-16,2,79.41,26.68,102.4,0,0,1,0,False,"Coche a clase, Clase, Coche de vuelta, Café",Café,84.3528,84,gemelo
-2027-06-17,3,84.16,37.33,58.2,0,0,0,0,False,Gimnasio,,84.3474,85,gemelo
-2027-06-18,4,78.68,17.57,115.9,0,0,1,0,False,"Coche a clase, Clase, Coche de vuelta",,84.3367,85,gemelo
-2027-06-19,5,99.36,36.07,101.1,0,1,0,0,False,Salida,,84.3218,84,gemelo
-2027-06-20,6,79.2,36.61,55.0,0,0,0,0,False,Salida corta,Salida corta,84.3175,84,gemelo
-2027-06-21,0,79.41,16.74,112.9,0,0,1,1,False,"Coche a clase, Clase, Coche de vuelta",,84.3095,84,gemelo
-2027-06-22,1,79.51,35.22,54.3,0,0,0,0,False,Gimnasio,,84.3049,84,gemelo
-2027-06-23,2,79.35,29.19,101.2,0,0,1,0,False,"Coche a clase, Clase, Coche de vuelta, Café",Café,84.2978,84,gemelo
-2027-06-24,3,84.58,32.72,60.3,0,0,0,0,False,"Gimnasio, Café","Gimnasio, Café",84.2919,84,gemelo
-2027-06-25,4,79.52,29.94,72.8,0,0,1,0,False,"Coche a clase, Clase, Coche de vuelta",,84.283,84,gemelo
-2027-06-26,5,99.29,21.18,114.2,0,1,0,0,False,Salida,,84.2669,84,gemelo
-2027-06-27,6,79.31,35.58,56.5,0,0,0,0,False,Salida corta,Salida corta,84.2625,84,gemelo
-2027-06-28,0,79.48,17.61,100.1,0,0,1,0,False,"Coche a clase, Clase, Coche de vuelta, Café",Café,84.2546,84,gemelo
-2027-06-29,1,79.37,40.24,49.8,0,0,0,0,False,Gimnasio,Gimnasio,84.2503,84,gemelo
-2027-06-30,2,79.19,41.32,85.1,0,0,1,0,False,"Coche a clase, Clase, Coche de vuelta",,84.2453,84,gemelo
-2027-07-01,3,79.47,37.82,49.6,0,0,0,0,False,"Gimnasio, Café",Café,84.2407,84,gemelo
-2027-07-02,4,79.2,19.57,97.6,0,0,1,0,False,"Coche a clase, Clase, Coche de vuelta",,84.2309,84,gemelo
-2027-07-03,5,99.46,14.4,146.7,0,1,0,0,False,"Día fuera, Salida",,84.2143,84,gemelo
-2027-07-04,6,79.4,28.7,63.5,0,0,0,0,False,Salida corta,Salida corta,84.2095,84,gemelo
-2027-07-05,0,79.41,18.63,122.1,0,0,1,1,False,"Coche a clase, Clase, Coche de vuelta",,84.2021,84,gemelo
-2027-07-06,1,78.95,29.76,62.5,0,0,0,0,False,Gimnasio,,84.197,84,gemelo
-2027-07-07,2,79.32,48.31,66.2,0,0,1,0,False,"Coche a clase, Clase, Coche de vuelta",,84.1921,84,gemelo
-2027-07-08,3,79.22,22.75,68.0,0,0,0,0,False,"Gimnasio, Café",Café,84.1831,84,gemelo
-2027-07-09,4,99.25,35.59,72.9,0,0,0,0,False,"Coche a clase, Clase, Coche de vuelta",,84.171,84,gemelo
-2027-07-10,5,99.31,32.27,102.2,0,1,0,0,False,Salida,,84.155,84,gemelo
-2027-07-11,6,79.57,48.06,39.3,0,0,0,0,False,Salida corta,,84.1512,84,gemelo
-2027-07-12,0,79.43,25.84,78.3,0,0,1,0,False,"Coche a clase, Clase, Coche de vuelta",,84.145,84,gemelo
-2027-07-13,1,79.19,33.17,58.2,0,0,0,0,False,Gimnasio,Gimnasio,84.1401,84,gemelo
-2027-07-14,2,79.22,35.72,107.1,0,0,2,0,False,"Coche a clase, Clase, Coche de vuelta",,84.1343,84,gemelo
-2027-07-15,3,79.47,38.03,51.6,0,0,0,0,False,Gimnasio,,84.1263,84,gemelo
-2027-07-16,4,99.18,21.22,89.8,0,0,0,0,False,"Coche a clase, Clase, Coche de vuelta, Tomar algo / cena",,84.113,84,gemelo
-2027-07-17,5,99.32,23.0,117.7,0,1,0,0,False,Salida,,84.0974,84,gemelo
-2027-07-18,6,79.91,32.67,56.7,0,0,0,0,False,"Salida corta, Tomar algo / cena","Salida corta, Tomar algo / cena",84.0926,84,gemelo
-2027-07-19,0,79.17,17.19,105.3,0,0,1,1,False,"Coche a clase, Clase, Coche de vuelta",,84.0848,84,gemelo
-2027-07-20,1,79.38,39.65,47.5,0,0,0,0,False,Gimnasio,Gimnasio,84.0806,84,gemelo
-2027-07-21,2,79.57,43.18,69.8,0,0,1,0,False,"Coche a clase, Clase, Coche de vuelta",,84.0753,84,gemelo
-2027-07-22,3,79.27,28.31,63.5,0,0,0,0,False,Gimnasio,,84.0703,84,gemelo
-2027-07-23,4,79.54,20.31,69.6,0,0,0,0,False,"Coche a clase, Clase, Coche de vuelta",,84.0644,84,gemelo
-2027-07-24,5,79.12,12.74,113.1,0,1,0,0,False,Salida,Salida,84.0535,84,gemelo
-2027-07-25,6,79.2,46.14,44.0,0,0,0,0,False,,,84.0496,84,gemelo
-2027-07-26,0,79.24,25.06,90.8,0,0,1,0,False,"Coche a clase, Clase, Coche de vuelta",,84.0434,84,gemelo
-2027-07-27,1,79.25,19.21,70.9,0,0,0,0,False,"Café, Gimnasio","Café, Gimnasio",84.0373,84,gemelo
-2027-07-28,2,79.34,29.77,96.8,0,0,1,0,False,"Coche a clase, Clase, Coche de vuelta, Café",Café,84.0313,83,gemelo
-2027-07-29,3,79.38,41.8,45.7,0,0,0,0,False,Gimnasio,Gimnasio,84.0236,84,gemelo
-2027-07-30,4,99.09,22.19,88.2,0,0,0,0,False,"Coche a clase, Clase, Coche de vuelta",,84.0106,84,gemelo
-2027-07-31,5,99.28,11.77,128.6,0,1,0,0,False,Salida,,83.9922,84,gemelo
-2027-08-01,6,79.2,45.85,44.5,0,0,0,0,False,Salida corta,Salida corta,83.9883,84,gemelo
-2027-08-02,0,79.42,18.6,112.2,0,0,1,1,False,"Coche a clase, Clase, Coche de vuelta",,83.9808,84,gemelo
-2027-08-03,1,79.4,31.09,59.9,0,0,0,0,False,Gimnasio,Gimnasio,83.9758,84,gemelo
-2027-08-04,2,79.37,40.1,81.2,0,0,1,0,False,"Coche a clase, Clase, Coche de vuelta",,83.9706,84,gemelo
-2027-08-05,3,79.45,44.79,43.5,0,0,0,0,False,Gimnasio,,83.9666,83,gemelo
-2027-08-06,4,79.4,21.53,68.3,0,0,0,0,False,"Coche a clase, Clase, Coche de vuelta",,83.9609,84,gemelo
-2027-08-07,5,79.11,4.38,124.5,1,1,0,0,True,Salida,Salida,83.9468,84,gemelo
-2027-08-08,6,79.39,37.24,52.4,0,0,0,0,False,"Salida corta, Tomar algo / cena","Salida corta, Tomar algo / cena",83.9423,84,gemelo
-2027-08-09,0,79.13,16.04,121.9,0,0,1,1,False,"Coche a clase, Clase, Coche de vuelta",,83.9332,84,gemelo
-2027-08-10,1,84.19,37.54,58.3,0,0,0,0,False,Gimnasio,Gimnasio,83.9276,84,gemelo
-2027-08-11,2,79.71,47.86,65.5,0,0,1,0,False,"Coche a clase, Clase, Coche de vuelta",,83.9218,84,gemelo
-2027-08-12,3,84.24,34.05,59.2,0,0,0,0,False,Gimnasio,Gimnasio,83.9127,84,gemelo
-2027-08-13,4,99.11,11.6,101.8,0,0,0,0,False,"Coche a clase, Clase, Coche de vuelta",,83.8991,84,gemelo
-2027-08-14,5,84.02,32.84,92.1,0,1,0,0,False,Salida,Salida,83.8892,84,gemelo
-2027-08-15,6,79.58,32.06,57.9,0,0,0,0,False,Café,Café,83.8843,84,gemelo
-2027-08-16,0,79.63,19.93,118.4,0,0,1,1,False,"Coche a clase, Clase, Coche de vuelta, Café",Café,83.8761,84,gemelo
-2027-08-17,1,84.15,49.13,45.7,0,0,0,0,False,Gimnasio,,83.8711,84,gemelo
-2027-08-18,2,79.37,47.26,69.8,0,0,1,0,False,"Coche a clase, Clase, Coche de vuelta",,83.8663,84,gemelo
-2027-08-19,3,79.68,43.91,43.6,0,0,0,0,False,Gimnasio,Gimnasio,83.8622,84,gemelo
-2027-08-20,4,79.47,18.47,69.7,0,0,0,0,False,"Coche a clase, Clase, Coche de vuelta, Café",Café,83.8524,84,gemelo
-2027-08-21,5,99.38,15.6,123.3,0,1,0,0,False,Salida,,83.8347,84,gemelo
-2027-08-22,6,78.96,40.4,50.9,0,0,0,0,False,,,83.8307,84,gemelo
-2027-08-23,0,79.06,16.81,152.2,0,1,1,1,False,"Coche a clase, Clase, Coche de vuelta, Café",Café,83.8198,84,gemelo
-2027-08-24,1,84.37,40.89,54.0,0,0,0,0,False,Gimnasio,Gimnasio,83.8146,84,gemelo
-2027-08-25,2,79.2,39.16,88.6,0,0,1,0,False,"Coche a clase, Clase, Coche de vuelta",,83.8078,84,gemelo
-2027-08-26,3,89.46,45.02,53.0,0,0,0,0,False,Gimnasio,,83.7982,84,gemelo
-2027-08-27,4,99.5,39.1,69.3,0,0,0,0,False,"Coche a clase, Clase, Coche de vuelta",,83.7901,84,gemelo
-2027-08-28,5,79.16,20.78,107.7,0,1,0,0,False,"Cine, Salida",Salida,83.7818,84,gemelo
-2027-08-29,6,79.31,28.16,62.1,0,0,0,0,False,"Tomar algo / cena, Salida corta",Salida corta,83.7768,84,gemelo
-2027-08-30,0,79.1,16.74,149.8,0,0,1,1,False,"Coche a clase, Clase, Coche de vuelta",,83.7678,84,gemelo
-2027-08-31,1,84.64,28.2,67.2,0,0,0,0,False,"Gimnasio, Café",Café,83.7617,83,gemelo
-2027-09-01,2,79.32,44.51,71.1,0,0,1,0,False,"Coche a clase, Clase, Coche de vuelta",,83.7559,83,gemelo
-2027-09-02,3,84.31,44.37,48.6,0,0,0,0,False,Gimnasio,,83.7474,84,gemelo
-2027-09-03,4,99.47,37.3,71.6,0,0,0,0,False,"Coche a clase, Clase, Coche de vuelta",,83.7382,84,gemelo
-2027-09-04,5,84.24,27.16,98.6,0,1,0,0,False,Salida,Salida,83.728,84,gemelo
-2027-09-05,6,78.94,41.0,50.3,0,0,0,0,False,Cine,,83.7241,84,gemelo
-2027-09-06,0,79.29,19.37,114.3,0,0,1,1,False,"Coche a clase, Clase, Coche de vuelta, Café",Café,83.7147,84,gemelo
-2027-09-07,1,89.43,24.07,79.1,0,0,0,0,False,"Gimnasio, Café","Gimnasio, Café",83.7073,83,gemelo
-2027-09-08,2,79.16,40.61,88.0,0,0,1,0,False,"Coche a clase, Clase, Coche de vuelta",,83.7025,84,gemelo
-2027-09-09,3,79.36,33.21,56.0,0,0,0,0,False,Gimnasio,,83.6944,84,gemelo
-2027-09-10,4,99.46,40.25,69.8,0,0,0,0,False,"Coche a clase, Clase, Coche de vuelta",,83.6828,83,gemelo
-2027-09-11,5,99.33,48.33,81.9,0,1,0,0,False,Salida,,83.6684,84,gemelo
-2027-09-12,6,79.29,36.96,55.1,0,0,0,0,False,,,83.6643,84,gemelo
-2027-09-13,0,78.93,17.08,131.9,0,0,1,1,False,"Coche a clase, Clase, Coche de vuelta, Café",Café,83.6545,84,gemelo
-2027-09-14,1,84.16,40.94,54.2,0,0,0,0,False,Gimnasio,Gimnasio,83.6494,83,gemelo
-2027-09-15,2,79.34,39.08,107.1,0,0,2,0,False,"Coche a clase, Clase, Coche de vuelta",,83.6433,84,gemelo
-2027-09-16,3,84.5,38.77,55.7,0,0,0,0,False,Gimnasio,Gimnasio,83.6347,84,gemelo
-2027-09-17,4,99.08,0.0,112.4,1,0,0,0,True,"Coche a clase, Clase, Coche de vuelta, Café, Tomar algo / cena","Café, Tomar algo / cena",83.617,84,gemelo
-2027-09-18,5,83.87,25.89,114.9,0,1,0,0,False,Salida,Salida,83.6064,84,gemelo
-2027-09-19,6,79.33,38.89,51.9,0,0,0,0,False,Salida corta,Salida corta,83.6025,84,gemelo
-2027-09-20,0,79.15,27.4,92.3,0,0,1,0,False,"Coche a clase, Clase, Coche de vuelta",,83.5949,84,gemelo
-2027-09-21,1,89.37,46.5,53.9,0,0,0,0,False,Gimnasio,Gimnasio,83.5891,83,gemelo
-2027-09-22,2,79.66,46.33,62.8,0,0,1,0,False,"Coche a clase, Clase, Coche de vuelta",,83.5829,83,gemelo
-2027-09-23,3,89.42,46.01,53.5,0,0,0,0,False,Gimnasio,,83.5736,83,gemelo
-2027-09-24,4,99.33,9.99,100.9,0,0,0,0,False,"Coche a clase, Clase, Coche de vuelta, Café",Café,83.5569,83,gemelo
-2027-09-25,5,99.15,17.0,127.0,0,1,0,0,False,Salida,,83.5411,83,gemelo
-2027-09-26,6,79.14,44.58,47.4,0,0,0,0,False,Cine,,83.5374,83,gemelo
-2027-09-27,0,79.52,17.79,109.6,0,0,1,1,False,"Coche a clase, Clase, Coche de vuelta",,83.5293,84,gemelo
-2027-09-28,1,84.19,31.71,64.6,0,0,0,0,False,Gimnasio,,83.5236,83,gemelo
-2027-09-29,2,79.26,30.68,93.9,0,0,1,0,False,"Coche a clase, Clase, Coche de vuelta, Café",Café,83.5172,83,gemelo
-2027-09-30,3,84.09,23.21,73.0,0,0,0,0,False,Gimnasio,,83.5075,83,gemelo
-2027-10-01,4,99.24,9.82,103.7,1,0,0,0,False,"Coche a clase, Clase, Coche de vuelta, Café, Cine",Cine,83.4908,84,gemelo
-2027-10-02,5,98.95,25.25,111.5,0,1,0,0,False,Salida,,83.4755,83,gemelo
-2027-10-03,6,79.01,41.27,51.2,0,0,0,0,False,,,83.4718,83,gemelo
-2027-10-04,0,79.4,17.95,110.9,0,0,1,0,False,"Coche a clase, Clase, Coche de vuelta, Café",Café,83.463,83,gemelo
-2027-10-05,1,84.42,45.63,48.4,0,0,0,0,False,Gimnasio,Gimnasio,83.4582,84,gemelo
-2027-10-06,2,79.18,43.1,71.4,0,0,1,0,False,"Coche a clase, Clase, Coche de vuelta",,83.4499,84,gemelo
-2027-10-07,3,99.12,36.14,74.6,0,0,0,0,False,"Gimnasio, Café",,83.4381,84,gemelo
-2027-10-08,4,99.37,9.42,106.5,1,0,0,0,False,"Coche a clase, Clase, Coche de vuelta, Café",Café,83.4213,84,gemelo
-2027-10-09,5,99.56,24.47,114.8,0,1,0,0,False,Salida,,83.406,84,gemelo
-2027-10-10,6,79.36,40.43,48.5,0,0,0,0,False,Salida corta,Salida corta,83.4023,84,gemelo
-2027-10-11,0,79.31,19.74,146.5,0,1,1,1,False,"Coche a clase, Clase, Coche de vuelta",,83.3933,84,gemelo
-2027-10-12,1,84.02,26.32,68.5,0,0,0,0,False,"Gimnasio, Café",Café,83.3873,84,gemelo
-2027-10-13,2,78.9,24.56,110.7,0,0,1,0,False,"Coche a clase, Clase, Coche de vuelta, Café",Café,83.3796,83,gemelo
-2027-10-14,3,84.35,43.74,47.7,0,0,0,0,False,Gimnasio,,83.3713,83,gemelo
-2027-10-15,4,99.55,45.04,63.7,0,0,0,0,False,"Coche a clase, Clase, Coche de vuelta",,83.3618,84,gemelo
-2027-10-16,5,89.28,32.55,97.8,0,1,0,0,False,Salida,Salida,83.3497,84,gemelo
-2027-10-17,6,78.54,37.96,53.5,0,0,0,0,False,,,83.3458,84,gemelo
-2027-10-18,0,79.48,18.08,111.4,0,0,1,1,False,"Coche a clase, Clase, Coche de vuelta",,83.3378,83,gemelo
-2027-10-19,1,84.3,46.44,47.4,0,0,0,0,False,Gimnasio,Gimnasio,83.3331,84,gemelo
-2027-10-20,2,79.21,37.09,87.3,0,0,1,0,False,"Coche a clase, Clase, Coche de vuelta",,83.3264,84,gemelo
-2027-10-21,3,89.28,47.32,50.9,0,0,0,0,False,Gimnasio,,83.3172,83,gemelo
-2027-10-22,4,99.13,9.9,105.3,1,0,0,0,False,"Coche a clase, Clase, Coche de vuelta, Café",Café,83.3007,83,gemelo
-2027-10-23,5,99.38,12.67,129.9,0,1,0,0,False,Salida,,83.2834,83,gemelo
-2027-10-24,6,79.21,29.42,64.8,0,0,0,0,False,,,83.2788,83,gemelo
-2027-10-25,0,79.06,16.44,168.2,0,1,1,1,False,"Coche a clase, Clase, Coche de vuelta",,83.2689,83,gemelo
-2027-10-26,1,83.95,34.12,63.7,0,0,0,0,False,Gimnasio,,83.2636,84,gemelo
-2027-10-27,2,79.23,41.11,81.0,0,0,1,0,False,"Coche a clase, Clase, Coche de vuelta",,83.257,84,gemelo
-2027-10-28,3,89.49,33.32,65.7,0,0,0,0,False,"Café, Gimnasio","Café, Gimnasio",83.2471,84,gemelo
-2027-10-29,4,99.22,7.6,103.4,1,0,0,0,False,"Coche a clase, Clase, Coche de vuelta, Café, Tomar algo / cena",,83.2297,83,gemelo
-2027-10-30,5,99.19,26.47,112.9,0,1,0,0,False,Salida,,83.2145,83,gemelo
-2027-10-31,6,79.34,36.16,54.7,0,0,0,0,False,Tomar algo / cena,Tomar algo / cena,83.2104,83,gemelo
-2027-11-01,0,79.18,26.2,98.0,0,0,1,0,False,"Coche a clase, Clase, Coche de vuelta, Café",Café,83.2024,83,gemelo
-2027-11-02,1,89.27,46.24,53.2,0,0,0,0,False,Gimnasio,Gimnasio,83.1967,83,gemelo
-2027-11-03,2,79.21,30.44,101.3,0,0,1,0,False,"Coche a clase, Clase, Coche de vuelta",,83.1895,83,gemelo
-2027-11-04,3,89.36,41.76,55.9,0,0,0,0,False,"Gimnasio, Café","Gimnasio, Café",83.1801,83,gemelo
-2027-11-05,4,98.91,23.17,89.9,0,0,0,0,False,"Coche a clase, Clase, Coche de vuelta, Cine",Cine,83.1693,83,gemelo
-2027-11-06,5,88.99,7.35,143.0,1,1,0,0,False,Salida,Salida,83.1531,83,gemelo
-2027-11-07,6,79.47,43.24,45.4,0,0,0,0,False,Salida corta,,83.1495,83,gemelo
-2027-11-08,0,79.34,18.15,136.8,0,0,1,1,False,"Coche a clase, Clase, Coche de vuelta",,83.1394,83,gemelo
-2027-11-09,1,94.29,49.47,56.1,0,0,0,0,False,Gimnasio,Gimnasio,83.1329,83,gemelo
-2027-11-10,2,79.23,21.57,118.8,0,0,2,0,False,"Coche a clase, Clase, Coche de vuelta, Café",Café,83.124,83,gemelo
-2027-11-11,3,94.66,50.72,52.0,0,0,0,0,False,Gimnasio,Gimnasio,83.1141,83,gemelo
-2027-11-12,4,99.22,13.97,99.3,0,0,0,0,False,"Coche a clase, Clase, Coche de vuelta",,83.0991,83,gemelo
-2027-11-13,5,99.22,32.67,102.1,0,1,0,0,False,Salida,,83.0835,83,gemelo
-2027-11-14,6,84.38,47.42,45.7,0,0,0,0,False,"Salida corta, Café","Salida corta, Café",83.0792,83,gemelo
-2027-11-15,0,79.03,13.43,146.2,0,1,1,1,False,"Coche a clase, Clase, Coche de vuelta",,83.0715,83,gemelo
+2026-11-16,0,79.2,18.0,137.3,0,0,1,1,False,"Coche a clase, Clase, Coche de vuelta",,85.9916,86,gemelo
+2026-11-17,1,79.26,34.91,54.2,0,0,0,0,False,Gimnasio,,85.9872,86,gemelo
+2026-11-18,2,78.89,39.92,82.7,0,0,1,0,False,"Coche a clase, Clase, Coche de vuelta",,85.9825,86,gemelo
+2026-11-19,3,79.37,31.96,57.7,0,0,0,0,False,Gimnasio,Gimnasio,85.978,87,gemelo
+2026-11-20,4,78.81,9.82,135.9,1,0,1,0,False,"Coche a clase, Clase, Coche de vuelta",,85.9679,86,gemelo
+2026-11-21,5,79.44,12.55,110.1,0,1,0,0,False,Salida,Salida,85.9573,85,gemelo
+2026-11-22,6,79.3,29.18,60.0,0,0,0,0,False,"Café, Tomar algo / cena","Café, Tomar algo / cena",85.9525,85,gemelo
+2026-11-23,0,79.39,20.98,97.6,0,0,1,0,False,"Coche a clase, Clase, Coche de vuelta",,85.9445,86,gemelo
+2026-11-24,1,89.36,37.81,63.4,0,0,0,0,False,Gimnasio,Gimnasio,85.9383,86,gemelo
+2026-11-25,2,79.0,38.94,101.2,0,0,2,0,False,"Coche a clase, Clase, Coche de vuelta",,85.9315,86,gemelo
+2026-11-26,3,89.62,51.39,46.5,0,0,0,0,False,Gimnasio,Gimnasio,85.9224,86,gemelo
+2026-11-27,4,99.63,27.6,81.0,0,0,0,0,False,"Coche a clase, Clase, Coche de vuelta, Tomar algo / cena",,85.9128,86,gemelo
+2026-11-28,5,84.3,33.89,93.1,0,1,0,0,False,"Cine, Salida","Cine, Salida",85.9034,86,gemelo
+2026-11-29,6,79.48,39.69,50.3,0,0,0,0,False,Café,Café,85.8994,85,gemelo
+2026-11-30,0,79.04,18.09,131.3,0,1,1,1,False,"Coche a clase, Clase, Coche de vuelta",,85.8896,86,gemelo
+2026-12-01,1,89.68,38.32,62.6,0,0,0,0,False,Gimnasio,Gimnasio,85.8835,86,gemelo
+2026-12-02,2,79.27,32.37,103.1,0,0,1,0,False,"Coche a clase, Clase, Coche de vuelta, Café",Café,85.8757,86,gemelo
+2026-12-03,3,89.37,47.6,51.0,0,0,0,0,False,Gimnasio,Gimnasio,85.8665,86,gemelo
+2026-12-04,4,99.42,38.35,70.9,0,0,0,0,False,"Coche a clase, Clase, Coche de vuelta",,85.855,86,gemelo
+2026-12-05,5,99.17,39.99,97.4,0,1,0,0,False,Salida,,85.8392,86,gemelo
+2026-12-06,6,84.22,53.82,40.4,0,0,0,0,False,,,85.8348,86,gemelo
+2026-12-07,0,79.43,17.25,129.9,0,0,1,1,False,"Coche a clase, Clase, Coche de vuelta",,85.8263,85,gemelo
+2026-12-08,1,84.33,30.1,65.4,0,0,0,0,False,Gimnasio,Gimnasio,85.8207,86,gemelo
+2026-12-09,2,79.58,48.84,56.7,0,0,1,0,False,"Coche a clase, Clase, Coche de vuelta",,85.8155,86,gemelo
+2026-12-10,3,84.26,34.55,60.6,0,0,0,0,False,Gimnasio,Gimnasio,85.8067,86,gemelo
+2026-12-11,4,99.36,9.16,105.7,0,0,0,0,False,"Coche a clase, Clase, Coche de vuelta",,85.7935,86,gemelo
+2026-12-12,5,79.59,32.92,83.8,0,1,0,0,False,Salida,Salida,85.7868,86,gemelo
+2026-12-13,6,79.07,40.34,50.4,0,0,0,0,False,,,85.783,86,gemelo
+2026-12-14,0,79.41,19.15,95.4,0,0,1,0,False,"Coche a clase, Clase, Coche de vuelta",,85.7757,86,gemelo
+2026-12-15,1,84.68,46.11,47.7,0,0,0,0,False,Gimnasio,Gimnasio,85.7709,86,gemelo
+2026-12-16,2,79.85,45.49,75.6,0,0,1,0,False,"Coche a clase, Clase, Coche de vuelta",,85.7655,86,gemelo
+2026-12-17,3,83.75,23.03,75.0,0,0,0,0,False,Gimnasio,Gimnasio,85.7559,85,gemelo
+2026-12-18,4,99.52,14.43,98.7,0,0,0,0,False,"Coche a clase, Clase, Coche de vuelta",,85.7411,85,gemelo
+2026-12-19,5,99.52,32.51,104.6,0,1,0,0,False,Salida,,85.7259,86,gemelo
+2026-12-20,6,79.14,42.71,49.4,0,0,0,0,False,,,85.7222,85,gemelo
+2026-12-21,0,79.65,40.44,73.7,0,0,1,0,False,"Coche a clase, Clase, Coche de vuelta, Café",Café,85.717,85,gemelo
+2026-12-22,1,79.43,34.69,54.5,0,0,0,0,False,Gimnasio,Gimnasio,85.7127,86,gemelo
+2026-12-23,2,79.46,44.31,71.5,0,0,1,0,False,"Coche a clase, Clase, Coche de vuelta",,85.7071,86,gemelo
+2026-12-24,3,84.34,33.16,62.7,0,0,0,0,False,Gimnasio,Gimnasio,85.6982,85,gemelo
+2026-12-25,4,99.37,29.95,78.3,0,0,0,0,False,"Coche a clase, Clase, Coche de vuelta, Tomar algo / cena",,85.6861,85,gemelo
+2026-12-26,5,99.56,42.81,91.1,0,1,0,0,False,Salida,,85.6721,86,gemelo
+2026-12-27,6,79.26,36.87,53.1,0,0,0,0,False,Café,Café,85.6679,86,gemelo
+2026-12-28,0,79.41,18.01,121.6,0,0,1,1,False,"Coche a clase, Clase, Coche de vuelta",,85.6606,85,gemelo
+2026-12-29,1,79.78,33.43,58.2,0,0,0,0,False,Gimnasio,,85.6561,86,gemelo
+2026-12-30,2,79.36,42.23,78.1,0,0,1,0,False,"Coche a clase, Clase, Coche de vuelta",,85.6516,86,gemelo
+2026-12-31,3,79.56,26.0,64.2,0,0,0,0,False,Gimnasio,Gimnasio,85.6432,85,gemelo
+2027-01-01,4,99.33,20.25,89.9,0,0,0,0,False,"Coche a clase, Clase, Coche de vuelta, Tomar algo / cena",Tomar algo / cena,85.6304,86,gemelo
+2027-01-02,5,99.14,39.55,94.9,0,1,0,0,False,Salida,,85.6163,86,gemelo
+2027-01-03,6,79.39,47.71,41.2,0,0,0,0,False,,,85.6128,86,gemelo
+2027-01-04,0,79.52,27.59,81.7,0,0,1,0,False,"Coche a clase, Clase, Coche de vuelta",,85.6072,86,gemelo
+2027-01-05,1,79.16,24.18,67.1,0,0,0,0,False,"Gimnasio, Café",Café,85.602,86,gemelo
+2027-01-06,2,78.86,39.08,83.2,0,0,1,0,False,"Coche a clase, Clase, Coche de vuelta",,85.5975,86,gemelo
+2027-01-07,3,79.32,28.53,61.5,0,0,0,0,False,Gimnasio,Gimnasio,85.5927,86,gemelo
+2027-01-08,4,79.3,10.86,122.1,0,0,1,0,False,"Coche a clase, Clase, Coche de vuelta",,85.5833,86,gemelo
+2027-01-09,5,79.2,4.13,129.8,1,2,0,0,True,"Cine, Día fuera, Salida","Día fuera, Salida",85.569,86,gemelo
+2027-01-10,6,79.33,48.63,40.0,0,0,0,0,False,,,85.5654,86,gemelo
+2027-01-11,0,78.92,19.07,134.4,0,0,1,1,False,"Coche a clase, Clase, Coche de vuelta, Café",Café,85.5574,85,gemelo
+2027-01-12,1,79.4,9.98,89.6,1,0,0,0,False,"Gimnasio, Café","Gimnasio, Café",85.548,86,gemelo
+2027-01-13,2,79.28,44.75,69.5,0,0,1,0,False,"Coche a clase, Clase, Coche de vuelta",,85.5436,86,gemelo
+2027-01-14,3,79.2,26.6,62.4,0,0,0,0,False,"Gimnasio, Café","Gimnasio, Café",85.5387,86,gemelo
+2027-01-15,4,79.42,27.93,82.6,0,0,1,0,False,"Coche a clase, Clase, Coche de vuelta, Café",Café,85.5298,86,gemelo
+2027-01-16,5,99.04,28.68,110.8,0,1,0,0,False,Salida,,85.516,86,gemelo
+2027-01-17,6,79.18,46.57,43.6,0,0,0,0,False,,,85.5125,86,gemelo
+2027-01-18,0,79.12,18.03,136.3,0,1,1,1,False,"Coche a clase, Clase, Coche de vuelta",,85.5046,85,gemelo
+2027-01-19,1,79.18,25.55,66.1,0,0,0,0,False,Gimnasio,Gimnasio,85.4996,85,gemelo
+2027-01-20,2,79.07,30.81,103.8,0,0,1,0,False,"Coche a clase, Clase, Coche de vuelta",,85.4941,86,gemelo
+2027-01-21,3,79.46,34.67,53.9,0,0,0,0,False,Gimnasio,,85.4898,86,gemelo
+2027-01-22,4,79.31,18.79,95.1,0,0,1,0,False,"Coche a clase, Clase, Coche de vuelta, Café",Café,85.4798,85,gemelo
+2027-01-23,5,98.81,8.95,132.8,1,1,0,0,False,Salida,,85.461,85,gemelo
+2027-01-24,6,79.25,46.32,44.1,0,0,0,0,False,Salida corta,Salida corta,85.4575,85,gemelo
+2027-01-25,0,79.15,17.89,152.0,0,1,1,1,False,"Coche a clase, Clase, Coche de vuelta",,85.4485,86,gemelo
+2027-01-26,1,84.11,24.56,72.7,0,0,0,0,False,"Café, Gimnasio","Café, Gimnasio",85.4423,86,gemelo
+2027-01-27,2,79.46,44.26,74.3,0,0,1,0,False,"Coche a clase, Clase, Coche de vuelta",,85.4349,86,gemelo
+2027-01-28,3,93.74,16.25,91.9,0,0,0,0,False,"Gimnasio, Café",,85.4252,86,gemelo
+2027-01-29,4,79.2,23.37,65.3,0,0,0,0,False,"Coche a clase, Clase, Coche de vuelta, Cine",,85.4191,85,gemelo
+2027-01-30,5,83.85,10.4,128.5,0,1,0,0,False,Salida,Salida,85.4051,85,gemelo
+2027-01-31,6,79.5,45.99,42.4,0,0,0,0,False,,,85.4015,85,gemelo
+2027-02-01,0,79.47,18.0,118.5,0,1,1,1,False,"Coche a clase, Clase, Coche de vuelta",,85.3917,85,gemelo
+2027-02-02,1,89.13,36.07,65.0,0,0,0,0,False,Gimnasio,Gimnasio,85.3855,86,gemelo
+2027-02-03,2,79.31,33.99,98.5,0,0,1,0,False,"Coche a clase, Clase, Coche de vuelta, Café",Café,85.38,85,gemelo
+2027-02-04,3,78.79,20.96,70.2,0,0,0,0,False,Gimnasio,Gimnasio,85.3712,86,gemelo
+2027-02-05,4,99.42,27.39,81.5,0,0,0,0,False,"Coche a clase, Clase, Coche de vuelta, Café",Café,85.3589,85,gemelo
+2027-02-06,5,99.47,40.78,88.7,0,1,0,0,False,"Cine, Salida",,85.3445,86,gemelo
+2027-02-07,6,79.14,36.83,53.1,0,0,0,0,False,Salida corta,,85.3406,86,gemelo
+2027-02-08,0,79.01,14.23,160.6,0,0,1,1,False,"Coche a clase, Clase, Coche de vuelta, Café",Café,85.3304,86,gemelo
+2027-02-09,1,84.41,37.75,57.8,0,0,0,0,False,Gimnasio,Gimnasio,85.3253,85,gemelo
+2027-02-10,2,78.8,37.63,111.6,0,0,2,0,False,"Coche a clase, Clase, Coche de vuelta",,85.3199,85,gemelo
+2027-02-11,3,79.29,26.41,62.4,0,0,0,0,False,"Gimnasio, Café",Café,85.3151,86,gemelo
+2027-02-12,4,79.43,25.63,62.7,0,0,0,0,False,"Coche a clase, Clase, Coche de vuelta",,85.3093,85,gemelo
+2027-02-13,5,84.36,34.21,86.9,0,1,0,0,False,"Cine, Salida","Cine, Salida",85.3001,85,gemelo
+2027-02-14,6,79.29,35.02,56.3,0,0,0,0,False,Salida corta,,85.296,85,gemelo
+2027-02-15,0,79.26,19.8,102.7,0,0,1,1,False,"Coche a clase, Clase, Coche de vuelta",,85.2886,85,gemelo
+2027-02-16,1,84.27,28.67,68.6,0,0,0,0,False,Gimnasio,Gimnasio,85.2829,86,gemelo
+2027-02-17,2,78.97,37.26,88.8,0,0,1,0,False,"Coche a clase, Clase, Coche de vuelta, Café",Café,85.2779,86,gemelo
+2027-02-18,3,79.38,25.06,65.6,0,0,0,0,False,Gimnasio,Gimnasio,85.2729,85,gemelo
+2027-02-19,4,79.11,29.35,83.4,0,0,1,0,False,"Coche a clase, Clase, Coche de vuelta",,85.2642,86,gemelo
+2027-02-20,5,99.09,8.46,164.8,1,1,0,0,False,"Día fuera, Salida",,85.2462,85,gemelo
+2027-02-21,6,79.38,44.36,45.5,0,0,0,0,False,,,85.2425,85,gemelo
+2027-02-22,0,78.9,16.31,153.0,0,1,1,1,False,"Coche a clase, Clase, Coche de vuelta",,85.2337,86,gemelo
+2027-02-23,1,79.16,29.94,63.7,0,0,0,0,False,Gimnasio,,85.229,85,gemelo
+2027-02-24,2,79.26,47.04,65.7,0,0,1,0,False,"Coche a clase, Clase, Coche de vuelta",,85.2235,85,gemelo
+2027-02-25,3,84.01,32.27,63.3,0,0,0,0,False,Gimnasio,Gimnasio,85.2181,85,gemelo
+2027-02-26,4,79.34,23.05,93.8,0,0,1,0,False,"Coche a clase, Clase, Coche de vuelta",,85.2105,86,gemelo
+2027-02-27,5,89.02,2.89,143.4,1,1,0,0,True,Salida,Salida,85.1917,85,gemelo
+2027-02-28,6,79.17,17.04,73.5,0,0,0,0,False,"Café, Tomar algo / cena","Café, Tomar algo / cena",85.1854,85,gemelo
+2027-03-01,0,79.39,19.37,120.6,0,1,1,1,False,"Coche a clase, Clase, Coche de vuelta",,85.1743,85,gemelo
+2027-03-02,1,99.55,59.53,47.6,0,0,0,0,False,"Café, Gimnasio",,85.1672,85,gemelo
+2027-03-03,2,79.41,41.66,72.0,0,0,1,0,False,"Coche a clase, Clase, Coche de vuelta",,85.1613,85,gemelo
+2027-03-04,3,84.28,38.78,55.3,0,0,0,0,False,Gimnasio,Gimnasio,85.1564,85,gemelo
+2027-03-05,4,79.65,32.68,69.5,0,0,1,0,False,"Coche a clase, Clase, Coche de vuelta",,85.148,85,gemelo
+2027-03-06,5,99.57,33.55,101.3,0,1,0,0,False,"Cine, Salida",,85.1338,85,gemelo
+2027-03-07,6,79.36,31.57,56.9,0,0,0,0,False,"Salida corta, Tomar algo / cena","Salida corta, Tomar algo / cena",85.1294,85,gemelo
+2027-03-08,0,79.54,24.38,91.2,0,0,1,0,False,"Coche a clase, Clase, Coche de vuelta",,85.1226,85,gemelo
+2027-03-09,1,83.93,34.33,61.0,0,0,0,0,False,Gimnasio,Gimnasio,85.1172,85,gemelo
+2027-03-10,2,79.18,40.03,78.7,0,0,1,0,False,"Coche a clase, Clase, Coche de vuelta, Café",Café,85.1125,85,gemelo
+2027-03-11,3,79.32,33.55,55.8,0,0,0,0,False,Gimnasio,Gimnasio,85.1045,86,gemelo
+2027-03-12,4,99.4,17.65,95.1,0,0,0,0,False,"Coche a clase, Clase, Coche de vuelta, Tomar algo / cena",,85.0908,85,gemelo
+2027-03-13,5,99.45,35.55,98.1,0,1,0,0,False,Salida,,85.0759,85,gemelo
+2027-03-14,6,79.26,37.54,54.8,0,0,0,0,False,,,85.072,85,gemelo
+2027-03-15,0,79.11,17.85,131.3,0,1,1,1,False,"Coche a clase, Clase, Coche de vuelta",,85.064,85,gemelo
+2027-03-16,1,79.26,36.89,51.9,0,0,0,0,False,Gimnasio,,85.0597,85,gemelo
+2027-03-17,2,79.53,47.13,71.8,0,0,1,0,False,"Coche a clase, Clase, Coche de vuelta, Café",Café,85.0538,85,gemelo
+2027-03-18,3,84.39,39.28,55.4,0,0,0,0,False,Gimnasio,Gimnasio,85.0454,85,gemelo
+2027-03-19,4,99.34,20.39,88.5,0,0,0,0,False,"Coche a clase, Clase, Coche de vuelta, Café, Tomar algo / cena","Café, Tomar algo / cena",85.0325,85,gemelo
+2027-03-20,5,99.23,41.24,94.3,0,1,0,0,False,Salida,,85.0185,86,gemelo
+2027-03-21,6,79.53,49.07,39.2,0,0,0,0,False,Salida corta,Salida corta,85.015,86,gemelo
+2027-03-22,0,79.19,20.18,95.0,0,0,1,0,False,"Coche a clase, Clase, Coche de vuelta",,85.0088,85,gemelo
+2027-03-23,1,79.13,36.55,52.9,0,0,0,0,False,Gimnasio,,85.0045,85,gemelo
+2027-03-24,2,79.06,37.68,90.8,0,0,1,0,False,"Coche a clase, Clase, Coche de vuelta, Café",,84.9994,85,gemelo
+2027-03-25,3,79.5,40.73,46.5,0,0,0,0,False,Gimnasio,,84.9955,85,gemelo
+2027-03-26,4,79.3,30.94,79.8,0,0,1,0,False,"Coche a clase, Clase, Coche de vuelta",,84.9869,84,gemelo
+2027-03-27,5,99.43,27.8,122.6,0,1,0,0,False,"Día fuera, Salida, Cine",Cine,84.9749,85,gemelo
+2027-03-28,6,79.13,47.63,41.2,0,0,0,0,False,,,84.9713,85,gemelo
+2027-03-29,0,79.22,15.9,142.0,0,0,1,1,False,"Coche a clase, Clase, Coche de vuelta",,84.9629,85,gemelo
+2027-03-30,1,79.18,30.5,60.1,0,0,0,0,False,Gimnasio,,84.9583,85,gemelo
+2027-03-31,2,78.84,29.91,99.4,0,0,1,0,False,"Coche a clase, Clase, Coche de vuelta",,84.9526,85,gemelo
+2027-04-01,3,79.39,30.96,59.7,0,0,0,0,False,Gimnasio,Gimnasio,84.9481,85,gemelo
+2027-04-02,4,79.47,30.53,82.1,0,0,1,0,False,"Coche a clase, Clase, Coche de vuelta",,84.9393,85,gemelo
+2027-04-03,5,99.09,22.45,120.3,0,1,0,0,False,Salida,,84.9243,85,gemelo
+2027-04-04,6,78.75,8.87,91.7,1,0,0,0,False,"Tomar algo / cena, Salida corta, Café","Salida corta, Café",84.9143,85,gemelo
+2027-04-05,0,79.53,19.24,103.6,0,0,1,0,False,"Coche a clase, Clase, Coche de vuelta, Café",,84.907,85,gemelo
+2027-04-06,1,79.24,28.76,60.8,0,0,0,0,False,"Gimnasio, Café",Café,84.9022,85,gemelo
+2027-04-07,2,79.38,48.38,66.4,0,0,1,0,False,"Coche a clase, Clase, Coche de vuelta",,84.8974,84,gemelo
+2027-04-08,3,79.06,20.17,70.0,0,0,0,0,False,"Gimnasio, Café",Café,84.8884,85,gemelo
+2027-04-09,4,99.78,29.3,82.2,0,0,0,0,False,"Coche a clase, Clase, Coche de vuelta",,84.8762,85,gemelo
+2027-04-10,5,99.65,45.8,84.9,0,1,0,0,False,Salida,,84.8617,85,gemelo
+2027-04-11,6,79.31,33.42,58.7,0,0,0,0,False,Café,Café,84.8573,85,gemelo
+2027-04-12,0,79.54,18.37,131.3,0,0,1,1,False,"Coche a clase, Clase, Coche de vuelta",,84.8501,85,gemelo
+2027-04-13,1,79.01,37.4,52.7,0,0,0,0,False,Gimnasio,,84.8459,85,gemelo
+2027-04-14,2,79.27,49.26,62.4,0,0,1,0,False,"Coche a clase, Clase, Coche de vuelta",,84.8412,85,gemelo
+2027-04-15,3,79.38,23.25,67.5,0,0,0,0,False,"Gimnasio, Café",Café,84.8324,85,gemelo
+2027-04-16,4,99.45,12.56,96.6,0,0,0,0,False,"Coche a clase, Clase, Coche de vuelta, Tomar algo / cena, Café",Café,84.8204,85,gemelo
+2027-04-17,5,79.34,11.44,121.1,0,1,0,0,False,Salida,Salida,84.8091,85,gemelo
+2027-04-18,6,79.35,33.74,59.3,0,0,0,0,False,Salida corta,Salida corta,84.8048,85,gemelo
+2027-04-19,0,79.23,19.47,114.4,0,0,1,1,False,"Coche a clase, Clase, Coche de vuelta",,84.7981,85,gemelo
+2027-04-20,1,79.24,34.22,53.4,0,0,0,0,False,"Gimnasio, Café",Café,84.7936,85,gemelo
+2027-04-21,2,79.57,46.64,72.1,0,0,1,0,False,"Coche a clase, Clase, Coche de vuelta, Café",Café,84.7886,85,gemelo
+2027-04-22,3,79.26,45.54,41.0,0,0,0,0,False,Gimnasio,Gimnasio,84.7813,85,gemelo
+2027-04-23,4,99.31,35.75,73.6,0,0,0,0,False,"Coche a clase, Clase, Coche de vuelta",,84.7695,85,gemelo
+2027-04-24,5,99.6,31.31,102.7,0,1,0,0,False,Salida,,84.7545,85,gemelo
+2027-04-25,6,79.15,39.27,52.9,0,0,0,0,False,"Cine, Salida corta",Salida corta,84.7507,85,gemelo
+2027-04-26,0,78.98,18.3,121.1,0,0,1,1,False,"Coche a clase, Clase, Coche de vuelta",,84.7436,85,gemelo
+2027-04-27,1,79.3,40.33,50.3,0,0,0,0,False,Gimnasio,,84.7396,85,gemelo
+2027-04-28,2,79.48,46.02,60.4,0,0,1,0,False,"Coche a clase, Clase, Coche de vuelta",,84.7352,84,gemelo
+2027-04-29,3,78.69,22.02,71.4,0,0,0,0,False,Gimnasio,,84.7299,84,gemelo
+2027-04-30,4,79.25,29.83,71.3,0,0,1,0,False,"Coche a clase, Clase, Coche de vuelta",,84.7212,85,gemelo
+2027-05-01,5,99.77,43.69,83.5,0,1,0,0,False,Salida,,84.7065,85,gemelo
+2027-05-02,6,79.33,44.64,44.1,0,0,0,0,False,Salida corta,Salida corta,84.7028,85,gemelo
+2027-05-03,0,79.42,27.12,83.6,0,0,1,0,False,"Coche a clase, Clase, Coche de vuelta",,84.6971,84,gemelo
+2027-05-04,1,79.15,32.02,60.8,0,0,0,0,False,Gimnasio,,84.6924,85,gemelo
+2027-05-05,2,79.39,44.03,68.9,0,0,1,0,False,"Coche a clase, Clase, Coche de vuelta",,84.6875,85,gemelo
+2027-05-06,3,79.22,28.46,60.2,0,0,0,0,False,Gimnasio,Gimnasio,84.6792,85,gemelo
+2027-05-07,4,99.53,19.58,93.2,0,0,0,0,False,"Coche a clase, Clase, Coche de vuelta, Cine",Cine,84.6661,85,gemelo
+2027-05-08,5,99.55,36.7,96.9,0,1,0,0,False,Salida,,84.6508,84,gemelo
+2027-05-09,6,79.16,35.09,55.2,0,0,0,0,False,"Café, Salida corta",Salida corta,84.6465,84,gemelo
+2027-05-10,0,79.2,19.68,163.6,0,1,1,1,False,"Coche a clase, Clase, Coche de vuelta",,84.6374,84,gemelo
+2027-05-11,1,79.65,26.7,62.1,0,0,0,0,False,"Gimnasio, Café","Gimnasio, Café",84.6323,84,gemelo
+2027-05-12,2,79.3,40.99,82.9,0,0,1,0,False,"Coche a clase, Clase, Coche de vuelta, Café",,84.6273,85,gemelo
+2027-05-13,3,79.47,34.45,54.6,0,0,0,0,False,Gimnasio,,84.6193,85,gemelo
+2027-05-14,4,99.58,26.08,82.8,0,0,0,0,False,"Coche a clase, Clase, Coche de vuelta, Tomar algo / cena",,84.6102,85,gemelo
+2027-05-15,5,79.55,30.08,93.0,0,1,0,0,False,Salida,Salida,84.6029,84,gemelo
+2027-05-16,6,79.31,25.11,66.8,0,0,0,0,False,"Salida corta, Café","Salida corta, Café",84.5978,84,gemelo
+2027-05-17,0,78.84,19.73,155.4,0,1,1,1,False,"Coche a clase, Clase, Coche de vuelta",,84.5898,85,gemelo
+2027-05-18,1,79.87,31.58,57.8,0,0,0,0,False,"Café, Gimnasio","Café, Gimnasio",84.585,85,gemelo
+2027-05-19,2,79.15,23.03,114.0,0,0,1,0,False,"Coche a clase, Clase, Coche de vuelta, Café",Café,84.5782,85,gemelo
+2027-05-20,3,79.07,21.87,70.3,0,0,0,0,False,Gimnasio,Gimnasio,84.5729,85,gemelo
+2027-05-21,4,79.39,8.88,99.4,1,0,1,0,False,"Coche a clase, Clase, Coche de vuelta, Café, Tomar algo / cena","Café, Tomar algo / cena",84.5591,84,gemelo
+2027-05-22,5,99.48,44.61,85.1,0,1,0,0,False,Salida,,84.5443,85,gemelo
+2027-05-23,6,79.53,49.37,39.6,0,0,0,0,False,"Salida corta, Cine","Salida corta, Cine",84.5407,84,gemelo
+2027-05-24,0,79.64,19.75,119.2,0,0,1,1,False,"Coche a clase, Clase, Coche de vuelta, Café",Café,84.5335,85,gemelo
+2027-05-25,1,79.15,26.76,63.9,0,0,0,0,False,"Gimnasio, Café",Café,84.5284,85,gemelo
+2027-05-26,2,79.34,39.38,104.9,0,0,2,0,False,"Coche a clase, Clase, Coche de vuelta",,84.5231,85,gemelo
+2027-05-27,3,79.4,41.34,46.1,0,0,0,0,False,Gimnasio,Gimnasio,84.519,84,gemelo
+2027-05-28,4,79.33,31.26,80.0,0,0,1,0,False,"Coche a clase, Clase, Coche de vuelta, Cine",,84.5103,85,gemelo
+2027-05-29,5,99.6,28.07,99.4,0,1,0,0,False,"Cine, Salida",,84.4964,85,gemelo
+2027-05-30,6,79.05,39.68,52.4,0,0,0,0,False,"Salida corta, Cine","Salida corta, Cine",84.4924,85,gemelo
+2027-05-31,0,79.41,17.41,113.5,0,0,1,1,False,"Coche a clase, Clase, Coche de vuelta",,84.4849,84,gemelo
+2027-06-01,1,79.59,33.67,56.2,0,0,0,0,False,Gimnasio,,84.4802,85,gemelo
+2027-06-02,2,79.53,36.53,88.6,0,0,1,0,False,"Coche a clase, Clase, Coche de vuelta, Café",,84.4749,85,gemelo
+2027-06-03,3,79.31,27.02,61.2,0,0,0,0,False,"Gimnasio, Café",Café,84.4698,84,gemelo
+2027-06-04,4,79.68,28.83,87.4,0,0,1,0,False,"Coche a clase, Clase, Coche de vuelta",,84.4606,85,gemelo
+2027-06-05,5,98.84,0.0,111.0,1,0,0,0,True,"Cine, Salida",,84.4435,84,gemelo
+2027-06-06,6,79.41,47.58,41.7,0,0,0,0,False,Salida corta,Salida corta,84.4397,84,gemelo
+2027-06-07,0,79.16,18.62,131.5,0,0,1,1,False,"Coche a clase, Clase, Coche de vuelta, Café",Café,84.4312,85,gemelo
+2027-06-08,1,79.27,33.8,56.7,0,0,0,0,False,Gimnasio,Gimnasio,84.4265,85,gemelo
+2027-06-09,2,79.44,38.59,88.5,0,0,1,0,False,"Coche a clase, Clase, Coche de vuelta, Café",Café,84.4208,85,gemelo
+2027-06-10,3,79.32,27.99,62.3,0,0,0,0,False,Gimnasio,,84.4158,84,gemelo
+2027-06-11,4,78.87,29.81,92.9,0,0,1,0,False,"Coche a clase, Clase, Coche de vuelta, Cine",,84.4065,84,gemelo
+2027-06-12,5,99.37,35.12,101.4,0,1,0,0,False,Salida,,84.391,84,gemelo
+2027-06-13,6,79.36,43.44,46.7,0,0,0,0,False,Salida corta,Salida corta,84.387,84,gemelo
+2027-06-14,0,79.1,18.56,133.0,0,0,1,1,False,"Coche a clase, Clase, Coche de vuelta",,84.3795,84,gemelo
+2027-06-15,1,78.79,9.26,84.5,1,0,0,0,False,"Gimnasio, Café",Café,84.3698,84,gemelo
+2027-06-16,2,79.41,26.69,102.4,0,0,1,0,False,"Coche a clase, Clase, Coche de vuelta, Café",Café,84.3627,84,gemelo
+2027-06-17,3,84.16,37.33,58.2,0,0,0,0,False,Gimnasio,,84.3572,85,gemelo
+2027-06-18,4,78.68,17.58,115.9,0,0,1,0,False,"Coche a clase, Clase, Coche de vuelta",,84.3465,85,gemelo
+2027-06-19,5,99.36,36.08,101.1,0,1,0,0,False,Salida,,84.3316,84,gemelo
+2027-06-20,6,79.2,36.61,55.0,0,0,0,0,False,Salida corta,Salida corta,84.3274,84,gemelo
+2027-06-21,0,79.41,16.75,112.9,0,0,1,1,False,"Coche a clase, Clase, Coche de vuelta",,84.3184,84,gemelo
+2027-06-22,1,84.51,40.22,54.3,0,0,0,0,False,Gimnasio,,84.3131,84,gemelo
+2027-06-23,2,79.35,29.2,101.2,0,0,1,0,False,"Coche a clase, Clase, Coche de vuelta, Café",Café,84.306,84,gemelo
+2027-06-24,3,84.58,32.73,60.2,0,0,0,0,False,"Gimnasio, Café","Gimnasio, Café",84.2966,84,gemelo
+2027-06-25,4,99.52,37.28,72.8,0,0,0,0,False,"Coche a clase, Clase, Coche de vuelta",,84.2846,84,gemelo
+2027-06-26,5,99.29,21.18,114.1,0,1,0,0,False,Salida,,84.2685,84,gemelo
+2027-06-27,6,79.31,35.58,56.5,0,0,0,0,False,Salida corta,Salida corta,84.2641,84,gemelo
+2027-06-28,0,79.48,17.61,100.1,0,0,1,0,False,"Coche a clase, Clase, Coche de vuelta, Café",Café,84.2562,84,gemelo
+2027-06-29,1,79.37,40.24,49.8,0,0,0,0,False,Gimnasio,Gimnasio,84.2519,84,gemelo
+2027-06-30,2,79.19,41.33,85.1,0,0,1,0,False,"Coche a clase, Clase, Coche de vuelta",,84.2469,84,gemelo
+2027-07-01,3,79.47,37.82,49.6,0,0,0,0,False,"Gimnasio, Café",Café,84.2423,84,gemelo
+2027-07-02,4,79.2,19.57,97.6,0,0,1,0,False,"Coche a clase, Clase, Coche de vuelta",,84.2325,84,gemelo
+2027-07-03,5,99.46,14.4,146.7,0,1,0,0,False,"Día fuera, Salida",,84.2159,84,gemelo
+2027-07-04,6,79.4,28.7,63.5,0,0,0,0,False,Salida corta,Salida corta,84.2111,84,gemelo
+2027-07-05,0,79.41,18.63,122.1,0,0,1,1,False,"Coche a clase, Clase, Coche de vuelta",,84.2037,84,gemelo
+2027-07-06,1,78.95,29.76,62.5,0,0,0,0,False,Gimnasio,,84.1986,84,gemelo
+2027-07-07,2,79.32,48.31,66.2,0,0,1,0,False,"Coche a clase, Clase, Coche de vuelta",,84.1937,84,gemelo
+2027-07-08,3,79.22,22.75,68.0,0,0,0,0,False,"Gimnasio, Café",Café,84.1882,84,gemelo
+2027-07-09,4,79.25,37.26,72.9,0,0,1,0,False,"Coche a clase, Clase, Coche de vuelta",,84.1796,84,gemelo
+2027-07-10,5,99.31,32.28,102.2,0,1,0,0,False,Salida,,84.1636,84,gemelo
+2027-07-11,6,79.57,48.06,39.3,0,0,0,0,False,Salida corta,,84.1598,84,gemelo
+2027-07-12,0,79.43,25.85,78.3,0,0,1,0,False,"Coche a clase, Clase, Coche de vuelta",,84.1536,84,gemelo
+2027-07-13,1,79.19,33.17,58.2,0,0,0,0,False,Gimnasio,Gimnasio,84.1487,84,gemelo
+2027-07-14,2,79.22,35.73,107.1,0,0,2,0,False,"Coche a clase, Clase, Coche de vuelta",,84.1428,84,gemelo
+2027-07-15,3,79.47,38.04,51.5,0,0,0,0,False,Gimnasio,,84.1349,84,gemelo
+2027-07-16,4,99.18,21.23,89.8,0,0,0,0,False,"Coche a clase, Clase, Coche de vuelta, Tomar algo / cena",,84.1216,84,gemelo
+2027-07-17,5,99.32,23.01,117.7,0,1,0,0,False,Salida,,84.1059,84,gemelo
+2027-07-18,6,79.91,32.67,56.7,0,0,0,0,False,"Salida corta, Tomar algo / cena","Salida corta, Tomar algo / cena",84.1012,84,gemelo
+2027-07-19,0,79.17,17.2,105.3,0,0,1,1,False,"Coche a clase, Clase, Coche de vuelta",,84.0934,84,gemelo
+2027-07-20,1,79.38,39.65,47.5,0,0,0,0,False,Gimnasio,Gimnasio,84.0892,84,gemelo
+2027-07-21,2,79.57,43.18,69.8,0,0,1,0,False,"Coche a clase, Clase, Coche de vuelta",,84.0839,84,gemelo
+2027-07-22,3,79.27,28.32,63.5,0,0,0,0,False,Gimnasio,,84.0789,84,gemelo
+2027-07-23,4,79.54,20.32,69.6,0,0,0,0,False,"Coche a clase, Clase, Coche de vuelta",,84.073,85,gemelo
+2027-07-24,5,79.12,12.75,113.0,0,1,0,0,False,Salida,Salida,84.0621,84,gemelo
+2027-07-25,6,79.2,46.14,44.0,0,0,0,0,False,,,84.0582,84,gemelo
+2027-07-26,0,79.24,25.07,90.8,0,0,1,0,False,"Coche a clase, Clase, Coche de vuelta",,84.052,84,gemelo
+2027-07-27,1,79.25,19.22,70.9,0,0,0,0,False,"Café, Gimnasio","Café, Gimnasio",84.0459,84,gemelo
+2027-07-28,2,79.34,29.78,96.8,0,0,1,0,False,"Coche a clase, Clase, Coche de vuelta, Café",Café,84.0399,83,gemelo
+2027-07-29,3,79.38,41.81,45.7,0,0,0,0,False,Gimnasio,Gimnasio,84.0322,84,gemelo
+2027-07-30,4,99.09,22.2,88.2,0,0,0,0,False,"Coche a clase, Clase, Coche de vuelta",,84.0192,84,gemelo
+2027-07-31,5,99.28,11.78,128.6,0,1,0,0,False,Salida,,84.0008,84,gemelo
+2027-08-01,6,79.2,45.86,44.5,0,0,0,0,False,Salida corta,Salida corta,83.9969,84,gemelo
+2027-08-02,0,79.42,18.61,112.2,0,0,1,1,False,"Coche a clase, Clase, Coche de vuelta",,83.9894,84,gemelo
+2027-08-03,1,79.4,31.1,59.9,0,0,0,0,False,Gimnasio,Gimnasio,83.9844,84,gemelo
+2027-08-04,2,79.37,40.11,81.2,0,0,1,0,False,"Coche a clase, Clase, Coche de vuelta",,83.9793,84,gemelo
+2027-08-05,3,79.45,44.8,43.5,0,0,0,0,False,Gimnasio,,83.9752,83,gemelo
+2027-08-06,4,79.4,21.54,68.3,0,0,0,0,False,"Coche a clase, Clase, Coche de vuelta",,83.9695,84,gemelo
+2027-08-07,5,79.11,4.38,124.5,1,1,0,0,True,Salida,Salida,83.9554,84,gemelo
+2027-08-08,6,79.39,37.24,52.4,0,0,0,0,False,"Salida corta, Tomar algo / cena","Salida corta, Tomar algo / cena",83.9509,84,gemelo
+2027-08-09,0,79.13,16.05,121.9,0,0,1,1,False,"Coche a clase, Clase, Coche de vuelta",,83.9418,84,gemelo
+2027-08-10,1,84.19,37.54,58.3,0,0,0,0,False,Gimnasio,Gimnasio,83.9363,84,gemelo
+2027-08-11,2,79.71,47.87,65.5,0,0,1,0,False,"Coche a clase, Clase, Coche de vuelta",,83.9304,84,gemelo
+2027-08-12,3,84.24,34.05,59.2,0,0,0,0,False,Gimnasio,Gimnasio,83.9213,84,gemelo
+2027-08-13,4,99.11,11.61,101.8,0,0,0,0,False,"Coche a clase, Clase, Coche de vuelta",,83.9077,84,gemelo
+2027-08-14,5,84.02,32.84,92.1,0,1,0,0,False,Salida,Salida,83.8978,84,gemelo
+2027-08-15,6,79.58,32.07,57.9,0,0,0,0,False,Café,Café,83.893,84,gemelo
+2027-08-16,0,79.63,19.93,118.4,0,0,1,1,False,"Coche a clase, Clase, Coche de vuelta, Café",Café,83.8847,84,gemelo
+2027-08-17,1,84.15,49.14,45.6,0,0,0,0,False,Gimnasio,,83.8797,84,gemelo
+2027-08-18,2,79.37,47.27,69.8,0,0,1,0,False,"Coche a clase, Clase, Coche de vuelta",,83.874,84,gemelo
+2027-08-19,3,84.68,48.92,43.6,0,0,0,0,False,Gimnasio,Gimnasio,83.869,84,gemelo
+2027-08-20,4,79.47,18.47,69.7,0,0,0,0,False,"Coche a clase, Clase, Coche de vuelta, Café",Café,83.8592,84,gemelo
+2027-08-21,5,99.38,15.6,123.3,0,1,0,0,False,Salida,,83.8415,84,gemelo
+2027-08-22,6,78.96,40.4,50.9,0,0,0,0,False,,,83.8375,84,gemelo
+2027-08-23,0,79.06,16.81,152.2,0,1,1,1,False,"Coche a clase, Clase, Coche de vuelta, Café",Café,83.8276,84,gemelo
+2027-08-24,1,79.37,35.9,54.0,0,0,0,0,False,Gimnasio,Gimnasio,83.8231,84,gemelo
+2027-08-25,2,79.2,39.17,88.6,0,0,1,0,False,"Coche a clase, Clase, Coche de vuelta",,83.8171,84,gemelo
+2027-08-26,3,84.46,40.02,53.0,0,0,0,0,False,Gimnasio,,83.8084,84,gemelo
+2027-08-27,4,99.5,39.1,69.3,0,0,0,0,False,"Coche a clase, Clase, Coche de vuelta",,83.8002,84,gemelo
+2027-08-28,5,79.16,20.79,107.7,0,1,0,0,False,"Cine, Salida",Salida,83.792,84,gemelo
+2027-08-29,6,79.31,28.17,62.1,0,0,0,0,False,"Tomar algo / cena, Salida corta",Salida corta,83.787,84,gemelo
+2027-08-30,0,79.1,16.75,149.8,0,0,1,1,False,"Coche a clase, Clase, Coche de vuelta",,83.778,84,gemelo
+2027-08-31,1,84.64,28.2,67.2,0,0,0,0,False,"Gimnasio, Café",Café,83.7719,83,gemelo
+2027-09-01,2,79.32,44.51,71.1,0,0,1,0,False,"Coche a clase, Clase, Coche de vuelta",,83.7652,83,gemelo
+2027-09-02,3,89.31,49.37,48.6,0,0,0,0,False,Gimnasio,,83.7558,84,gemelo
+2027-09-03,4,99.47,37.3,71.6,0,0,0,0,False,"Coche a clase, Clase, Coche de vuelta",,83.7457,84,gemelo
+2027-09-04,5,89.24,32.16,98.6,0,1,0,0,False,Salida,Salida,83.7332,84,gemelo
+2027-09-05,6,78.94,41.01,50.3,0,0,0,0,False,Cine,,83.7293,84,gemelo
+2027-09-06,0,79.29,19.37,114.3,0,0,1,1,False,"Coche a clase, Clase, Coche de vuelta, Café",Café,83.72,84,gemelo
+2027-09-07,1,89.43,24.08,79.1,0,0,0,0,False,"Gimnasio, Café","Gimnasio, Café",83.7126,83,gemelo
+2027-09-08,2,79.16,40.62,88.0,0,0,1,0,False,"Coche a clase, Clase, Coche de vuelta",,83.7068,84,gemelo
+2027-09-09,3,84.36,38.21,56.0,0,0,0,0,False,Gimnasio,,83.6981,84,gemelo
+2027-09-10,4,99.46,40.26,69.8,0,0,0,0,False,"Coche a clase, Clase, Coche de vuelta",,83.6864,83,gemelo
+2027-09-11,5,99.33,48.34,81.9,0,1,0,0,False,Salida,,83.6721,84,gemelo
+2027-09-12,6,79.29,36.96,55.1,0,0,0,0,False,,,83.668,84,gemelo
+2027-09-13,0,78.93,17.08,131.9,0,0,1,1,False,"Coche a clase, Clase, Coche de vuelta, Café",Café,83.6582,84,gemelo
+2027-09-14,1,84.16,40.94,54.2,0,0,0,0,False,Gimnasio,Gimnasio,83.6531,83,gemelo
+2027-09-15,2,79.34,39.08,107.1,0,0,2,0,False,"Coche a clase, Clase, Coche de vuelta",,83.647,84,gemelo
+2027-09-16,3,84.5,38.78,55.7,0,0,0,0,False,Gimnasio,Gimnasio,83.6384,84,gemelo
+2027-09-17,4,99.08,0.0,112.4,1,0,0,0,True,"Coche a clase, Clase, Coche de vuelta, Café, Tomar algo / cena","Café, Tomar algo / cena",83.6207,84,gemelo
+2027-09-18,5,83.87,25.9,114.9,0,1,0,0,False,Salida,Salida,83.6101,84,gemelo
+2027-09-19,6,79.33,38.89,51.9,0,0,0,0,False,Salida corta,Salida corta,83.6062,84,gemelo
+2027-09-20,0,79.15,27.4,92.3,0,0,1,0,False,"Coche a clase, Clase, Coche de vuelta",,83.5986,84,gemelo
+2027-09-21,1,89.37,46.5,53.9,0,0,0,0,False,Gimnasio,Gimnasio,83.5928,83,gemelo
+2027-09-22,2,79.66,46.33,62.8,0,0,1,0,False,"Coche a clase, Clase, Coche de vuelta",,83.5875,83,gemelo
+2027-09-23,3,84.42,41.01,53.5,0,0,0,0,False,Gimnasio,,83.579,83,gemelo
+2027-09-24,4,99.33,9.99,100.9,0,0,0,0,False,"Coche a clase, Clase, Coche de vuelta, Café",Café,83.5623,83,gemelo
+2027-09-25,5,99.15,17.0,127.0,0,1,0,0,False,Salida,,83.5464,83,gemelo
+2027-09-26,6,79.14,44.59,47.4,0,0,0,0,False,Cine,,83.5428,83,gemelo
+2027-09-27,0,79.52,17.79,109.6,0,0,1,1,False,"Coche a clase, Clase, Coche de vuelta",,83.5338,84,gemelo
+2027-09-28,1,89.19,36.72,64.6,0,0,0,0,False,Gimnasio,,83.5276,83,gemelo
+2027-09-29,2,79.26,30.69,93.9,0,0,1,0,False,"Coche a clase, Clase, Coche de vuelta, Café",Café,83.5203,83,gemelo
+2027-09-30,3,89.09,28.21,73.0,0,0,0,0,False,Gimnasio,,83.5099,83,gemelo
+2027-10-01,4,99.24,9.82,103.7,1,0,0,0,False,"Coche a clase, Clase, Coche de vuelta, Café, Cine",Cine,83.4933,84,gemelo
+2027-10-02,5,98.95,25.26,111.5,0,1,0,0,False,Salida,,83.478,83,gemelo
+2027-10-03,6,79.01,41.27,51.2,0,0,0,0,False,,,83.4742,83,gemelo
+2027-10-04,0,79.4,17.95,110.9,0,0,1,0,False,"Coche a clase, Clase, Coche de vuelta, Café",Café,83.4654,83,gemelo
+2027-10-05,1,84.42,45.63,48.4,0,0,0,0,False,Gimnasio,Gimnasio,83.4606,84,gemelo
+2027-10-06,2,79.18,43.11,71.4,0,0,1,0,False,"Coche a clase, Clase, Coche de vuelta",,83.4523,84,gemelo
+2027-10-07,3,99.12,36.14,74.6,0,0,0,0,False,"Gimnasio, Café",,83.4405,84,gemelo
+2027-10-08,4,99.37,9.42,106.5,1,0,0,0,False,"Coche a clase, Clase, Coche de vuelta, Café",Café,83.4237,84,gemelo
+2027-10-09,5,99.56,24.48,114.8,0,1,0,0,False,Salida,,83.4084,84,gemelo
+2027-10-10,6,79.36,40.43,48.5,0,0,0,0,False,Salida corta,Salida corta,83.4047,84,gemelo
+2027-10-11,0,79.31,19.75,146.5,0,1,1,1,False,"Coche a clase, Clase, Coche de vuelta",,83.3957,84,gemelo
+2027-10-12,1,84.02,26.32,68.5,0,0,0,0,False,"Gimnasio, Café",Café,83.3897,84,gemelo
+2027-10-13,2,78.9,24.56,110.7,0,0,1,0,False,"Coche a clase, Clase, Coche de vuelta, Café",Café,83.3821,83,gemelo
+2027-10-14,3,84.35,43.74,47.7,0,0,0,0,False,Gimnasio,,83.3738,83,gemelo
+2027-10-15,4,99.55,45.04,63.7,0,0,0,0,False,"Coche a clase, Clase, Coche de vuelta",,83.3651,84,gemelo
+2027-10-16,5,84.28,27.75,97.8,0,1,0,0,False,Salida,Salida,83.3552,84,gemelo
+2027-10-17,6,78.54,37.96,53.5,0,0,0,0,False,,,83.3513,84,gemelo
+2027-10-18,0,79.48,18.09,111.4,0,0,1,1,False,"Coche a clase, Clase, Coche de vuelta",,83.3433,83,gemelo
+2027-10-19,1,84.3,46.44,47.3,0,0,0,0,False,Gimnasio,Gimnasio,83.3386,84,gemelo
+2027-10-20,2,79.21,37.09,87.3,0,0,1,0,False,"Coche a clase, Clase, Coche de vuelta",,83.3328,84,gemelo
+2027-10-21,3,84.28,42.33,50.9,0,0,0,0,False,Gimnasio,,83.3244,83,gemelo
+2027-10-22,4,99.13,9.9,105.3,1,0,0,0,False,"Coche a clase, Clase, Coche de vuelta, Café",Café,83.3079,83,gemelo
+2027-10-23,5,99.38,12.68,129.9,0,1,0,0,False,Salida,,83.2906,83,gemelo
+2027-10-24,6,79.21,29.42,64.8,0,0,0,0,False,,,83.286,83,gemelo
+2027-10-25,0,79.06,16.44,168.2,0,1,1,1,False,"Coche a clase, Clase, Coche de vuelta",,83.2753,83,gemelo
+2027-10-26,1,88.95,39.12,63.7,0,0,0,0,False,Gimnasio,,83.2693,84,gemelo
+2027-10-27,2,79.23,41.11,81.0,0,0,1,0,False,"Coche a clase, Clase, Coche de vuelta",,83.2627,84,gemelo
+2027-10-28,3,89.49,33.32,65.7,0,0,0,0,False,"Café, Gimnasio","Café, Gimnasio",83.2528,84,gemelo
+2027-10-29,4,99.22,7.61,103.4,1,0,0,0,False,"Coche a clase, Clase, Coche de vuelta, Café, Tomar algo / cena",,83.2355,83,gemelo
+2027-10-30,5,99.19,26.48,112.9,0,1,0,0,False,Salida,,83.2202,83,gemelo
+2027-10-31,6,79.34,36.16,54.7,0,0,0,0,False,Tomar algo / cena,Tomar algo / cena,83.2161,83,gemelo
+2027-11-01,0,79.18,26.2,98.0,0,0,1,0,False,"Coche a clase, Clase, Coche de vuelta, Café",Café,83.2081,83,gemelo
+2027-11-02,1,89.27,46.24,53.2,0,0,0,0,False,Gimnasio,Gimnasio,83.2024,83,gemelo
+2027-11-03,2,79.21,30.45,101.3,0,0,1,0,False,"Coche a clase, Clase, Coche de vuelta",,83.1952,83,gemelo
+2027-11-04,3,89.36,41.76,55.9,0,0,0,0,False,"Gimnasio, Café","Gimnasio, Café",83.1858,83,gemelo
+2027-11-05,4,98.91,23.18,89.9,0,0,0,0,False,"Coche a clase, Clase, Coche de vuelta, Cine",Cine,83.1742,83,gemelo
+2027-11-06,5,93.99,7.77,142.9,1,1,0,0,False,Salida,Salida,83.1571,83,gemelo
+2027-11-07,6,79.47,43.24,45.4,0,0,0,0,False,Salida corta,,83.1536,83,gemelo
+2027-11-08,0,79.34,18.15,136.8,0,0,1,1,False,"Coche a clase, Clase, Coche de vuelta",,83.1435,83,gemelo
+2027-11-09,1,94.29,49.47,56.1,0,0,0,0,False,Gimnasio,Gimnasio,83.137,83,gemelo
+2027-11-10,2,79.23,21.57,118.8,0,0,2,0,False,"Coche a clase, Clase, Coche de vuelta, Café",Café,83.1281,83,gemelo
+2027-11-11,3,94.66,50.72,52.0,0,0,0,0,False,Gimnasio,Gimnasio,83.1182,83,gemelo
+2027-11-12,4,99.22,13.97,99.3,0,0,0,0,False,"Coche a clase, Clase, Coche de vuelta",,83.1032,83,gemelo
+2027-11-13,5,99.22,32.67,102.1,0,1,0,0,False,Salida,,83.0876,83,gemelo
+2027-11-14,6,84.38,47.42,45.7,0,0,0,0,False,"Salida corta, Café","Salida corta, Café",83.0833,83,gemelo
+2027-11-15,0,79.03,13.43,146.2,0,1,1,1,False,"Coche a clase, Clase, Coche de vuelta",,83.0756,83,gemelo
 2026-11-16,0,79.2,18.0,137.3,0,0,1,1,False,"Coche a clase, Clase, Coche de vuelta",,85.9916,86,oraculo
 2026-11-17,1,79.26,34.91,54.2,0,0,0,0,False,Gimnasio,,85.9872,86,oraculo
 2026-11-18,2,78.89,39.92,82.7,0,0,1,0,False,"Coche a clase, Clase, Coche de vuelta",,85.9825,86,oraculo

@@ -33,8 +33,10 @@ class GemeloPorLotes:
     def __call__(self, ctx) -> int:
         limites = self.config.limites
         self.uso.calendario(ctx.manana, ctx.calendario_manana)
+        # La misma semilla que usa el servicio de modelos (la fecha prevista), para que los lotes y la operación
+        # tomen las mismas decisiones con los mismos datos (REQ-0200)
         prev = self.uso.prevision(ctx.manana, ctx.calendario_manana, ctx.nivel, ctx.momento,
-                                  semilla=len(self.registro), limites=limites)
+                                  semilla=ctx.manana.toordinal(), limites=limites)
         costes = self.degradacion.coste_limites(limites) if len(self.degradacion.perfil) >= 96 else None
         d = decidir(prev["probabilidad"], costes, self.riesgo_dias, prev["consumo"])
         self.registro.append({"dia": ctx.manana, "limite": d.limite_aplicado, "dudosa": d.dudosa,
