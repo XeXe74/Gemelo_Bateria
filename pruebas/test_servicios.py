@@ -137,6 +137,19 @@ def test_estado_guardado_y_recuperado(modelos, monkeypatch):
     assert otro.ultimo_ts == modelos.ultimo_ts and len(otro.degradacion.perfil) == 96
 
 
+def test_senales_sin_inicializar_no_reinician_los_modelos(modelos):
+    """Al arrancar, el conector publica las señales sin valor (K = 10) con la hora real, que en una simulación
+    acelerada es anterior al tiempo simulado. No deben tomarse como una vuelta a empezar del activo."""
+    from datetime import datetime
+    enviar_dia(modelos, datetime(2027, 10, 20, 0, 0))
+    ultimo, dias = modelos.ultimo_ts, modelos.uso.dias_aprendidos
+    ts = S.iso(datetime(2026, 12, 6, 17, 52, tzinfo=modelos.srv.ZONA))
+    for n in (S.LEVEL, S.TEMPERATURE, S.PLUGGED, S.SLEEP, S.SOH):
+        modelos.recibir("", S.senal(n, None, S.Q_OK, S.K_NO_INICIALIZADO, ts=ts).encode())
+    assert modelos.ultimo_ts == ultimo and modelos.uso.dias_aprendidos == dias
+    assert not any("reiniciados" in mensaje for _, mensaje in modelos.s.registros)
+
+
 def test_vigilancia_de_los_rangos_del_modelo_de_degradacion(modelos):
     """Temperatura fuera del rango nominal: aviso en el registro; fuera del validado: una alarma al día (DEC-23)."""
     from datetime import datetime

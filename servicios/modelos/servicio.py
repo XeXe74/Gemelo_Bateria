@@ -155,14 +155,16 @@ class Modelos:
 
     def procesar(self, ts: str, m: dict[str, dict]) -> None:
         t = local(ts)
+        # La calidad se comprueba antes que la fecha: las señales sin inicializar que el conector publica al arrancar
+        # llevan la hora real, que en una simulación acelerada parece una vuelta atrás y no debe reiniciar los modelos.
+        validas = all(b["q"] == S.Q_OK and b["k"] in (S.K_OK, S.K_INCOMPATIBLE) for b in m.values())
+        if not validas:
+            return  # sin calidad suficiente no se aprende de esa medida
         if self.ultimo_t is not None and t <= self.ultimo_t:
             if self.ultimo_t - t > timedelta(days=1):  # el activo ha vuelto a empezar el periodo simulado
                 self.reiniciar(f"el activo vuelve a empezar en {t:%d/%m/%Y}")
             else:
                 return  # medida repetida (por ejemplo, tras una solicitud de histórico)
-        validas = all(b["q"] == S.Q_OK and b["k"] in (S.K_OK, S.K_INCOMPATIBLE) for b in m.values())
-        if not validas:
-            return  # sin calidad suficiente no se aprende de esa medida
         nivel, temp = float(m[S.LEVEL]["v"]), float(m[S.TEMPERATURE]["v"])
         enchufado, dormir = int(m[S.PLUGGED]["v"]), int(m[S.SLEEP]["v"])
         dt_h = 0.25 if self.ultimo_t is None else min(24.0, max(0.25, (t - self.ultimo_t) / timedelta(hours=1)))

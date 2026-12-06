@@ -429,6 +429,8 @@ dialog.dialogo-ancho { width: min(1100px, 96vw); max-height: 92vh; overflow-y: a
 @media (max-width: 700px) {
   .rejilla { grid-template-columns: 1fr; padding: 10px; gap: 10px; }
   .centro { height: 62vh; min-height: 420px; }
+  /* Con el margen de 10 px de la rejilla, la escena no puede salir más de 10 px o la página se desplaza de lado */
+  #escena { inset: -10px -10px 156px; }
   .marca-sub, .ayuda-escena, .leyenda-historico { display: none; }
   .barra { grid-template-columns: 1fr; }
   .barra-derecha { flex-wrap: wrap; gap: 6px; justify-content: flex-start; }
