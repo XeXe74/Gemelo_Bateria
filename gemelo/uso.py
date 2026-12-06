@@ -24,7 +24,7 @@ import numpy as np
 
 from .decision import LIMITES
 
-VERSION = "MOD-001 v1.1"
+VERSION = "MOD-001 v1.2"
 PASO_H = 0.25
 FUERA = {"clase", "clase_datos", "carplay", "gimnasio", "social", "cena", "cine", "noche_fuera", "salida_corta",
          "dia_fuera", "imprevisto"}
@@ -33,6 +33,10 @@ CONSUMO_INICIAL = {"casa": 2.8, "dormir": 1.2, "clase": 2.5, "clase_datos": 11.2
                    "social": 10.0, "cena": 7.0, "cine": 1.0, "noche_fuera": 9.0, "salida_corta": 6.0, "dia_fuera": 7.0}
 SIGMA_PREVIO = 0.3  # incertidumbre del consumo inicial (logaritmo)
 SIGMA_DIA = 0.25  # variación del consumo de una actividad de un día a otro (logaritmo)
+# Memoria del aprendizaje (DEC-33): la incertidumbre de cada consumo no baja de la que darían unas 10 observaciones,
+# por lo que cada día nuevo pesa al menos 1/10 y el modelo sigue los cambios de rutina en lugar de quedarse fijo.
+MEMORIA = 10
+VAR_MINIMA = SIGMA_DIA ** 2 / (MEMORIA - 1)
 SIGMA_PASO = 0.25  # variación de un intervalo de 15 minutos a otro
 INCIDENTE = 5.0
 # Hábitos de carga del usuario (concepto de operación)
@@ -137,7 +141,7 @@ class ModeloUso:
             # Actualización normal-normal del logaritmo del consumo, con la variación entre días como error
             prec = 1 / self.var[act] + 1 / SIGMA_DIA ** 2
             self.mu[act] = (self.mu[act] / self.var[act] + obs / SIGMA_DIA ** 2) / prec
-            self.var[act] = 1 / prec
+            self.var[act] = max(1 / prec, VAR_MINIMA)
         # Los estados guardados antes de la vigilancia del rango no tienen el historial de comprobaciones
         self.__dict__.setdefault("comprobaciones", deque(maxlen=COBERTURA_DIAS)).append(dentro)
         self.dias_aprendidos += 1

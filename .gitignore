@@ -34,3 +34,6 @@ descargas_por_revisar/
 # Certificados TLS (se generan en cada instalación)
 *.crt
 *.key
+
+# Resultados de la evaluación de 12 meses: son evidencia del informe de pruebas
+!data/evaluacion/

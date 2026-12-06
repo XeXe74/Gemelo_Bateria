@@ -162,7 +162,7 @@ services:
   modelos:
     <<: *servicio-python
     build: {context: ., dockerfile: servicios/modelos/Dockerfile}
-    image: gdb/modelos:0.3
+    image: gdb/modelos:0.4
     environment:
       BUS_CA: /certificados/ca.crt
       BUS_USUARIO: modelos

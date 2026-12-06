@@ -408,6 +408,63 @@ Cada decisión tiene un identificador DEC-nn, que se cita en el código y en los
 - **Afecta a.** GDB-DIS (apartado 3.1), `despliegue/telegraf/telegraf.conf`, `docker-compose.yml` (variable
   PROYECTO de Telegraf) y `herramientas/panel_aplicacion.py`.
 
+## DEC-31 · 06/12/2026 · Diseño de la evaluación de 12 meses: oráculo y llegada al 80 %
+
+- **Decisión.** La evaluación simula los 10 años de uso con la misma batería (la del iPhone del usuario) y cinco
+  estrategias: siempre 100 %, siempre 80 %, carga optimizada de iOS, gemelo y oráculo. El oráculo es un gemelo
+  «perfecto»: cada noche prueba los límites de menor a mayor sobre una copia del activo simulado, que conoce el día
+  siguiente real con sus imprevistos, y aplica el primero que no da un incidente, o el 100 % si ninguno lo evita.
+  Como ninguna estrategia llega al 80 % de salud dentro del año, la fecha se extrapola con la batería «real» del
+  simulador, repitiendo el mismo año (niveles y temperaturas de cada paso) hasta que la salud baja del 80 %. Los
+  meses ganados se miden frente a siempre 100 %, y su valor en euros, con el coste por punto de salud de la maqueta
+  (109 € / 20 puntos). Se añaden dos análisis de sensibilidad: el riesgo aceptado (30 y 365 días) y la velocidad
+  de degradación por ciclado de la batería real (×0,7 y ×1,3), que el gemelo no conoce.
+- **Motivo.** El oráculo marca el techo de lo que podría ganar cualquier gemelo con el mismo comportamiento del
+  usuario, por lo que permite saber si lo que gana el gemelo es mucho o poco. La extrapolación con la propia batería
+  del simulador respeta que la degradación por calendario se frena con el tiempo, cosa que una recta no hace.
+- **Alternativas descartadas.** Un oráculo que conociera todo el año, que no se diferencia del anterior porque la
+  decisión de cada noche solo afecta al día siguiente; extrapolar con una recta a partir de la pérdida del año, que
+  adelantaría la fecha; y usar la proyección del propio modelo de degradación, que es lo que se quiere comprobar
+  (REQ-0170).
+- **Afecta a.** `evaluacion/` (nuevo), `sim/simulador.py` (el oráculo recibe el activo y se devuelve la batería
+  final) y el informe de pruebas.
+
+## DEC-32 · 06/12/2026 · Escenario de cambio de rutina para medir la adaptación (OBJ-05)
+
+- **Decisión.** La adaptación a un cambio de rutina se mide con el año principal (semilla 0) modificado: desde el
+  01/02/2027, inicio del segundo cuatrimestre, el usuario comparte datos con el portátil en todas las clases, por
+  lo que las de los miércoles y los viernes pasan de 2,5 a 8 %/h. El calendario no cambia. Se mide cuántos días
+  tarda el modelo de uso en acercarse al nuevo consumo (a menos del 20 %), cuándo avisaría la vigilancia de su
+  rango (DEC-23) y cuántos incidentes provoca el cambio.
+- **Motivo.** Es un cambio verosímil en la vida del usuario y el más difícil para el gemelo, ya que no se ve en el
+  calendario y solo se puede notar en lo que gasta el móvil. Cambiar solo el consumo de una actividad permite medir
+  la adaptación sin mezclarla con otros efectos.
+- **Alternativas descartadas.** Generar un año nuevo con la rutina cambiada, que mezclaría el cambio con otro azar
+  de uso; y cambiar el horario de una actividad que ya aparece en el calendario, que el gemelo ve de inmediato y no
+  exige adaptación.
+- **Afecta a.** `evaluacion/cambio_rutina.py` (nuevo) y el informe de pruebas.
+
+## DEC-33 · 06/12/2026 · Memoria del aprendizaje del modelo de uso (MOD-001 v1.2)
+
+- **Decisión.** En la actualización bayesiana de cada consumo, la incertidumbre no baja de la que darían 10
+  observaciones (varianza mínima de 0,25² / 9 en el logaritmo). Así, cada día nuevo pesa al menos una décima parte
+  y el modelo recuerda, en la práctica, las 10 últimas observaciones de cada actividad. El modelo pasa a la versión
+  MOD-001 v1.2 y la maqueta digital (`maqueta.json`), a la 1.5.
+- **Motivo.** En el escenario de cambio de rutina (DEC-32), la vigilancia del rango avisaba a los 8 días, pero el
+  modelo no llegaba a adaptarse en todo el año: con la actualización sin memoria, cada día nuevo pesa 1/n, por lo
+  que tras 2 meses de clases un cambio apenas mueve la estimación. Al final del año estimaba 6,55 %/h en clase
+  frente a 8,46 reales, y preveía 13 puntos menos de consumo los días de clase. Con la memoria, la estimación queda
+  a menos del 20 % del nuevo consumo a los 59 días y el sesgo baja a −3,3 puntos.
+- **Coste.** En la evaluación de 12 meses sin cambios de rutina, el gemelo gana 8,5 meses en lugar de 8,9 (7,0 a
+  10,5), con los mismos incidentes (+0,5 al año), ya que las estimaciones varían algo más y el modelo de decisión
+  es algo más prudente. La validación con las capturas reales no cambia (16,8 puntos frente a 16,7), porque usa los
+  consumos iniciales. Al cambiar la versión, el servicio de modelos no carga el estado guardado de la versión
+  anterior y empieza a aprender de nuevo.
+- **Alternativas descartadas.** Reiniciar el modelo cuando salta la alarma de la vigilancia, que tira también lo
+  aprendido de las actividades que no han cambiado; una ventana fija de días, que exige guardar las observaciones;
+  y una memoria más larga (20 observaciones), que tarda 122 días en adaptarse.
+- **Afecta a.** `gemelo/uso.py`, `maqueta/maqueta.json`, GDB-MOD (ficha de MOD-001) y el informe de pruebas.
+
 ## Referencias
 
 Preger, Y., Barkholtz, H. M., Fresquez, A., Campbell, D. L., Juba, B. W., Romàn-Kustas, J., Ferreira, S. R. y

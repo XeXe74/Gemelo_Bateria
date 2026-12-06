@@ -39,8 +39,12 @@ def simular(datos: DatosUso, politica: Politica, seed_unidad: int = 1234,
     """Recorre el año entero de una vez (modo por lotes) con el mismo activo que el servicio.
 
     observador, si se indica, recibe en cada paso el instante y la medida que publicaría el móvil (nivel,
-    conexión, modo Dormir, temperatura y salud de Ajustes) más el límite aplicado: es lo que ve el gemelo."""
+    conexión, modo Dormir, temperatura y salud de Ajustes) más el límite aplicado: es lo que ve el gemelo.
+    Si la política tiene el método conocer(), recibe el activo completo: solo lo usa el oráculo de la evaluación,
+    que conoce el futuro (DEC-31)."""
     act = Activo(datos, seed_unidad, parametros)
+    if hasattr(politica, "conocer"):
+        politica.conocer(act)
     while not act.terminado:
         ctx = act.inicio_paso()
         if ctx is not None:
@@ -63,6 +67,7 @@ def simular(datos: DatosUso, politica: Politica, seed_unidad: int = 1234,
         "eventos_reales": reales.drop(columns="dia_semana"),
         "decisiones": pd.DataFrame(act.decisiones),
         "ocultos": act.ocultos(),
+        "bateria": act.bat,  # estado final de la batería «real», para extrapolar la llegada al 80 %
     }
 
 
