@@ -1,4 +1,5 @@
-"""Modelo de decisión MOD-003: regla, duda y respuesta (REQ-0060, REQ-0120 y REQ-0130, DEC-15 y DEC-16)."""
+"""Modelo de decisión MOD-003: regla, duda, respuesta y explicación (REQ-0060, REQ-0120, REQ-0130, REQ-0400 y
+REQ-0420; DEC-15, DEC-16 y DEC-34)."""
 from gemelo.decision import decidir, hora_corte
 from datetime import datetime
 
@@ -48,7 +49,7 @@ def test_limites_del_cargador_de_la_maqueta():
 def test_explicacion_con_ahorro():
     costes = {L: {"puntos": L / 10000, "euros": L / 10000 * 5.45} for L in (80, 85, 90, 95, 100)}
     texto = decidir(CLARA, costes).explicacion()
-    assert "Límite del 80 %" in texto and "ahorra" in texto
+    assert "basta con el 80 %, el límite más bajo" in texto and "ahorra" in texto
 
 
 def test_hora_de_corte():
@@ -62,3 +63,24 @@ def test_explicacion_cuando_se_aplica_el_limite_seguro():
     d = decidir(p, riesgo_dias=365)
     assert (d.limite_aplicado, d.regla, d.dudosa) == (85, 80, False)
     assert "Con el 80 % la estimación también queda por debajo (0,15 %)" in d.explicacion()
+
+
+def test_explicacion_con_los_eventos_y_un_consumo_mayor_que_el_100():
+    eventos = [{"nombre": "Clase", "inicio": datetime(2026, 11, 20, 10), "fin": datetime(2026, 11, 20, 14)},
+               {"nombre": "Gimnasio", "inicio": datetime(2026, 11, 20, 17), "fin": datetime(2026, 11, 20, 19)}]
+    texto = decidir(CLARA, consumo={"media": 117, "inferior": 90, "superior": 150}, eventos=eventos).explicacion()
+    assert texto.startswith("Mañana en el calendario: Clase de 10:00 a 14:00 y Gimnasio de 17:00 a 19:00.")
+    assert "pasa del 100 % porque cuenta con las cargas" in texto
+    assert "Mañana no hay nada en el calendario" in decidir(CLARA, eventos=[]).explicacion()
+
+
+def test_explicacion_dice_por_que_no_basta_el_limite_anterior():
+    p = prob((0.02, 0.015, 0.025), (0.005, 0.003, 0.008), (0, 0, 0.001), (0, 0, 0.001), (0, 0, 0.001))
+    d = decidir(p, riesgo_dias=90)
+    assert d.limite_aplicado == 85 and "Con el 80 % sería del 2,00 %, demasiado alta" in d.explicacion()
+
+
+def test_sin_margen_cuando_ni_el_100_cumple_el_riesgo():
+    alta = decidir(prob(*[(0.2, 0.15, 0.25)] * 5), riesgo_dias=90)
+    assert alta.sin_margen and "conviene llevar el cargador" in alta.explicacion()
+    assert not decidir(CLARA, riesgo_dias=90).sin_margen

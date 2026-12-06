@@ -1,7 +1,7 @@
 {
   "id": "GDB-MAQ",
-  "version": "1.5",
-  "fecha": "2026-12-03",
+  "version": "1.6",
+  "fecha": "2026-12-06",
   "descripcion": "Maqueta digital del gemelo de la batería de un smartphone: estructura jerárquica del activo y de su entorno, con atributos, señales, modelos, documentación y configuración.",
   "modelo_3d": "modelo_3d.glb",
   "unidades_3d": "metros",
@@ -234,7 +234,7 @@
       "elementos": [
         "CHARGER1"
       ],
-      "version": "MOD-003 v1.1",
+      "version": "MOD-003 v1.2",
       "servicio": "decision"
     }
   ],

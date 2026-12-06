@@ -238,6 +238,34 @@ def test_decision_publica_probabilidad_y_coste_de_cada_limite(decision, monkeypa
     assert all({"puntos", "euros"} <= set(c) for c in rec["costes"].values())
 
 
+
+def test_aviso_de_riesgo_alto_una_vez_al_dia_y_eventos_en_la_explicacion(decision, monkeypatch):
+    """REQ-0420 (DEC-34): si ni con el 100 % se cumple el riesgo, se avisa al usuario una sola vez aunque la
+    previsión se repita. REQ-0400: la explicación nombra los eventos del calendario con su título."""
+    alta = {str(L): {"p": 0.09, "inferior": 0.07, "superior": 0.11} for L in (80, 85, 90, 95, 100)}
+
+    def api(metodo, ruta, cuerpo=None):
+        if ruta.endswith("prevision"):
+            return {"probabilidad": alta, "consumo": {"media": 104, "inferior": 77, "superior": 136},
+                    "version": "MOD-001", "enchufe": "2026-11-21T00:15:00.000Z", "nivel_al_enchufar": 40.0,
+                    "eventos": [{"inicio": "2026-11-21T20:00:00.000Z", "fin": "2026-11-22T02:00:00.000Z",
+                                 "actividad": "noche_fuera"}]}
+        return None
+    monkeypatch.setattr(decision, "consultar", api)
+    d = decision.Decisor()
+    evento = {"id": "EVT-1", "titulo": "Fiesta de cumpleaños", "actividad": "noche_fuera",
+              "inicio": "2026-11-21T20:00:00.000Z", "fin": "2026-11-22T02:00:00.000Z"}
+    d.recibir("", S.senal(S.EVENTS_TOMORROW, [evento], ts="2026-11-20T17:30:00.000Z").encode())
+    for n, v in ((S.LEVEL, 60.0), (S.PLUGGED, 0), (S.SLEEP, 0)):
+        d.recibir("", S.senal(n, v, ts="2026-11-20T17:30:00.000Z").encode())
+    # El calendario cambia y la previsión se repite
+    d.recibir("", S.senal(S.EVENTS_TOMORROW, [evento], ts="2026-11-20T17:45:00.000Z").encode())
+    recs = d.s.temas(S.tema(S.RECOMMENDATION))
+    assert len(recs) == 2 and recs[-1]["body"]["v"]["limite"] == 100
+    assert "Fiesta de cumpleaños de 21:00 a 03:00" in recs[-1]["body"]["v"]["explicacion"]
+    avisos = [a for a in d.s.avisos if "ni cargando" in a["mensaje"]]
+    assert len(avisos) == 1 and avisos[0]["nivel"] == "aviso" and avisos[0]["destino"] == "operador"
+
 def test_sin_servicio_de_modelos_se_aplica_el_limite_por_defecto(decision, monkeypatch):
     def caida(*a, **k):
         raise decision.ErrorModelos("sin respuesta")

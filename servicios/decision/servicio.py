@@ -11,6 +11,9 @@
       gemelo/CHARGER1/limit/command y la recomendación con su explicación. Si la duda sigue sin respuesta, aplica el
       límite seguro (REQ-0130). Si el servicio de modelos no responde, aplica el límite por defecto del cargador
       según la maqueta y avisa al administrador.
+    - La explicación de cada decisión empieza por los eventos del día siguiente, con el título del calendario
+      (REQ-0400). Si ni con el límite más alto se cumple el riesgo aceptado, avisa al usuario una vez al día para
+      que lleve el cargador (REQ-0420, DEC-34).
 """
 from __future__ import annotations
 
@@ -37,6 +40,10 @@ API = os.environ.get("MODELOS_URL", "http://modelos:8000/api/v1")
 CLAVE_API = os.environ.get("MODELOS_CLAVE", "")
 ESPERA_API_S = 3  # la orden tiene que salir en menos de 5 s (REQ-0300)
 PAUSA_TRAS_FALLO_S = 30  # tras un fallo de la API, las previsiones no se reintentan durante 30 s
+# Nombre de cada actividad, el mismo que en el panel, para los eventos sin título
+NOMBRES = {"social": "Quedada", "cena": "Cena", "cine": "Cine", "noche_fuera": "Salida nocturna",
+           "salida_corta": "Salida corta", "dia_fuera": "Día fuera", "gimnasio": "Gimnasio", "clase": "Clase",
+           "clase_datos": "Clase compartiendo datos", "carplay": "Coche con CarPlay"}
 
 
 class ErrorModelos(Exception):
@@ -103,6 +110,7 @@ class Decisor:
         self.prevision_para: tuple | None = None  # clave de la última previsión publicada
         self.preguntas: dict[date, dict] = {}  # una pregunta como mucho por día
         self.decidido: set[date] = set()
+        self.avisados: set[date] = set()  # días con aviso de riesgo alto (REQ-0420), uno como mucho por día
         self.fallo_api: float | None = None  # instante (reloj real) del último fallo de la API de modelos
 
     # --- Entradas -------------------------------------------------------------------------------------
@@ -167,7 +175,7 @@ class Decisor:
         pregunta = self.preguntas.get(dia)
         try:
             # De noche siempre se intenta: la consulta tarda como mucho 3 s, dentro del plazo de 5 s.
-            d, prev = self.calcular(ts, nivel, pregunta, enchufe=ts)
+            d, prev = self.calcular(dia, ts, nivel, pregunta, enchufe=ts)
         except ErrorModelos as e:
             limite = self.config.limite_por_defecto
             self.s.publicar(S.tema(S.COMMAND), S.senal(S.COMMAND, limite, ts=ts))
@@ -182,6 +190,7 @@ class Decisor:
             pregunta["estado"] = "sin respuesta"
         corte = D.hora_corte(nivel, d.limite_aplicado, t)
         self.publicar_recomendacion("decision", dia, d, prev, ts, corte)
+        self.avisar_sin_margen(dia, d)
         self.s.registro("info", f"Decisión para el {dia:%d/%m/%Y}: límite del {d.limite_aplicado} %"
                                 + (" (dudosa, sin respuesta: límite seguro)" if d.dudosa else ""))
 
@@ -204,7 +213,7 @@ class Decisor:
         if self.fallo_api is not None and time.monotonic() - self.fallo_api < PAUSA_TRAS_FALLO_S:
             return  # la API ha fallado hace poco: se espera antes de reintentar
         try:
-            d, prev = self.calcular(nivel["ts"], float(nivel["v"]), pregunta)
+            d, prev = self.calcular(dia, nivel["ts"], float(nivel["v"]), pregunta)
         except ErrorModelos as e:
             self.s.registro("error", f"No se pudo calcular la previsión de la noche: {e}")
             return
@@ -214,6 +223,7 @@ class Decisor:
         enchufe = local(prev["enchufe"])
         corte = D.hora_corte(prev["nivel_al_enchufar"], d.limite_aplicado, enchufe)
         self.publicar_recomendacion("prevision", dia, d, prev, nivel["ts"], corte)
+        self.avisar_sin_margen(dia, d)
 
     def preguntar(self, dia: date, d: D.Decision) -> dict:
         pregunta = {"id": f"PRE-{dia:%Y%m%d}", "para_dia": dia.isoformat(), "estado": "pendiente", "respuesta": None,
@@ -230,8 +240,32 @@ class Decisor:
                                 f"el {d.candidatos[-1]} %)")
         return pregunta
 
+    def avisar_sin_margen(self, dia: date, d: D.Decision) -> None:
+        """Si ni con el límite más alto se cumple el riesgo aceptado, avisa al usuario para que lleve el cargador.
+        Como mucho una vez al día, aunque la previsión se repita (REQ-0420, DEC-34)."""
+        if not d.sin_margen or dia in self.avisados:
+            return
+        self.avisados = {x for x in self.avisados if x >= dia - timedelta(days=7)} | {dia}
+        L = d.limite_aplicado
+        self.s.notificar("aviso", f"Para el {dia:%d/%m}, ni cargando al {L} % se llega con seguridad: la probabilidad "
+                                  f"de quedarse sin batería fuera de casa es del {D._pct(d.probabilidades[L]['p'])}, "
+                                  f"por encima del máximo aceptado (un día cada {d.riesgo_dias}). Conviene llevar el "
+                                  f"cargador o una batería externa.", "operador")
+        self.s.registro("info", f"Aviso de riesgo alto para el {dia:%d/%m/%Y}: ni con el {L} % se cumple el riesgo")
+
+    def eventos_del_dia(self, dia: date, prev: dict) -> list[dict]:
+        """Eventos en los que se basa la decisión: los del calendario, con su título, si son de ese día; si no, los
+        que usó la previsión, con el nombre de la actividad."""
+        cal = self.ultimo.get(S.EVENTS_TOMORROW)
+        if cal and cal["q"] == S.Q_OK and cal["k"] == S.K_OK and isinstance(cal["v"], list)                 and fecha_calendario(local(cal["ts"])) == dia:
+            fuente = [(e.get("titulo") or NOMBRES.get(e["actividad"], e["actividad"]), e["inicio"], e["fin"])
+                      for e in cal["v"]]
+        else:
+            fuente = [(NOMBRES.get(e["actividad"], e["actividad"]), e["inicio"], e["fin"]) for e in prev.get("eventos", [])]
+        return [{"nombre": n, "inicio": local(i), "fin": local(f)} for n, i, f in sorted(fuente, key=lambda x: x[1])]
+
     # --- Cálculo con los modelos ---------------------------------------------------------------------------
-    def calcular(self, ts: str, nivel: float, pregunta: dict | None, enchufe: str | None = None):
+    def calcular(self, dia: date, ts: str, nivel: float, pregunta: dict | None, enchufe: str | None = None):
         respuesta = pregunta["respuesta"] if pregunta else None
         cuerpo = {"instante": ts, "nivel": nivel, "enchufe": enchufe,
                   "imprevisto": None if respuesta is None else respuesta == "si"}
@@ -247,7 +281,8 @@ class Decisor:
         probabilidades = {int(L): p for L, p in prev["probabilidad"].items()}
         costes = {int(L): c for L, c in costes.items()} if costes else None
         versiones = [prev["version"], self.version_mod002(), D.VERSION]
-        d = D.decidir(probabilidades, costes, self.riesgo, prev["consumo"], respuesta, versiones)
+        d = D.decidir(probabilidades, costes, self.riesgo, prev["consumo"], respuesta, versiones,
+                      self.eventos_del_dia(dia, prev))
         return d, prev
 
     def version_mod002(self) -> str:

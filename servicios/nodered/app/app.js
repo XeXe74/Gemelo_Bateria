@@ -531,8 +531,14 @@ function pintarHistorico() {
     const dia = new Date(d.para_dia + "T12:00:00Z").toLocaleDateString("es-ES", {weekday: "short", day: "numeric", month: "short", year: "numeric"});
     const q = d.pregunta;
     const pregunta = q ? `<br><span class="tenue">Preguntó: «${escapar(q.texto)}» · ${q.estado === "respondida" ? "respuesta: " + (q.respuesta === "si" ? "sí" : "no") : q.estado}</span>` : "";
+    // Probabilidad de quedarse sin batería fuera de casa con cada límite, como en la tarjeta de la decisión (REQ-0400,
+    // DEC-34)
+    const pr = d.probabilidades || {};
+    const riesgos = Object.keys(pr).map(Number).sort((a, b) => a - b)
+      .map((L) => L === d.limite ? `<b>${L} %: ${coma(100 * pr[L].p, 2)} %</b>` : `${L} %: ${coma(100 * pr[L].p, 2)} %`);
+    const lineaRiesgo = riesgos.length ? `<br><span class="tenue">Probabilidad de quedarse sin batería con cada límite: ${riesgos.join(" · ")}${d.riesgo_dias ? ` (máximo aceptado: ${coma(100 / d.riesgo_dias, 2)} %)` : ""}</span>` : "";
     return `<li class="${d.dudosa ? "dudosa" : ""}"><span>Para el ${dia}</span><b class="hi-limite">${d.limite} %</b>
-      <span class="hi-exp">${escapar(d.explicacion)}${pregunta}</span></li>`;
+      <span class="hi-exp">${escapar(d.explicacion)}${lineaRiesgo}${pregunta}</span></li>`;
   }).join("");
 }
 

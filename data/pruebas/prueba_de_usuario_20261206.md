@@ -32,14 +32,35 @@ Capturas en `prueba_de_usuario_20261206/`.
 |---|---|---|
 | H-09 | Al arrancar, el conector publica las señales sin inicializar (K = 10) con la hora real. Con el tiempo simulado adelantado, el servicio de modelos lo tomaba como una vuelta a empezar del activo y reiniciaba los modelos, con lo que se perdía lo aprendido. | Corregido: la calidad de la medida se comprueba antes que la fecha (`servicios/modelos/servicio.py`), con una prueba nueva (`test_senales_sin_inicializar_no_reinician_los_modelos`). Repetido el apartado 9 sin reinicio. |
 | H-10 | En móvil, la escena 3D salía 8 px por cada lado y la página se desplazaba de lado. | Corregido en `estilo.css` y comprobado. |
-| H-11 | La explicación de la decisión no se entiende sin conocer el modelo. | Pendiente. |
-| H-12 | La decisión mostrada no incluye los eventos en los que se basa (REQ-0400): el calendario del panel pasa al día siguiente a las 07:00 y el histórico no los guarda. | Pendiente. |
-| H-13 | Cuando ni con el 100 % se cumple el riesgo aceptado, el gemelo no avisa al usuario. | Pendiente. |
+| H-11 | La explicación de la decisión no se entiende sin conocer el modelo. | Corregido (DEC-34, MOD-003 v1.2): explicación en lenguaje sencillo. |
+| H-12 | La decisión mostrada no incluye los eventos en los que se basa (REQ-0400): el calendario del panel pasa al día siguiente a las 07:00 y el histórico no los muestra, ni la probabilidad de cada límite. | Corregido (DEC-34): la explicación empieza por los eventos y el histórico muestra la probabilidad de cada límite. |
+| H-13 | Cuando ni con el 100 % se cumple el riesgo aceptado, el gemelo no avisa al usuario. | Corregido (DEC-34): aviso al usuario una vez al día (REQ-0420, nuevo). |
 
 También se observó que la probabilidad de incidente no siempre baja al subir el límite (14/10: 0,03 % con el 90 % y
 0,00 % con el 95 %). No es un error: las 4000 simulaciones usan los mismos días para todos los límites, y con un límite
 más bajo el usuario llega antes al nivel en el que carga en casa, por lo que alguna simulación con el 90 % sale peor que
 con el 80 %. La diferencia es de una simulación entre 4000, dentro del intervalo de las dos estimaciones.
+
+## Comprobación de las correcciones H-11 a H-13 (19:20 – 19:30)
+
+Con el servicio de decisión y el panel reconstruidos (MOD-003 v1.2) y 56 pruebas automáticas superadas:
+
+- El 24/10/2027 a las 18:15, la previsión dice: «Mañana en el calendario: Coche a clase de 14:15 a 15:00, Clase de
+  15:00 a 19:00 y Coche de vuelta de 19:00 a 19:45. Se prevé un gasto de unos 121 % de batería (entre 92 y 156 %);
+  pasa del 100 % porque cuenta con las cargas que se suelen hacer durante el día. Con el 80 % la probabilidad de
+  quedarse sin batería fuera de casa es del 0,05 %, por debajo del máximo aceptado (1,11 %, un día sin batería cada
+  90). Por eso basta con el 80 %, el límite más bajo. Frente a cargar al 100 %, desgasta menos la batería: ahorra
+  0,007 puntos de salud (0,04 €).»
+- Al añadir como operador un «Concierto» (salida nocturna de 21:00 a 03:00), la previsión pasa al 100 %, la
+  explicación nombra el concierto e indica que conviene llevar el cargador, y en «Avisos» aparece una vez: «Para el
+  25/10, ni cargando al 100 % se llega con seguridad: la probabilidad de quedarse sin batería fuera de casa es del
+  10,82 %, por encima del máximo aceptado (un día cada 90). Conviene llevar el cargador o una batería externa.» Al
+  cambiar el riesgo a 365 días y volver a 90, la previsión se repite y no llega un segundo aviso.
+- En el histórico, cada decisión muestra la explicación y la probabilidad de cada límite (25/10: 80 %: 18,60 % ·
+  85 %: 14,75 % · 90 %: 11,80 % · 95 %: 10,95 % · 100 %: 10,82 %, con un máximo aceptado del 1,11 %). Las decisiones
+  anteriores conservan el texto con el que se explicaron.
+
+Capturas `aviso.jpg` e `historico.jpg`.
 
 ## Valoración final del usuario
 

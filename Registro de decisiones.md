@@ -465,6 +465,34 @@ Cada decisión tiene un identificador DEC-nn, que se cita en el código y en los
   y una memoria más larga (20 observaciones), que tarda 122 días en adaptarse.
 - **Afecta a.** `gemelo/uso.py`, `maqueta/maqueta.json`, GDB-MOD (ficha de MOD-001) y el informe de pruebas.
 
+## DEC-34 · 06/12/2026 · Explicación en lenguaje sencillo y aviso cuando ningún límite basta (MOD-003 v1.2)
+
+- **Decisión.** La explicación de cada decisión se redacta en el orden en que se razona y sin términos del modelo:
+  los eventos del día siguiente, con el título del calendario; el gasto previsto, aclarando que puede pasar del
+  100 % porque incluye las cargas que se hacen durante el día; el límite elegido, con su probabilidad de quedarse
+  sin batería fuera de casa frente al máximo aceptado y, si no es el más bajo, la del límite anterior; y el ahorro
+  frente a cargar al 100 %. Además, cuando ni con el límite más alto la probabilidad queda por debajo del riesgo
+  aceptado, el servicio de decisión avisa al usuario, como mucho una vez al día, para que lleve el cargador o una
+  batería externa (REQ-0420, nuevo). El histórico del panel muestra también la probabilidad de cada límite en cada
+  decisión. El modelo de decisión pasa a la versión MOD-003 v1.2 y la maqueta digital, a la 1.6.
+- **Motivo.** En la prueba de usuario (PRU-10), el usuario no entendió por qué se elegía el límite con la
+  explicación anterior (H-11), que hablaba de «riesgo aceptado» y «margen estadístico» y no decía qué eventos había
+  tenido en cuenta. Esos eventos solo se veían en la tarjeta del calendario, que pasa al día siguiente a las 07:00,
+  y el histórico no los mostraba ni daba la probabilidad de cada límite, por lo que REQ-0400 se cumplía solo en
+  parte (H-12). Por último, una salida nocturna de 6 horas con un 9,18 % de probabilidad de incidente acabó con el
+  móvil al 0 % fuera de casa sin que el usuario recibiera ningún aviso (H-13): la explicación lo decía, pero solo se
+  lee si se abre el panel, y llevar el cargador es lo único que evita ese incidente.
+- **Alternativas descartadas.** Construir la explicación en el panel a partir de los datos de la recomendación,
+  que dejaría el histórico con el texto antiguo y repartiría la lógica entre dos sitios; avisar cada vez que se
+  repite la previsión, que molestaría al usuario; y corregir en el panel que la probabilidad no siempre baje al
+  subir el límite, ya que es un resultado real del modelo de uso (con un límite más bajo el usuario llega antes al
+  nivel en el que carga en casa) y no un error.
+- **Coste.** La lógica de la decisión no cambia, por lo que los resultados de la evaluación de 12 meses siguen
+  siendo válidos. El servicio de modelos no guarda estado de MOD-003, así que el cambio de versión no borra nada.
+- **Afecta a.** `gemelo/decision.py`, `servicios/decision/servicio.py`, `servicios/nodered/app/app.js`, el flujo
+  del panel (histórico), `maqueta/maqueta.json`, GDB-REQ (REQ-0420), GDB-MOD (ficha de MOD-003) y el informe de
+  pruebas.
+
 ## Referencias
 
 Preger, Y., Barkholtz, H. M., Fresquez, A., Campbell, D. L., Juba, B. W., Romàn-Kustas, J., Ferreira, S. R. y
