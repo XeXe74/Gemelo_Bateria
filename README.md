@@ -5,26 +5,107 @@ consumo previsto para el día siguiente, para que la batería se degrade lo meno
 sin batería. Los documentos del proyecto (concepto de operación, requisitos, diseño, interfaces, maqueta digital y
 fichas de modelo) están en `documentos/`, y las decisiones tomadas, en `Registro de decisiones.md`.
 
-## Gemelo en contenedores
+## Despliegue y operación
 
-El gemelo completo se levanta con Docker Compose (diseño GDB-DIS). Hace falta Docker Desktop y un fichero
-`.env` con las contraseñas: cópialo de `.env.ejemplo` y cambia los valores.
+El gemelo completo se levanta con Docker Compose (diseño GDB-DIS, apartados 3.1 y 5.4). Funciona igual en
+Windows, macOS (con chip Apple o Intel) y Linux, ya que todo se ejecuta en contenedores.
 
-```powershell
-# Producción
-.\herramientas\gemelo.ps1 arrancar
-# Desarrollo: publica además los buses, el histórico y la API de modelos en 1883, 1884, 8086 y 8000
-.\herramientas\gemelo.ps1 arrancar -Entorno desarrollo
-.\herramientas\gemelo.ps1 estado
-.\herramientas\gemelo.ps1 parar
-# Copia de los datos en copias\ y restauración
-.\herramientas\gemelo.ps1 copia
-.\herramientas\gemelo.ps1 restaurar -Copia copias\produccion-AAAAMMDD-HHMM
+### Qué hace falta
+
+- **Docker Desktop** (Windows o macOS) o Docker Engine con el complemento Compose (Linux).
+- **git**, para descargar el repositorio. En macOS, la primera vez que se escribe `git` en la Terminal el sistema
+  ofrece instalarlo.
+- Unos 4 GB de memoria libre (el gemelo usa unos 0,5 GB), unos 3 GB de disco para las imágenes y el puerto 1880
+  libre. No hace falta instalar Python: solo se usa para las pruebas automáticas y la simulación por lotes.
+
+### Instalación en un ordenador nuevo
+
+1. Descargar el repositorio:
+   ```bash
+   git clone https://github.com/XeXe74/Gemelo_Bateria.git
+   cd Gemelo_Bateria
+   ```
+2. Crear el fichero `.env` con las contraseñas, que no está en el repositorio:
+   - En una instalación nueva, se copia `.env.ejemplo` como `.env` y se cambian todos los valores.
+   - Si se va a restaurar una copia de otro ordenador, se usa **el mismo `.env` de ese ordenador**, ya que el
+     histórico de la copia solo se abre con su clave (`INFLUX_TOKEN`). El `.env` se pasa a mano, por ejemplo con
+     una memoria USB, y nunca por git ni por correo.
+3. Arrancar (la primera vez construye las imágenes, lo que tarda unos minutos):
+   - Windows: `.\herramientas\gemelo.ps1 arrancar`
+   - macOS y Linux: `docker compose -p gdb-produccion up -d --build --wait`
+4. Comprobar que todos los contenedores están en marcha y sanos (`healthy`) con
+   `docker compose -p gdb-produccion ps`, y entrar en el panel: http://127.0.0.1:1880/gemelo/.
+
+El panel se usa con uno de los tres usuarios: `lector`, `operador` o `administrador` (DEC-26). El editor de
+Node-RED está en http://127.0.0.1:1880 (usuario `administrador`). Las contraseñas son las del `.env`
+(`PANEL_CLAVE_LECTOR`, `PANEL_CLAVE_OPERADOR` y `PANEL_CLAVE_ADMIN`).
+
+### Operación
+
+Hay dos entornos en el mismo ordenador (DD-03): producción (`gdb-produccion`) y desarrollo (`gdb-desarrollo`),
+que publica además los buses, el histórico y la API de modelos en los puertos 1883, 1884, 8086 y 8000. En Windows
+se usa el script `herramientas/gemelo.ps1`, con `-Entorno desarrollo` para el segundo. En macOS y Linux se usan
+directamente los mismos comandos de Docker que ejecuta el script.
+
+| Acción | Windows | macOS y Linux |
+|---|---|---|
+| Arrancar | `.\herramientas\gemelo.ps1 arrancar` | `docker compose -p gdb-produccion up -d --build --wait` |
+| Ver el estado | `.\herramientas\gemelo.ps1 estado` | `docker compose -p gdb-produccion ps` |
+| Apagar todo | `.\herramientas\gemelo.ps1 parar` | `docker compose -p gdb-produccion stop` |
+| Copia de seguridad | `.\herramientas\gemelo.ps1 copia` | Ver abajo |
+| Restaurar una copia | `.\herramientas\gemelo.ps1 restaurar -Copia copias\produccion-AAAAMMDD-HHMM` | Ver abajo |
+
+En desarrollo, los comandos de Docker llevan además `-f docker-compose.yml -f docker-compose.desarrollo.yml` y el
+proyecto `gdb-desarrollo`.
+
+- **Arranque:** Compose arranca los contenedores en orden y cada uno espera a que estén preparados los servicios de
+  los que depende.
+- **Parada del gemelo:** el administrador la ordena desde el panel (Administración → «Detener el gemelo»). Se paran
+  el conector y los servicios de modelos, decisión y notificaciones, cada uno guardando su estado, y el bus, el
+  histórico, el panel y el activo simulado siguen en marcha (DEC-27). Para volver a arrancarlos se usa «Arrancar».
+- **Apagado completo:** «Apagar todo» detiene todos los contenedores en el orden inverso al de arranque. El
+  simulador guarda su punto de guardado y, al volver, continúa desde él.
+- **Actualización:** una versión nueva se prueba primero en desarrollo y, si funciona, se instala en producción con
+  `git pull` y «Arrancar», que vuelve a construir las imágenes que han cambiado. Antes conviene hacer una copia.
+- **Empezar el año simulado desde el principio:** `docker compose -p gdb-produccion down -v` borra los volúmenes,
+  y con ellos el histórico.
+
+### Copia de seguridad y restauración
+
+La copia guarda en `copias/<entorno>-<fecha>` un fichero comprimido por cada volumen con datos (histórico, buses,
+estado del simulador, del conector, de los modelos, de las notificaciones y del panel). Ocupa unos 7 MB y tarda
+alrededor de un minuto, durante el que el gemelo se detiene para que la copia sea coherente. Las carpetas de
+`copias/` no se suben al repositorio: conviene guardar la última copia y el `.env` fuera del ordenador, por ejemplo
+una vez por semana. En macOS y Linux:
+
+```bash
+P=gdb-produccion
+VOLUMENES="influxdb-datos influxdb-config bus-gemelo-datos bus-activo-datos simulador-estado conector-datos modelos-datos notificaciones-datos nodered-datos"
+
+# Copia
+COPIA="copias/produccion-$(date +%Y%m%d-%H%M)" && mkdir -p "$COPIA"
+docker compose -p $P stop
+for v in $VOLUMENES; do
+  docker run --rm -v "${P}_$v:/volumen:ro" -v "$PWD/$COPIA:/copia" python:3.13.7-slim tar czf "/copia/$v.tar.gz" -C /volumen .
+done
+git rev-parse HEAD > "$COPIA/version_git.txt"
+docker compose -p $P up -d --wait
+
+# Restauración (también en un ordenador nuevo, tras los pasos 1 y 2 de la instalación)
+COPIA="copias/produccion-AAAAMMDD-HHMM"
+docker compose -p $P stop
+docker compose -p $P create --build
+for v in $VOLUMENES; do
+  docker run --rm -v "${P}_$v:/volumen" -v "$PWD/$COPIA:/copia:ro" python:3.13.7-slim \
+    sh -c "find /volumen -mindepth 1 -delete && tar xzf /copia/$v.tar.gz -C /volumen"
+done
+docker compose -p $P up -d --wait
 ```
 
-El panel está en http://127.0.0.1:1880/gemelo/ y se entra con uno de los tres usuarios: `lector`, `operador` o
-`administrador` (DEC-26). El editor de Node-RED está en http://127.0.0.1:1880 (usuario `administrador`). Las
-contraseñas son las del `.env` (`PANEL_CLAVE_LECTOR`, `PANEL_CLAVE_OPERADOR` y `PANEL_CLAVE_ADMIN`).
+**Si falla el ordenador** (el punto único de fallo del sistema, GDB-DIS 3.1), se instala el gemelo en otro
+ordenador con los pasos de arriba, usando el `.env` guardado, y se restaura la última copia. Se pierden solo los
+datos posteriores a esa copia. Mientras tanto, el cargador aplica su límite por defecto del 100 %, por lo que el
+móvil se sigue cargando con normalidad.
 
 Las conexiones con los dos buses MQTT van cifradas con TLS (DEC-18). La primera vez que se arranca, el contenedor
 `certificados` crea una autoridad de certificación propia y los certificados de los buses en el volumen
@@ -45,12 +126,11 @@ docker compose -p gdb-desarrollo cp mosquitto:/mosquitto/certs/ca.crt .\ca.crt
 | influxdb, telegraf | Histórico con los cubos «bruto», «gemelo» y «registro» | `despliegue/influxdb/`, `despliegue/telegraf/` |
 | modelos | Modelo de uso (MOD-001) y de degradación (MOD-002), con su API REST | `servicios/modelos/`, `gemelo/` |
 | decision | Decide el límite de cada noche con el modelo de decisión (MOD-003) y pregunta al usuario si duda | `servicios/decision/`, `gemelo/` |
-| nodered | Panel con las páginas Estado, Operación y Administración | `servicios/nodered/` |
+| notificaciones | Clasifica los avisos, los reparte por rol y agrupa los repetidos | `servicios/notificaciones/` |
+| nodered | Panel: aplicación web de una sola ventana con la escena 3D, contenido según el rol e histórico | `servicios/nodered/` |
 
-Si el simulador se detiene, al volver continúa desde el último punto de guardado. Para empezar el año
-simulado desde el principio, borra los volúmenes con `docker compose -p gdb-produccion down -v` (se pierde
-el histórico). Los flujos del panel se generan con `herramientas/panel_flujos.py`, pero también se pueden
-editar en Node-RED: los cambios se guardan en `servicios/nodered/flujos/flows.json`.
+Los flujos del panel se generan con `herramientas/panel_flujos.py`. También se pueden editar en Node-RED, y los
+cambios se guardan en `servicios/nodered/flujos/flows.json`, pero volver a ejecutar el script los descarta.
 
 Los servicios leen de la maqueta digital (`maqueta/maqueta.json`, montada de solo lectura) la salud as-built de la
 batería, el umbral y el coste de su sustitución, la antelación del aviso de mantenimiento, los límites que admite el

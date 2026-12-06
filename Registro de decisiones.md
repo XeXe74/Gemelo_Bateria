@@ -390,6 +390,24 @@ Cada decisión tiene un identificador DEC-nn, que se cita en el código y en los
 - **Afecta a.** GDB-DIS (apartados 3.3, 3.8 y 6.1 y asignación de REQ-0100), `herramientas/panel_aplicacion.py`
   y la aplicación del panel.
 
+## DEC-30 · 04/12/2026 · Monitorización de los contenedores cada 30 s y solo del propio despliegue
+
+- **Decisión.** Telegraf guarda la CPU y la memoria de los contenedores cada 30 s en lugar de cada 10 s, solo los
+  valores que muestra la administración del panel (uso de CPU y de memoria) y solo de los contenedores del propio
+  despliegue, identificados por el nombre del proyecto de Docker Compose. El panel consulta los 2 últimos minutos
+  en lugar del último. Además, se borra del volumen del panel la caché de npm que dejó la instalación de Node-RED
+  Dashboard (unos 72 MB), que ya no se usa.
+- **Motivo.** Al medir el dimensionado, el histórico de los datos del activo resultó menor de lo calculado (unos
+  12 MB por año simulado), pero la monitorización guardaba ocho valores de cada contenedor cada 10 s, unos 770 000
+  al día, que dependen del tiempo real, no caducan y no usaba nadie. Además, con dos despliegues arrancados a la
+  vez, cada uno guardaba también los contenedores del otro. Con el cambio son unos 86 000 valores al día.
+- **Alternativas descartadas.** Un cubo aparte con caducidad para estas métricas, que obliga a crearlo también en
+  las instalaciones que ya existen, ya que el script de creación de los cubos solo se ejecuta la primera vez; y
+  mantener la frecuencia de 10 s, que no aporta nada a una vista que se actualiza cada 10 s con valores de los
+  que basta el último.
+- **Afecta a.** GDB-DIS (apartado 3.1), `despliegue/telegraf/telegraf.conf`, `docker-compose.yml` (variable
+  PROYECTO de Telegraf) y `herramientas/panel_aplicacion.py`.
+
 ## Referencias
 
 Preger, Y., Barkholtz, H. M., Fresquez, A., Campbell, D. L., Juba, B. W., Romàn-Kustas, J., Ferreira, S. R. y

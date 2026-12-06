@@ -29,8 +29,9 @@ Set-Location $raiz
 $proyecto = "gdb-$Entorno"
 $ficheros = @("-f", "docker-compose.yml")
 if ($Entorno -eq "desarrollo") { $ficheros += @("-f", "docker-compose.desarrollo.yml") }
+# Todos los volúmenes con datos menos «certificados», que el contenedor de certificados crea de nuevo si no existe
 $volumenes = @("influxdb-datos", "influxdb-config", "bus-gemelo-datos", "bus-activo-datos",
-               "simulador-estado", "conector-datos", "modelos-datos", "nodered-datos")
+               "simulador-estado", "conector-datos", "modelos-datos", "notificaciones-datos", "nodered-datos")
 $imagenAux = "python:3.13.7-slim"  # imagen ya descargada, con tar
 
 function Invoke-Compose {
@@ -73,8 +74,8 @@ switch ($Accion) {
         if (-not $Copia -or -not (Test-Path $Copia)) { throw "Indica la carpeta de la copia con -Copia" }
         $origen = (Resolve-Path $Copia).Path
         Invoke-Compose stop
-        # Crea los volúmenes si no existen (por ejemplo, al restaurar en otro ordenador).
-        Invoke-Compose create
+        # Crea los volúmenes, y construye las imágenes, si no existen (por ejemplo, al restaurar en otro ordenador).
+        Invoke-Compose create --build
         foreach ($v in $volumenes) {
             $fichero = Join-Path $origen "$v.tar.gz"
             if (-not (Test-Path $fichero)) { Write-Warning "La copia no tiene $v; se deja como está"; continue }

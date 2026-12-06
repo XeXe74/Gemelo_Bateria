@@ -147,6 +147,8 @@ services:
       INFLUX_ORG: gemelo
       BUS_USUARIO: telegraf
       BUS_CLAVE: ${CLAVE_GEMELO_TELEGRAF}
+      # Solo se miden los contenedores de este despliegue (DEC-30)
+      PROYECTO: ${COMPOSE_PROJECT_NAME}
     volumes:
       - ./despliegue/telegraf/telegraf.conf:/etc/telegraf/telegraf.conf:ro
       - /var/run/docker.sock:/var/run/docker.sock:ro

@@ -261,7 +261,8 @@ const sesiones = flow.get("sesiones") || {};
 if (!Object.values(sesiones).some((s) => s.rol === "administrador")) return null;
 const proyecto = env.get("PROYECTO") || "";
 if (!/^[a-z0-9_-]+$/.test(proyecto)) return null;
-const flux = 'from(bucket: "registro") |> range(start: -1m)' +
+// Telegraf los mide cada 30 s (DEC-30): en los últimos 2 minutos siempre hay alguno
+const flux = 'from(bucket: "registro") |> range(start: -2m)' +
     ' |> filter(fn: (r) => r["com.docker.compose.project"] == "' + proyecto + '")' +
     ' |> filter(fn: (r) => (r._measurement == "docker_container_cpu" and r._field == "usage_percent" and r.cpu == "cpu-total")' +
     ' or (r._measurement == "docker_container_mem" and r._field == "usage"))' +
