@@ -132,6 +132,8 @@ function procesar(tema, d, enVivo) {
       estado.nivel = b.v;
       estado.instanteNivel = b.ts;
       if (enVivo) {
+        // El latido llega cada 10 s reales, que a velocidad alta son horas simuladas: las medidas adelantan el reloj.
+        if (!estado.instante || Date.parse(b.ts) > Date.parse(estado.instante)) { estado.instante = b.ts; pintarReloj(); }
         estado.historial.push([b.ts, b.v, estado.enchufado ? 1 : 0, estado.limite]);
         const corte = Date.parse(b.ts) - HORAS_GRAFICA * 3600e3;
         while (estado.historial.length && Date.parse(estado.historial[0][0]) < corte) estado.historial.shift();

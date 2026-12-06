@@ -138,6 +138,23 @@ cargador y la versión de cada modelo. Si se sustituye la batería, se añade al
 con `"tipo": "sustitucion"`, `"elemento": "BAT1"`, la fecha y la salud de la batería nueva (`"salud_pct"`), y el
 servicio de modelos reinicia el modelo de degradación al detectar que la salud sube.
 
+### Problemas frecuentes
+
+Los dos primeros salieron al instalar el gemelo en un MacBook Air con chip M2 (06/12/2026).
+
+- **«port is already allocated» al arrancar el panel:** otro programa usa el puerto 1880. Se averigua cuál con
+  `docker ps --filter publish=1880` (o `lsof -nP -iTCP:1880 -sTCP:LISTEN` en macOS y Linux). Si no se puede parar,
+  se añade `PUERTO_PANEL=1881` al `.env`, se vuelve a arrancar y el panel queda en http://127.0.0.1:1881/gemelo/.
+- **InfluxDB no llega a estar sano (`unhealthy`) y su registro repite «config name "default" already exists»:**
+  la primera configuración de InfluxDB falló y, en cada reintento, choca con la que dejó a medias. Se mira la
+  causa en el registro (`docker compose -p gdb-produccion logs influxdb`), se corrige (normalmente, una variable que
+  falta en el `.env`) y se empieza de cero con `docker compose -p gdb-produccion down -v`. Esto borra los datos,
+  por lo que en un gemelo con histórico se restaura después la última copia.
+- **Faltan los cubos «bruto» y «registro»** (`docker compose -p gdb-produccion exec influxdb influx bucket list`):
+  el script `despliegue/influxdb/cubos.sh` tiene que tener permiso de ejecución, que git conserva. Si se copió el
+  repositorio sin git, se le da con `chmod +x despliegue/influxdb/cubos.sh` y se empieza de cero como en el caso
+  anterior.
+
 ### API del servicio de modelos
 
 Solo es accesible desde la red del gemelo (y en `http://127.0.0.1:8000` en desarrollo). Todas las peticiones,
