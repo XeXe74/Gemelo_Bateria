@@ -515,6 +515,25 @@ Cada decisión tiene un identificador DEC-nn, que se cita en el código y en los
   (copia, revisión del registro y validación de MOD-001). Las etiquetas de prioridad se crean una vez en GitHub.
 - **Afecta a.** `VERSIONES.md`, `.github/ISSUE_TEMPLATE/` y el plan de sostenimiento (GDB-SOS).
 
+## DEC-36 · 06/12/2026 · Integración de dos parejas de requisitos y estado según la verificación
+
+- **Decisión.** REQ-0030 (el cargador confirma cada orden) se integra en REQ-0020, que pasa a decir que el cargador
+  aplica cada orden cortando la carga en el límite y confirmándolo, y REQ-0280 (solo el servicio de decisión publica
+  la orden) se integra en REQ-0270, que pasa a rechazar las conexiones sin credenciales y las publicaciones en la
+  orden de cualquier otro cliente. Los identificadores retirados no se reutilizan. La especificación queda con 40
+  requisitos (GDB-REQ 1.7), y cada uno lleva su estado: 39 verificados y REQ-0360 aprobado, ya que no cumple.
+- **Motivo.** Con REQ-0420 la especificación tenía 42 requisitos, por encima de los 20 a 40 previstos para el
+  proyecto. Cada pareja se refería al mismo componente y se verificaba con la misma prueba, por lo que unirlas no
+  pierde nada que se compruebe. Además, el estado seguía como «propuesto» en todos, aunque la matriz de verificación
+  (GDB-VER) ya tenía el resultado de cada uno.
+- **Alternativas descartadas.** Unir REQ-0160 y REQ-0170, ya que REQ-0170 tiene una observación propia (H-02) que se
+  perdería; y retirar requisitos deseables, que habría dejado sin requisito alguna capacidad del concepto de operación.
+- **Coste.** Ninguno en el sistema. La evidencia de la prueba de aceptación del 06/12/2026
+  (`data/pruebas/aceptacion_20261206-1515.md`) usa todavía los identificadores antiguos; la siguiente ejecución usa
+  los nuevos.
+- **Afecta a.** GDB-REQ 1.7, GDB-DIS 1.7 (asignación de requisitos), GDB-VER 1.1 (matriz), GDB-IDS-ACT (cita de
+  REQ-0020) y `pruebas/aceptacion.py`.
+
 ## Referencias
 
 Preger, Y., Barkholtz, H. M., Fresquez, A., Campbell, D. L., Juba, B. W., Romàn-Kustas, J., Ferreira, S. R. y

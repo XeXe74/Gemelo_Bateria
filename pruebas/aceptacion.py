@@ -5,9 +5,9 @@ cubren las pruebas automáticas de pytest. El script se conecta a los dos buses 
 las credenciales del .env, y observa el gemelo en funcionamiento:
 
     A. Seguridad del bus: conexiones sin credenciales, con una clave incorrecta o sin TLS (REQ-0270), y
-       publicaciones en la orden de límite desde un cliente sin permiso (REQ-0280).
+       publicaciones en la orden de límite desde un cliente sin permiso (también REQ-0270, DEC-36).
     B. 30 días simulados en funcionamiento normal a la velocidad máxima: periodo de las señales (REQ-0010),
-       confirmación de cada orden (REQ-0030), orden igual a la decisión (REQ-0070), previsión desde las 18:00
+       confirmación de cada orden (REQ-0020, DEC-36), orden igual a la decisión (REQ-0070), previsión desde las 18:00
        (REQ-0110), velocidad máxima (REQ-0190), mismas decisiones que la simulación por lotes (REQ-0200), formato de
        todos los mensajes (REQ-0250), tiempo de la orden (REQ-0300) y memoria (REQ-0320).
     C. Fallos: servicio de decisión detenido durante una noche (REQ-0040 y REQ-0260) y arranque, parada y caída de
@@ -224,7 +224,7 @@ def fase_a(env: dict, ca: str, g: Grabador) -> None:
     llegaron = [s for _, s in senales(g.copia(desde), S.COMMAND) if s["v"] == 87]
     llegaron_a = [x for x in recibidas_activo if b'"ACE-87"' in x]
     rc_g, rc_a = g.publicaciones.get(info.mid), codigos_activo.get(info_a.mid)
-    anotar("REQ-0280", not llegaron and not llegaron_a,
+    anotar("REQ-0270", not llegaron and not llegaron_a,
            f"orden de 87 % publicada por el panel en el bus del gemelo: {'entregada' if llegaron else 'no entregada'} "
            f"(respuesta del bus: {rc_g}); orden publicada por el simulador en el bus del activo: "
            f"{'entregada' if llegaron_a else 'no entregada'} (respuesta del bus: {rc_a})")
@@ -284,12 +284,12 @@ def fase_b(env: dict, g: Grabador) -> tuple[datetime, datetime]:
     anotar("REQ-0070", sin_orden == 0 and decisiones, f"{len(decisiones)} decisiones y {len(ordenes)} órdenes; "
            f"{sin_orden} decisiones sin una orden con su límite")
 
-    # REQ-0030: cada orden se confirma con el mismo límite antes de la medida del paso siguiente
+    # REQ-0020: cada orden se confirma con el mismo límite antes de la medida del paso siguiente
     tarde = 0
     for to, o in ordenes:
         siguiente = next((tn for tn, n in niveles if tn > to and local(n["ts"]) > local(o["ts"])), float("inf"))
         tarde += not any(o["v"] == c["v"] and to <= tc <= siguiente for tc, c in confirmaciones)
-    anotar("REQ-0030", tarde == 0 and ordenes, f"{len(ordenes)} órdenes; {tarde} sin confirmación con el mismo límite "
+    anotar("REQ-0020", tarde == 0 and ordenes, f"{len(ordenes)} órdenes; {tarde} sin confirmación con el mismo límite "
            f"antes de la medida siguiente")
 
     # REQ-0300: tiempo desde la medida en la que se detecta la conexión nocturna hasta la orden
