@@ -68,7 +68,8 @@ proyecto `gdb-desarrollo`.
 - **Actualización:** una versión nueva se prueba primero en desarrollo y, si funciona, se instala en producción con
   `git pull` y «Arrancar», que vuelve a construir las imágenes que han cambiado. Antes conviene hacer una copia.
 - **Empezar el año simulado desde el principio:** `docker compose -p gdb-produccion down -v` borra los volúmenes,
-  y con ellos el histórico.
+  y con ellos el histórico. Hace falta, por ejemplo, cuando el simulador llega al final del año de uso y el panel
+  muestra «Año simulado terminado». Si se quiere conservar ese año, se hace antes una copia.
 
 ### Copia de seguridad y restauración
 

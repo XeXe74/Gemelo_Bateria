@@ -77,10 +77,11 @@ function mostrarEntrada(texto) {
   $("entrada-error").textContent = texto || "";
 }
 
+// ok: true (verde), false (rojo) o null (gris, sin fallo)
 function pastilla(id, ok, texto) {
   const p = $(id);
-  p.classList.toggle("ok", ok);
-  p.classList.toggle("mal", !ok);
+  p.classList.toggle("ok", ok === true);
+  p.classList.toggle("mal", ok === false);
   p.querySelector("span").textContent = texto;
 }
 
@@ -329,8 +330,11 @@ function pintarServicios() {
   });
   $("servicios").innerHTML = filas.join("") || '<li class="tenue">Sin datos</li>';
   const activo = estado.latidoActivo && Date.now() - estado.latidoActivo < 30000;
+  // Al terminar el año, el simulador sigue enviando su latido pero ya no avanza: se indica en gris.
+  // Para empezar otro año se borran los volúmenes, y con ellos este estado retenido del bus.
+  if (estado.estadoActivo === "finalizado") return pastilla("p-activo", null, "Año simulado terminado");
   // Sin latido del activo, se indica el motivo que publica el conector en gemelo/sistema/activo
-  const motivo = {finalizado: "Año simulado terminado", caido: "Activo desconectado"}[estado.estadoActivo] || "Activo sin datos";
+  const motivo = {caido: "Activo desconectado"}[estado.estadoActivo] || "Activo sin datos";
   pastilla("p-activo", !!activo, activo ? "Activo conectado" : motivo);
 }
 
