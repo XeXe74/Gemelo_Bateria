@@ -1,0 +1,68 @@
+// Prueba de los roles del panel (REQ-0290): ejecuta las funciones de entrada y salida del flujo de Node-RED con
+// sesiones simuladas de lector, operador y administrador, sin arrancar el sistema. Las claves son de prueba.
+// Uso: node pruebas/panel_roles.js [servicios/nodered/flujos/flows.json]
+const fs = require("fs");
+const crypto = require("crypto");
+const nodos = JSON.parse(fs.readFileSync(process.argv[2] || "servicios/nodered/flujos/flows.json", "utf8"));
+const fn = (id) => new Function("msg", "flow", "context", "global", "env", nodos.find((n) => n.id === id).func);
+const almacen = {}, ctxD = {}, ctxH = {};
+const flow = {get: (k) => almacen[k], set: (k, v) => { almacen[k] = v; }};
+const mk = (o) => ({get: (k) => o[k], set: (k, v) => { o[k] = v; }});
+const global = {get: (k) => ({crypto})[k]};
+const claves = {PANEL_CLAVE_LECTOR: "l1", PANEL_CLAVE_OPERADOR: "o1", PANEL_CLAVE_ADMIN: "a1"};
+const env = {get: (k) => claves[k]};
+const desde = (id, m) => fn("app-f-desde")({payload: JSON.stringify(m), _session: {type: "websocket", id}}, flow, mk(ctxD), global, env);
+const hacia = (topic, payload) => fn("app-f-hacia")({topic, payload}, flow, mk(ctxH), global, env);
+const tipos = (r) => [].concat(r && r[0] || []).filter(Boolean).map((x) => JSON.parse(x.payload).tipo);
+const bus = (r) => r && r[1] && r[1].topic;
+let ok = true;
+const comprobar = (nombre, cond) => { console.log((cond ? "OK  " : "MAL ") + nombre); if (!cond) ok = false; };
+
+hacia("gemelo/sistema/activo/latido", {instante_simulado: "2027-01-01T10:00:00Z"});
+hacia("gemelo/sistema/registro", {mensaje: "x"});
+hacia("gemelo/sistema/estado/conector", {estado: "activo"});
+comprobar("sin sesiones no se envía nada", hacia("gemelo/PHONE1/BAT1/level", {type: "tag", body: {t: "a", v: 50, ts: "2027-01-01T10:00:00Z"}})[0].length === 0);
+let r = desde("s1", {tipo: "hola"});
+comprobar("hola sin token: denegado", tipos(r)[0] === "denegado");
+r = desde("s1", {tipo: "riesgo", valor: 90});
+comprobar("orden sin sesión: denegada y sin bus", tipos(r)[0] === "denegado" && !bus(r));
+r = desde("s1", {tipo: "entrar", usuario: "operador", clave: "mal"});
+comprobar("contraseña mala: denegado y registro", tipos(r)[0] === "denegado" && bus(r) === "gemelo/sistema/registro");
+r = desde("s1", {tipo: "entrar", usuario: "operador", clave: "o1"});
+comprobar("operador entra: sesión + foto + registro", tipos(r).join() === "sesion,foto" && bus(r) === "gemelo/sistema/registro");
+const fotoOp = JSON.parse(r[0][1].payload);
+comprobar("foto del operador sin registro ni estado de servicios", fotoOp.registro.length === 0 && !fotoOp.temas["gemelo/sistema/estado/conector"]);
+const tokenOp = JSON.parse(r[0][0].payload).token;
+r = desde("s1", {tipo: "riesgo", valor: 90});
+comprobar("operador cambia el riesgo", bus(r) === "gemelo/GD/USER1/risk");
+r = desde("s1", {tipo: "simulacion", campo: "pausa", valor: true});
+comprobar("operador no puede pausar", tipos(r)[0] === "nota" && bus(r) === "gemelo/sistema/registro");
+r = desde("s2", {tipo: "entrar", usuario: "Administrador", clave: "a1"});
+const fotoAd = JSON.parse(r[0][1].payload);
+comprobar("administrador entra y ve el registro", tipos(r)[0] === "sesion" && fotoAd.registro.length === 1);
+r = desde("s2", {tipo: "simulacion", campo: "pausa", valor: true});
+comprobar("administrador pausa", bus(r) === "gemelo/sistema/simulacion");
+r = desde("s3", {tipo: "entrar", usuario: "lector", clave: "l1"});
+r = desde("s3", {tipo: "riesgo", valor: 30});
+comprobar("lector no cambia el riesgo", tipos(r)[0] === "nota" && bus(r) === "gemelo/sistema/registro");
+let h = hacia("gemelo/sistema/registro", {mensaje: "y"})[0];
+comprobar("registro solo al administrador", h.length === 1 && h[0]._session.id === "s2");
+h = hacia("gemelo/notificaciones/operador", {mensaje: "z"})[0];
+comprobar("aviso del operador a las tres sesiones", h.length === 3);
+r = desde("s9", {tipo: "hola", token: tokenOp});
+comprobar("reconexión con token", tipos(r)[0] === "sesion");
+r = desde("s1", {tipo: "salir"});
+r = desde("s9", {tipo: "riesgo", valor: 90});
+comprobar("tras salir, el token ya no vale", tipos(r)[0] === "denegado");
+for (let i = 0; i < 6; i++) r = desde("s5", {tipo: "entrar", usuario: "lector", clave: "x"});
+comprobar("bloqueo tras 5 intentos", JSON.parse(r[0].payload).texto.startsWith("Demasiados"));
+r = desde("s6", {tipo: "entrar", usuario: "constructor", clave: "x"});
+comprobar("usuario raro: denegado", tipos(r)[0] === "denegado");
+r = desde("s9b", {tipo: "entrar", usuario: "operador", clave: "o1"});
+r = desde("s9b", {tipo: "parada"});
+comprobar("operador no puede parar el gemelo", tipos(r)[0] === "nota" && bus(r) === "gemelo/sistema/registro");
+r = desde("s2", {tipo: "parada"});
+const salidaBus = [].concat(r[1]);
+comprobar("administrador para el gemelo", salidaBus[0].topic === "gemelo/sistema/parada" && !salidaBus[0].retain &&
+  JSON.parse(salidaBus[0].payload).instante && salidaBus[1].topic === "gemelo/sistema/registro");
+process.exit(ok ? 0 : 1);

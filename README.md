@@ -182,6 +182,16 @@ un bus falso (validación del conector, API de modelos, punto de guardado, decis
 y el límite por defecto si el servicio de modelos no responde). La simulación por lotes del gemelo completo se
 prueba con `.venv\Scripts\python -m calibracion.prueba_mod003`.
 
+El resto de pruebas del documento «Matriz de verificación e informe de pruebas» (GDB-VER):
+
+| Prueba | Comando | Resultado |
+|---|---|---|
+| Roles del panel (PRU-08), sin arrancar el sistema | `node pruebas/panel_roles.js` | En pantalla |
+| Aceptación con el activo simulado (PRU-02). **Borra los datos del entorno de desarrollo** y lo arranca de cero; tarda unos 50 min. Con un argumento se eligen las fases, por ejemplo `CD` | `.venv\Scripts\python -m pruebas.aceptacion` | `data/pruebas/aceptacion_<fecha>.md` |
+| Evaluación de 12 meses (PRU-06), unos 6 min | `.venv\Scripts\python -m evaluacion.doce_meses` | `data/evaluacion/resumen.md` |
+| Cambio de rutina (PRU-07) | `.venv\Scripts\python -m evaluacion.cambio_rutina` | `data/evaluacion/cambio_rutina.md` |
+| Prueba de usuario (PRU-10) | Guion en `pruebas/prueba_de_usuario.md` | Lo anota quien la hace |
+
 ## Datos de calibración de los modelos
 
 Los modelos del gemelo se calibran con datos reales (documento de fichas de modelo, GDB-MOD):
