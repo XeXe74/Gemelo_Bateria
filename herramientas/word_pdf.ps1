@@ -13,7 +13,9 @@ try {
     $doc.Fields.Update() | Out-Null
     $doc.Save()
     if (-not $SinPdf) {
-        $doc.ExportAsFixedFormat($pdf, 17)  # 17 = PDF
+        # PDF (17) con las propiedades del documento (título y autor), marcadores por apartado (1) y etiquetas
+        # de estructura para la accesibilidad
+        $doc.ExportAsFixedFormat($pdf, 17, $false, 0, 0, 1, 1, 0, $true, $true, 1, $true, $true, $false)
         Write-Output "PDF: $pdf"
     }
     $doc.Close()

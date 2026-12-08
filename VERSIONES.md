@@ -10,10 +10,10 @@ esa versión>` (la carpeta de cada copia guarda en `version_git.txt` el código 
 
 ## v1.0 · 06/12/2026
 
-Primera versión completa, verificada en el informe de pruebas (GDB-VER 1.0).
+Primera versión completa, verificada en el informe de pruebas (GDB-VER 1.2).
 
 - **Cambios.** Todo el sistema: activo simulado, conector, histórico, servicios de modelos, decisión y
-  notificaciones, y panel con los tres roles. Decisiones DEC-01 a DEC-35.
+  notificaciones, y panel con los tres roles. Decisiones DEC-01 a DEC-36.
 - **Modelos** (`maqueta/maqueta.json`, maqueta 1.6): MOD-001 v1.2 (uso), MOD-002 v1.1 (degradación) y
   MOD-003 v1.2 (decisión).
 - **Imágenes propias:** `gdb/simulador:0.1`, `gdb/conector:0.1`, `gdb/modelos:0.4`, `gdb/notificaciones:0.1`,

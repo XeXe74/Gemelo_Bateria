@@ -73,7 +73,7 @@ def nivel_dos_semanas(etiqueta: str) -> Path:
     ax.set_ylabel("Nivel de batería (%)")
     ax.xaxis.set_major_locator(mdates.DayLocator())
     ax.xaxis.set_major_formatter(plt.FuncFormatter(_fmt_dia))
-    ax.set_title("Nivel de batería simulado · primeras dos semanas (tope fijo 100 %)")
+    ax.set_title("Nivel de batería simulado · primeras dos semanas (límite fijo del 100 %)")
     ax.text(0.995, 1.02, "franjas azules = móvil enchufado", transform=ax.transAxes,
             ha="right", va="bottom", color=MUTED, fontsize=9)
     fig.tight_layout()
@@ -114,14 +114,14 @@ def salud_anual(etiqueta_a: str, etiqueta_b: str, nombre_a: str, nombre_b: str) 
         d = _cargar(et, "dias", ["fecha"])
         ax.plot(d["fecha"], d["soh_real"], color=color, lw=2)
         ax.text(d["fecha"].iloc[-1] + pd.Timedelta(days=4), d["soh_real"].iloc[-1],
-                f"{nombre}\n{d['soh_real'].iloc[-1]:.1f} %", color=INK, va="center", fontsize=9)
+                f"{nombre}\n{d['soh_real'].iloc[-1]:.1f} %".replace(".", ","), color=INK, va="center", fontsize=9)
     ax.axhline(80, color=MUTED, lw=1, ls=(0, (4, 3)))
-    ax.text(d["fecha"].iloc[0], 79.6, "80 %: Apple recomienda cambiar la batería", color=MUTED,
-            fontsize=8.5, va="top")
+    ax.text(d["fecha"].iloc[0], 80.1, "80 %: Apple recomienda cambiar la batería", color=MUTED,
+            fontsize=8.5, va="bottom")
     ax.set_ylabel("Salud de la batería (%)")
     ax.xaxis.set_major_formatter(plt.FuncFormatter(_fmt_mes))
     ax.set_xlim(right=d["fecha"].iloc[-1] + pd.Timedelta(days=60))
-    ax.set_title("Salud simulada a 12 meses según el tope de carga")
+    ax.set_title("Salud simulada a 12 meses según el límite de carga")
     fig.tight_layout()
     out = FIG / "salud_12_meses.png"
     fig.savefig(out)

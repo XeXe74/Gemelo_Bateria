@@ -223,15 +223,16 @@ Los parámetros resultantes se guardan en `gemelo/parametros/mod002.json`, y una
    (rutina, eventos aleatorios, imprevistos) y lo guarda en `data/uso/uso_s<semilla>.xlsx`. No depende de las
    decisiones de carga, así que se genera una vez.
 2. **Paso 2. Móvil + cargador simulados** (`sim/simulador.py`). Lee el Excel fila a fila y calcula lo que sí
-   depende de las decisiones: nivel, recargas, incidentes y salud. Cada noche pregunta el tope a una política
-   (un tope fijo o la regla del gemelo). El servicio del simulador usa el mismo código, paso a paso
+   depende de las decisiones: nivel, recargas, incidentes y salud. Cada noche pregunta el límite de carga a una
+   política (un límite fijo o la regla del gemelo). El servicio del simulador usa el mismo código, paso a paso
    (`sim/activo.py`).
 
 Así, todas las estrategias se comparan sobre exactamente los mismos días.
 
 Otros ficheros:
 
-- `config/rutina.yaml`: rutina del usuario, consumos por actividad (provisionales) y comportamiento de carga.
+- `config/rutina.yaml`: rutina del usuario, consumos por actividad (calibrados con las capturas de
+  Ajustes → Batería) y comportamiento de carga.
 - `sim/rutina.py`: genera los días concretos (bloques fijos, eventos aleatorios, calendario).
 - `sim/bateria.py`: batería simulada con degradación por calendario y por ciclado (parámetros ocultos).
 - `sim/run_sim.py`: lanza el paso 2 y guarda el resultado en `data/<etiqueta>/`.
@@ -268,9 +269,9 @@ En Windows, cambia `.venv/bin/` por `.venv\Scripts\`.
 
 | Fichero | Contenido | ¿Lo ve el gemelo? |
 |---|---|---|
-| `pasos.csv` | Una fila cada 15 min: actividad, nivel, carga, tope, temperatura, salud | Solo nivel, carga, temperatura y salud reportada |
+| `pasos.csv` | Una fila cada 15 min: actividad, nivel, carga, límite de carga (columna `tope`), temperatura, salud | Solo nivel, carga, temperatura y salud reportada |
 | `dias.csv` | Resumen por día: consumo, recargas, incidentes | Sí (lo puede calcular) |
 | `calendario.csv` | Eventos apuntados en el calendario | Sí |
 | `eventos_reales.csv` | Todos los eventos, incluidos los imprevistos | No |
-| `decisiones.csv` | Tope decidido cada noche | Sí |
+| `decisiones.csv` | Límite de carga decidido cada noche | Sí |
 | `ocultos.json` | Parámetros reales de degradación de la batería | No (solo para evaluar) |

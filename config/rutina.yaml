@@ -1,7 +1,7 @@
 # Rutina del usuario y parámetros del simulador.
 # Las horas van en formato "HH:MM". Los rangos [a, b] se muestrean uniformemente.
-# Los consumos son estimaciones iniciales (en % por hora con la batería nueva)
-# y se calibrarán con los 10 días reales de Ajustes -> Batería.
+# Los consumos (en % por hora con la batería nueva) están calibrados con las capturas de Ajustes -> Batería
+# y con lo que indicó el usuario; el comentario de cada actividad dice de dónde sale su valor.
 
 movil:
   modelo: iPhone 15

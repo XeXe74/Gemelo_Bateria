@@ -78,7 +78,7 @@ flecha((86.5, 32.6), (86.5, 25.4), "", MUTED)
 # --- Enlaces entre el activo, el gemelo y la interfaz -----------------------------
 flecha((26.4, 38), (39.2, 46), "nivel, enchufado,\ntemperatura, salud", NAVY, desplaz=(0, 1.6))
 flecha((26.4, 54), (39.2, 47.5), "eventos de\nmañana", NAVY, desplaz=(0.5, 1.8))
-flecha((39.2, 20.8), (26.4, 23.4), "tope de carga\n(80–100 %)", ORANGE, desplaz=(0, 2.2))
+flecha((39.2, 20.8), (26.4, 23.4), "límite de carga\n(80–100 %)", ORANGE, desplaz=(-0.6, 2.2))
 flecha((26.4, 20.2), (39.2, 18.2), "confirmación", NAVY, desplaz=(0, -1.8))
 flecha((64.8, 39.5), (74.6, 39.5), "estado, decisión\ny explicación", NAVY, desplaz=(0, 2.4))
 flecha((74.6, 35.5), (64.8, 35.5), "eventos, respuestas\ny riesgo aceptado", ORANGE, desplaz=(0, -2.6))
