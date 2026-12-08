@@ -18,6 +18,14 @@ Thumbs.db
 # Material personal de referencia de estilo, ajeno al proyecto
 referencias/estilo/
 
+# Material de terceros que no se redistribuye (Preger et al., 2020, sí, por ser de acceso libre y usarse en la
+# calibración)
+referencias/*
+!referencias/Preger_2020_Degradation_commercial_Li-ion_cells.pdf
+
+# Borradores iniciales, sustituidos por los documentos finales
+documentos/S01_*
+
 CLAUDE.md
 CONTEXTO.md
 
